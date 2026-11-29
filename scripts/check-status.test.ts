@@ -81,7 +81,7 @@ describe("status word limit", () => {
     }
   });
 
-  it("the CLI applies the environment limit and its default", () => {
+  it("the CLI rejects the 11-word fixture at limit 10 and passes it when unset", () => {
     const statusMd = "one two three four five six seven eight nine ten eleven\n";
     const fallback = runStatusCli({ statusMd });
     const configured = runStatusCli({ statusMd, wordLimit: "10" });

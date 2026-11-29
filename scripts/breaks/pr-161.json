@@ -134,11 +134,11 @@
     },
     {
       "id": "S7",
-      "claim": "The CLI applies the configured limit and uses the default when unset",
+      "claim": "The CLI reports 11 words at a configured limit of 10 and passes the same fixture when unset",
       "test": {
         "kind": "vitest",
         "file": "scripts/check-status.test.ts",
-        "name": "the CLI applies the environment limit and its default"
+        "name": "the CLI rejects the 11-word fixture at limit 10 and passes it when unset"
       },
       "assertion": "expect(results, \"CLI word limits\").toEqual({",
       "breaks": [
