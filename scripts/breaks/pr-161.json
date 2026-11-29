@@ -87,17 +87,34 @@
           ]
         }
       ]
+    },
+    {
+      "id": "S5",
+      "claim": "The word limit counts only the status file",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/check-status.test.ts",
+        "name": "limits only the status file"
+      },
+      "assertion": "expect(problems, \"word limit on empty status only\").toEqual([])",
+      "breaks": [
+        {
+          "id": "S5-a",
+          "file": "scripts/lib/check-status.ts",
+          "edits": [
+            {
+              "find": "input.statusMd.split",
+              "replace": "(input.statusMd + \" \" + input.followUpsMd).split"
+            }
+          ]
+        }
+      ]
     }
   ],
   "exempt": [
     {
       "file": "scripts/check-status.test.ts",
       "name": "reports the word count above the limit",
-      "reason": "Test first: red assertion recorded at 41f21d3."
-    },
-    {
-      "file": "scripts/check-status.test.ts",
-      "name": "limits only the status file",
       "reason": "Test first: red assertion recorded at 41f21d3."
     },
     {
