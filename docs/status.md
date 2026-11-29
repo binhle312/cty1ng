@@ -75,4 +75,3 @@ From M3 on, fix the P3 findings at the end of each milestone, before the next on
 
 States: `not started`, `not written` (no brief yet) or `proposed` → `planning` → `UI design review` → `UI design agreed` → `building` → `in review` → `merged`.
 A slice can also be `blocked` (say on what in Notes).
-
