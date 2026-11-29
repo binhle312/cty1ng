@@ -1,7 +1,7 @@
 # Delivery quality
 
 This record tracks delivery defects, review effort, and prevention evidence.
-[status.md](status.md) owns milestone state, next work, and owner decisions.
+[status.md](status.md) owns milestone state, next work, and open owner actions.
 This file owns quality measures; it does not repeat delivery status.
 
 Baseline recorded: 2026-11-04. Sources: all 17 [project lessons](lessons-learned/README.md)

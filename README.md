@@ -4,8 +4,9 @@ A local-first chat app for one person to work with AI role bots (BA, Designer, â
 The planned app gives bots personas, versioned skills, a Library per project and one Home Library.
 Bots discuss within a turn budget you set and hand work to each other with your approval.
 
-> See [docs/status.md](docs/status.md) for current work and open owner actions.
-> Find merged PRs in `git log` and on [GitHub](https://github.com/binhle312/cty1ng/pulls?q=is%3Apr+is%3Amerged).
+> Status: see [docs/status.md](docs/status.md) for the current step and what is left.
+> Find merged PRs in `git log` and on
+> [GitHub](https://github.com/binhle312/cty1ng/pulls?q=is%3Apr+is%3Amerged).
 
 ## Quickstart
 

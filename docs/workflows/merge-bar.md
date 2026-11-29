@@ -51,12 +51,14 @@ After round 1, a PR takes only these changes, and the changes that steps 2, 4 an
 - A fix of a finding of round 1.
 - The records that the definition of done (`AGENTS.md` §9) and the records check
   ([pull-request.md, "Before each push"](pull-request.md#before-each-push-check-the-records)) ask
-  for: this PR's ledger rows, new follow-ups in `docs/follow-ups.md`, and updates to
-  `docs/status.md` when the PR changes the current work, the next work or what waits on the owner.
+  for: the rows of this PR in the ledger, its updates of `docs/status.md` (`AGENTS.md` §9) and
+  `docs/follow-ups.md`, and the state of other PRs
+  ([step 6](pull-request.md#before-each-push-check-the-records)).
 - A merge of `main`, or of the base branch of a stacked PR, with its conflicts solved and no
   other change.
 
-The record of an owner answer is new work and goes into the next PR.
+Limits: a merge record has only the state, the date and the link of the PR. The record of an
+owner answer is new work and goes into the next PR.
 
 1. Round 1 is a full review. Fix its findings in the PR.
 2. No new work enters the PR after round 1. The record of an owner's answer that comes during a

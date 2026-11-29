@@ -64,9 +64,10 @@ states no state, count or result that a file or a tool owns:
   - `pnpm records:counts` checks each row from DQ-853 on that is not `withdrawn`, and the form of
     DQ-751 to DQ-777. It does not check the choice of the words (the reviewer does), that `none`
     or a no is true, or that a decision named in a step exists.
-- Use `git log` and GitHub for merged PRs. In `docs/status.md` and `docs/follow-ups.md`, link
-  to the record or rule that owns a measure. [Testing §4](../testing.md#4-ci-gates) describes
-  the checks that `pnpm check:status` runs.
+- A `docs/status.md` line of a PR has its state and its link. It has no list of files, no count
+  and no claim that a test or a row owns. `pnpm check:status` fails on a typed measure in
+  `docs/status.md` or `docs/follow-ups.md`, and on a `docs/status.md` above its word limit
+  ([testing.md §4](../testing.md#4-ci-gates)).
 - The results of a script live in its output. The PR body pastes the output unchanged, with the
   commit that it names. It does not retype numbers from it. `pnpm check:breaks --report <file>`
   writes such a report.
@@ -94,9 +95,9 @@ review fix, check them against the commit that you push (owner, 2026-11-08, DQ-1
    stops.
 4. If you cannot show step 2 or 3, write that, and do not call X the fix or the cause.
 5. If you correct a claim, search for its old text in all the records, and correct each copy.
-6. Run `gh pr list --state all`. Check the state of each PR that `docs/status.md` or the active
-   audit file names. Update `docs/status.md` as [AGENTS.md §9](../../AGENTS.md#9-definition-of-done-every-pr)
-   requires. Run `pnpm check:status` ([testing.md §4](../testing.md#4-ci-gates)).
+6. Run `gh pr list --state all`. Correct the state of each PR that `docs/status.md` or the active
+   audit file names. A PR cannot record its own merge, so the next push corrects it.
+   CI runs `pnpm check:status` ([testing.md §4](../testing.md#4-ci-gates)).
    For a PR that is ready and has no record turn, the record of a later review goes into the next
    PR.
 7. Measure each ledger row with an id above DQ-202. This command must print nothing:
@@ -110,5 +111,6 @@ review fix, check them against the commit that you push (owner, 2026-11-08, DQ-1
    [§7 step 6 of the ledger](../delivery-quality.md#7-update-and-assess), write under Follow-ups
    of the PR description that a move of the closed rows is due. The move is a PR of its own.
 
-Before you say that a PR is ready, check the description against the head. Check any changes to
-`docs/status.md` against [AGENTS.md §9](../../AGENTS.md#9-definition-of-done-every-pr).
+Before you say that a PR is ready: the description has no state line that is older than the head,
+and `docs/status.md` is updated as
+[AGENTS.md §9](../../AGENTS.md#9-definition-of-done-every-pr) asks.
