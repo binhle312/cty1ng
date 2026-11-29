@@ -21,6 +21,28 @@
           ]
         }
       ]
+    },
+    {
+      "id": "S2",
+      "claim": "The documented default matches the code default",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/check-status.test.ts",
+        "name": "matches the default in the CI gates documentation"
+      },
+      "assertion": "expect.soft(documented, label).toBe(expected)",
+      "breaks": [
+        {
+          "id": "S2-a",
+          "file": "scripts/lib/check-status.ts",
+          "edits": [
+            {
+              "find": "env.STATUS_MD_WORD_LIMIT ?? \"2000\"",
+              "replace": "env.STATUS_MD_WORD_LIMIT ?? \"2001\""
+            }
+          ]
+        }
+      ]
     }
   ],
   "exempt": [
@@ -47,11 +69,6 @@
     {
       "file": "scripts/check-status.test.ts",
       "name": "rejects a value that is not a positive whole number",
-      "reason": "Test first: red assertion recorded at 41f21d3."
-    },
-    {
-      "file": "scripts/check-status.test.ts",
-      "name": "matches the default in the CI gates documentation",
       "reason": "Test first: red assertion recorded at 41f21d3."
     },
     {

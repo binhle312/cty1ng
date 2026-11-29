@@ -53,12 +53,16 @@ describe("status word limit", () => {
 
   it("matches the default in the CI gates documentation", () => {
     const testing = readFileSync(new URL("../docs/testing.md", import.meta.url), "utf8");
-    const gates = /^## 4\. CI gates\n([\s\S]*?)^## 5\./m.exec(testing)?.[1];
-    const documented = /`STATUS_MD_WORD_LIMIT` \(default (\d+)\)/.exec(gates ?? "")?.[1];
     const limit = readStatusWordLimit({});
-    expect(documented, "CI gates default matches the code").toBe(
-      limit.kind === "limit" ? String(limit.limit) : limit.problem,
-    );
+    const expected = limit.kind === "limit" ? String(limit.limit) : limit.problem;
+    for (const [label, text] of [
+      ["checked-out documentation", testing],
+      ["CRLF documentation", testing.replace(/\r?\n/g, "\r\n")],
+    ]) {
+      const gates = /^## 4\. CI gates\r?\n([\s\S]*?)^## 5\./m.exec(text)?.[1];
+      const documented = /`STATUS_MD_WORD_LIMIT` \(default (\d+)\)/.exec(gates ?? "")?.[1];
+      expect.soft(documented, label).toBe(expected);
+    }
   });
 
   it("the CLI applies the environment limit and its default", () => {
