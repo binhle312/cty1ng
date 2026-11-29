@@ -10,6 +10,9 @@ Approval: owner, 2026-11-28, revision 1: "Approve" (after the full plan was show
 decisions in it (section "Owner decisions"): the follow-ups move to `docs/follow-ups.md` (Q1 A);
 the Done log and its CI check go (Q2 A); a size check with a word limit of 2,000 (Q3 A); D66 changes
 only its link to `../follow-ups.md` (Q4 A). Build after #160 merges.
+Approval: owner, 2026-11-29, revision 2: "let go with what Advisor recommended", the owner's answers
+to 8 build questions after the lead agent's plan review and two consultants (section "Owner
+decisions (2026-11-29)"). Design items 1, 3 and 5 to 7, the test strategy and "Not in scope" change.
 
 ## Facts (measured at `8d88297`, 2026-11-28)
 
@@ -46,8 +49,13 @@ only its link to `../follow-ups.md` (Q4 A). Build after #160 merges.
 
 ## Design
 
-1. **`docs/follow-ups.md`** (new): the Follow-ups table, moved with no change to its rows. Its top
-   says what a row is, who adds it, and that a row goes when its work merges. (Q1)
+1. **`docs/follow-ups.md`** (new): the Follow-ups table, moved with no change to its rows, except
+   two (2026-11-29). The row on the hint of the Done check does not move: this PR removes that code.
+   The row that links "[Next](#next), item 3" links `[Next](status.md#next)`, with no item number.
+   Its top text: "Each row records a reported gap and its target. The agent that finds a gap adds
+   the row in the PR at hand. The slice plan that is the target takes the row in, and the row goes
+   when its work merges." The owner's rule of 2026-11-10 stays under it: a P3 that has a DQ id is
+   not in this table. (Q1)
 2. **`docs/status.md`** keeps four parts, each with open items only:
    - Now: the current work, in a few lines, with links.
    - Next: one line for each open item, with a link to its plan, brief or PR. The story of finished
@@ -58,9 +66,11 @@ only its link to `../follow-ups.md` (Q4 A). Build after #160 merges.
 3. **`check:status`**:
    - The Done row check goes, with `scripts/lib/check-status-git.ts`, the `--history` option and
      the CI step's history input.
-   - The typed measure check stays.
-   - New: the file fails above a word limit, so that it cannot grow again. The limit is an
-     environment variable, with its default next to the rule in `docs/testing.md` §4. (Q3)
+   - The typed measure check stays, and it also reads `docs/follow-ups.md`. Each message names
+     the file and the line (2026-11-29).
+   - New: `docs/status.md` fails above a word limit, so that it cannot grow again. The limit is
+     an environment variable, with its default next to the rule in `docs/testing.md` §4. (Q3) The
+     code has the same default, and a test fails when the two differ (2026-11-29).
    - The break lists of #131 and #148 do not change.
 4. **`AGENTS.md` §9**: the line on `docs/status.md` changes. Update it when the PR changes the
    current work, the next work or what waits on the owner. Put a new follow-up in
@@ -73,21 +83,41 @@ only its link to `../follow-ups.md` (Q4 A). Build after #160 merges.
    `scripts/README.md`, `scripts/lib/README.md`, `scripts/check-status.ts`,
    `scripts/lib/check-status.ts`, `.github/workflows/ci.yml`. Not changed: the archives, the old
    plans and the break lists (records). D66 gets only the link-only change to `../follow-ups.md` (Q4).
-6. Guide: not changed. The owner gets no new page, command or choice in the app.
+   Also (2026-11-29): `docs/frontend-conventions.md` and `docs/tasks/M3-chat-one-bot.md`, which
+   name a follow-up row; `merge-bar.md` links to the "Owner decisions" of the 2026-11-05 audit in
+   place of "status.md#next, item 2"; the audit line on the P3 scope changes only its link to
+   `../follow-ups.md`. These texts stay, because they are true as they are:
+   `docs/tasks/M1c-backend-maintenance.md`, the row of `p3-check-status.md` in
+   `docs/plans/README.md`, and two lines of the ledger text of `docs/delivery-quality.md`.
+6. **DQ-578** (2026-11-29): the owner's rule "`check:status` refuses a "Needed by" cell that names
+   the merge of the same PR" is not built here. Its home moves to the next PR after #161 that
+   changes `check:status`. This PR edits the DQ-578 row to say that, and makes the row 600 bytes
+   or less.
+7. **The review fixes of this PR** (2026-11-29) go in the table "Defect and review fixes" of the PR
+   description, each with its "Same cause?" answer and its search. This PR has no milestone, so it
+   adds no ledger row.
+8. Guide: not changed. The owner gets no new page, command or choice in the app.
 
 ## Test strategy
 
 - `scripts/check-status.test.ts`: the Done row tests go with the code. The typed measure tests stay.
 - New tests, red first:
   - a file over the limit fails, and the message names the limit and the count;
-  - a file at the limit passes;
-  - the limit comes from the environment variable, and the default applies with no variable.
+  - a file at the limit passes; it also has a break in `scripts/breaks/pr-161.json` (`>`
+    changed to `>=`), and its red run before the code is recorded (2026-11-29);
+  - the limit comes from the environment variable, and the default applies with no variable;
+  - a value that is not a positive whole number fails the check;
+  - the default in `docs/testing.md` §4 and the default in the code are the same;
+  - the typed measure check names `docs/follow-ups.md` and its line.
 - `pnpm check:status` passes on the new `docs/status.md`; the new file is under the default limit.
 - `pnpm lint`, `typecheck`, `test`, `check:index`; CI on the pushed head.
 
 ## Not in scope
 
-- The content of `docs/delivery-quality.md` and its archive.
+- The content of `docs/delivery-quality.md` and its archive, except the DQ-578 row (design 6).
+  Step 7 of `docs/workflows/pull-request.md` finds 18 ledger rows above 600 bytes, all older than
+  this PR. This PR has an exception for them (owner, 2026-11-29); its description lists them under
+  Follow-ups. Each row that this PR adds or edits is 600 bytes or less.
 - Any rule of the `leader` skill.
 
 ## Order
@@ -103,6 +133,21 @@ PR #160 adds the Done row of #159. Until #160 merges, `check:status` fails on ea
 | Q2. The Done log; this reverses the Done table rule of 2026-11-10 and the check of #131 | A: remove it and its CI check |
 | Q3. A size check | A: a word limit, default 2,000 words |
 | Q4. D66's pointer to the follow-up "tool results inside one run" | A: a link-only change in D66 to `../follow-ups.md`; the decision text does not change |
+
+## Owner decisions (2026-11-29)
+
+The labels are the numbers of the build questions of 2026-11-29, not Q1 to Q4 above.
+
+| Build question | Answer |
+| --- | --- |
+| 1. Changes to the build steps | Accept: the row on the hint of the Done check does not move; the "Next, item 3" row gets a link fix; the typed measure check also reads `docs/follow-ups.md`; and 6 details of the review (A) |
+| 2. Where the DQ-578 check is built | In the next PR after #161 that changes `check:status` (B) |
+| 3. Where the review fixes of #161 go | A table in the PR description (A) |
+| 4. The audit line on the P3 scope | Change only its link to `../follow-ups.md` (B) |
+| 5. Where the default of the word limit lives | In `docs/testing.md` §4 and in the code, with a test that keeps them the same (A) |
+| 6. The red run of "a file at the limit passes" | Record its red run before the code, and a break (B) |
+| 7. The top text of `docs/follow-ups.md` | "Each row records a reported gap and its target." (B) |
+| 8. The 18 old ledger rows above 600 bytes | An exception for this PR; the description lists them (A) |
 
 ## Review
 
