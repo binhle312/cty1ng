@@ -65,6 +65,28 @@
           ]
         }
       ]
+    },
+    {
+      "id": "S4",
+      "claim": "The CLI rejects an invalid environment limit",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/check-status.test.ts",
+        "name": "the CLI rejects an invalid environment limit"
+      },
+      "assertion": "expect([result.status, result.stderr], \"CLI invalid word limit\").toEqual([",
+      "breaks": [
+        {
+          "id": "S4-a",
+          "file": "scripts/check-status.ts",
+          "edits": [
+            {
+              "find": "? [limit.problem]",
+              "replace": "? []"
+            }
+          ]
+        }
+      ]
     }
   ],
   "exempt": [

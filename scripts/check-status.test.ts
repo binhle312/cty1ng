@@ -94,6 +94,14 @@ describe("status word limit", () => {
       "docs/status.md has 11 words, above the limit of 10",
     );
   });
+
+  it("the CLI rejects an invalid environment limit", () => {
+    const result = runStatusCli({ statusMd: "# Status\n", wordLimit: "abc" });
+    expect([result.status, result.stderr], "CLI invalid word limit").toEqual([
+      1,
+      expect.stringContaining(WORD_LIMIT_PROBLEM),
+    ]);
+  });
 });
 
 it("the CLI reports a typed measure from the follow-up file", () => {
