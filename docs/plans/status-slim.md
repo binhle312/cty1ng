@@ -1,13 +1,15 @@
 # A short docs/status.md
 
-Brief: the owner's answer of 2026-11-28 ("agree") to option A of the lead agent's view. Keep one
-short status page. Move the follow-ups out. Drop the Done log, and change `check:status`. The cause:
+Brief: the owner's answer of 2026-11-28 ("agree") to the lead agent's option A: keep one short
+status page, move the follow-ups out, drop the Done log, and change `check:status`. The cause:
 `docs/status.md` grows with each PR, an agent that reads it whole spends many tokens, and each PR
 edits it.
 Checkpoint: plan (a change of `AGENTS.md` §9 and of a CI check that the owner approved: `AGENTS.md`
 §7)
 Approval: owner, 2026-11-28, revision 1: "Approve" (after the full plan was shown). The owner's
-decisions in it: Q1 A, Q2 A, Q3 A, Q4 A (section "Owner decisions"). Build after #160 merges.
+decisions in it (section "Owner decisions"): the follow-ups move to `docs/follow-ups.md` (Q1 A);
+the Done log and its CI check go (Q2 A); a size check with a word limit of 2,000 (Q3 A); D66 changes
+only its link to `../follow-ups.md` (Q4 A). Build after #160 merges.
 
 ## Facts (measured at `8d88297`, 2026-11-28)
 
@@ -27,7 +29,8 @@ decisions in it: Q1 A, Q2 A, Q3 A, Q4 A (section "Owner decisions"). Build after
 - `docs/delivery-quality.md` uses `Slices` as its slice register.
 - No GitHub issue found (`gh issue list --state all`: 0), and a Codex worker runs with no network,
   so it cannot read an issue.
-- `check:status` does two things: each merged PR has a Done row (#131, DQ-571, owner q2 Q2 A), and
+- `check:status` does two things: each merged PR has a Done row (#131, DQ-571; the owner's
+  decision of 2026-11-18 that a CI check fails when a merged PR has no Done row, q2 Q2 A), and
   no typed measure (`one-home-status-check.md`). The Done check stopped one failure:
   a hand-written Done row that is wrong or missing (DQ-207, DQ-212, DQ-565). #131 looked at "no
   Done rows; `git log` holds the merges" (its option D). It did not take it, only because it
@@ -69,7 +72,7 @@ decisions in it: Q1 A, Q2 A, Q3 A, Q4 A (section "Owner decisions"). Build after
    `docs/workflows/merge-bar.md`, `docs/workflows/review.md`, `docs/delivery-quality.md` (top),
    `scripts/README.md`, `scripts/lib/README.md`, `scripts/check-status.ts`,
    `scripts/lib/check-status.ts`, `.github/workflows/ci.yml`. Not changed: the archives, the old
-   plans and the break lists (records). D66 gets only the link change of Q4.
+   plans and the break lists (records). D66 gets only the link-only change to `../follow-ups.md` (Q4).
 6. Guide: not changed. The owner gets no new page, command or choice in the app.
 
 ## Test strategy
