@@ -70,10 +70,11 @@ describe("status word limit", () => {
     const testing = readFileSync(new URL("../docs/testing.md", import.meta.url), "utf8");
     const limit = readStatusWordLimit({});
     const expected = limit.kind === "limit" ? String(limit.limit) : limit.problem;
-    for (const [label, text] of [
+    const documents: [label: string, text: string][] = [
       ["checked-out documentation", testing],
       ["CRLF documentation", testing.replace(/\r?\n/g, "\r\n")],
-    ]) {
+    ];
+    for (const [label, text] of documents) {
       const gates = /^## 4\. CI gates\r?\n([\s\S]*?)^## 5\./m.exec(text)?.[1];
       const documented = /`STATUS_MD_WORD_LIMIT` \(default (\d+)\)/.exec(gates ?? "")?.[1];
       expect.soft(documented, label).toBe(expected);
