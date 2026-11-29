@@ -43,6 +43,28 @@
           ]
         }
       ]
+    },
+    {
+      "id": "S3",
+      "claim": "The CLI reports a typed measure from the follow-up file",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/check-status.test.ts",
+        "name": "the CLI reports a typed measure from the follow-up file"
+      },
+      "assertion": "expect([result.status, result.stderr], \"CLI follow-up measure\").toEqual([",
+      "breaks": [
+        {
+          "id": "S3-a",
+          "file": "scripts/check-status.ts",
+          "edits": [
+            {
+              "find": "followUpsMd: readFileSync(FOLLOW_UPS_PATH, \"utf8\")",
+              "replace": "followUpsMd: \"\""
+            }
+          ]
+        }
+      ]
     }
   ],
   "exempt": [

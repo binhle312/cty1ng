@@ -11,6 +11,22 @@ function checkFiles(statusMd: string, wordLimit: bigint): string[] {
   return checkStatus({ statusMd, followUpsMd: "", wordLimit });
 }
 
+function runStatusCli(input: { statusMd: string; followUpsMd?: string; wordLimit?: string }) {
+  const repo = mkdtempSync(join(tmpdir(), "check-status-cli-"));
+  try {
+    mkdirSync(join(repo, "docs"));
+    writeFileSync(join(repo, "docs/status.md"), input.statusMd);
+    writeFileSync(join(repo, "docs/follow-ups.md"), input.followUpsMd ?? "# Follow-ups\n");
+    const script = join(import.meta.dirname, "check-status.ts");
+    const env = { ...process.env };
+    if (input.wordLimit === undefined) delete env.STATUS_MD_WORD_LIMIT;
+    else env.STATUS_MD_WORD_LIMIT = input.wordLimit;
+    return spawnSync(process.execPath, [script], { cwd: repo, env, encoding: "utf8" });
+  } finally {
+    rmSync(repo, { recursive: true, force: true });
+  }
+}
+
 describe("status word limit", () => {
   it("reports the word count above the limit", () => {
     const problems = checkFiles(" alpha\tbeta\ngamma ", 2n);
@@ -66,34 +82,29 @@ describe("status word limit", () => {
   });
 
   it("the CLI applies the environment limit and its default", () => {
-    const repo = mkdtempSync(join(tmpdir(), "check-status-cli-"));
-    try {
-      mkdirSync(join(repo, "docs"));
-      writeFileSync(
-        join(repo, "docs/status.md"),
-        "one two three four five six seven eight nine ten eleven\n",
-      );
-      writeFileSync(join(repo, "docs/follow-ups.md"), "# Follow-ups\n");
-      const script = join(import.meta.dirname, "check-status.ts");
-      const env = { ...process.env };
-      delete env.STATUS_MD_WORD_LIMIT;
-      const run = () => spawnSync(process.execPath, [script], { cwd: repo, env, encoding: "utf8" });
+    const statusMd = "one two three four five six seven eight nine ten eleven\n";
+    const fallback = runStatusCli({ statusMd });
+    expect
+      .soft([fallback.status, fallback.stdout.trim()], "CLI default")
+      .toEqual([0, "check:status: ok"]);
 
-      const fallback = run();
-      expect
-        .soft([fallback.status, fallback.stdout.trim()], "CLI default")
-        .toEqual([0, "check:status: ok"]);
-
-      env.STATUS_MD_WORD_LIMIT = "10";
-      const configured = run();
-      expect.soft(configured.status, "CLI configured exit code").toBe(1);
-      expect(configured.stderr, "CLI configured word limit").toContain(
-        "docs/status.md has 11 words, above the limit of 10",
-      );
-    } finally {
-      rmSync(repo, { recursive: true, force: true });
-    }
+    const configured = runStatusCli({ statusMd, wordLimit: "10" });
+    expect.soft(configured.status, "CLI configured exit code").toBe(1);
+    expect(configured.stderr, "CLI configured word limit").toContain(
+      "docs/status.md has 11 words, above the limit of 10",
+    );
   });
+});
+
+it("the CLI reports a typed measure from the follow-up file", () => {
+  const result = runStatusCli({
+    statusMd: "# Status\n",
+    followUpsMd: "# Follow-ups\n\nA count of 3 bytes\n",
+  });
+  expect([result.status, result.stderr], "CLI follow-up measure").toEqual([
+    1,
+    expect.stringContaining('docs/follow-ups.md:3: typed measure "3 bytes".'),
+  ]);
 });
 
 it("names the follow-up file and line for a typed measure", () => {
