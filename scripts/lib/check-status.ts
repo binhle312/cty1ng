@@ -69,6 +69,8 @@ export function checkStatus(input: {
   merged: readonly Merged[];
   statusMd: string;
   since: string;
+  followUpsMd?: string;
+  wordLimit?: bigint;
 }): string[] {
   const done = doneRows(input.statusMd);
   const missing = input.merged
@@ -79,4 +81,10 @@ export function checkStatus(input: {
         `Add: | ${m.date} | [#${m.pr}](${PULL_LINK}${m.pr}) merged. |`,
     );
   return [...done.problems, ...missing, ...typedMeasureProblems(input.statusMd)];
+}
+
+export function readStatusWordLimit(
+  _env: NodeJS.ProcessEnv,
+): { kind: "limit"; limit: bigint } | { kind: "problem"; problem: string } {
+  return { kind: "problem", problem: "status word limit is not implemented" };
 }

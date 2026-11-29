@@ -1,13 +1,119 @@
-import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+import { execFileSync, spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { checkStatus, doneRows, mergedPrs } from "./lib/check-status.ts";
+import { checkStatus, doneRows, mergedPrs, readStatusWordLimit } from "./lib/check-status.ts";
 import { readHistory } from "./lib/check-status-git.ts";
 
 const LINK = "https://github.com/binhle312/cty1ng/pull";
 const SINCE = "2026-10-30";
+const WORD_LIMIT_PROBLEM = "STATUS_MD_WORD_LIMIT must be a positive whole number";
+
+function checkFiles(statusMd: string, wordLimit: bigint, followUpsMd = ""): string[] {
+  return checkStatus({ merged: [], since: SINCE, statusMd, followUpsMd, wordLimit });
+}
+
+describe("status word limit", () => {
+  it("reports the word count above the limit", () => {
+    const problems = checkFiles(" alpha\tbeta\ngamma ", 2n);
+    expect(problems, "word count above limit").toEqual([
+      "docs/status.md has 3 words, above the limit of 2",
+    ]);
+  });
+
+  it("a file at the limit passes", () => {
+    const problems = checkFiles(" \talpha\nbeta  ", 2n);
+    expect(problems, "at the word limit").toEqual([]);
+  });
+
+  it("limits only the status file", () => {
+    const problems = checkFiles("", 1n, "alpha beta gamma");
+    expect(problems, "word limit on empty status only").toEqual([]);
+  });
+
+  it("reads the limit from the environment", () => {
+    expect(readStatusWordLimit({ STATUS_MD_WORD_LIMIT: "37" }), "configured limit").toEqual({
+      kind: "limit",
+      limit: 37n,
+    });
+  });
+
+  it("uses the default when the variable is unset", () => {
+    expect(readStatusWordLimit({}), "unset variable").toEqual({ kind: "limit", limit: 2000n });
+  });
+
+  it("rejects a value that is not a positive whole number", () => {
+    for (const value of ["", "0", "-1", "2000.5", "abc"]) {
+      expect
+        .soft(readStatusWordLimit({ STATUS_MD_WORD_LIMIT: value }), JSON.stringify(value))
+        .toEqual({
+          kind: "problem",
+          problem: WORD_LIMIT_PROBLEM,
+        });
+    }
+  });
+
+  it("matches the default in the CI gates documentation", () => {
+    const testing = readFileSync(new URL("../docs/testing.md", import.meta.url), "utf8");
+    const gates = /^## 4\. CI gates\n([\s\S]*?)^## 5\./m.exec(testing)?.[1];
+    const documented = /`STATUS_MD_WORD_LIMIT` \(default (\d+)\)/.exec(gates ?? "")?.[1];
+    const limit = readStatusWordLimit({});
+    expect(documented, "CI gates default matches the code").toBe(
+      limit.kind === "limit" ? String(limit.limit) : limit.problem,
+    );
+  });
+
+  it("the CLI applies the environment limit and its default", () => {
+    const repo = mkdtempSync(join(tmpdir(), "check-status-cli-"));
+    try {
+      const git = (...args: string[]) => execFileSync("git", args, { cwd: repo });
+      git("init", "-q", "-b", "main");
+      git(
+        "-c",
+        "user.name=test",
+        "-c",
+        "user.email=test@example.invalid",
+        "commit",
+        "-qm",
+        "fixture",
+        "--allow-empty",
+      );
+      git("update-ref", "refs/remotes/origin/main", "HEAD");
+      mkdirSync(join(repo, "docs"));
+      writeFileSync(
+        join(repo, "docs/status.md"),
+        "one two three four five six seven eight nine ten eleven\n",
+      );
+      writeFileSync(join(repo, "docs/follow-ups.md"), "# Follow-ups\n");
+      const script = join(import.meta.dirname, "check-status.ts");
+      const env = { ...process.env };
+      delete env.STATUS_MD_WORD_LIMIT;
+      const run = () => spawnSync(process.execPath, [script], { cwd: repo, env, encoding: "utf8" });
+
+      const fallback = run();
+      expect
+        .soft([fallback.status, fallback.stdout.trim()], "CLI default")
+        .toEqual([0, "check:status: ok"]);
+
+      env.STATUS_MD_WORD_LIMIT = "10";
+      const configured = run();
+      expect.soft(configured.status, "CLI configured exit code").toBe(1);
+      expect(configured.stderr, "CLI configured word limit").toContain(
+        "docs/status.md has 11 words, above the limit of 10",
+      );
+    } finally {
+      rmSync(repo, { recursive: true, force: true });
+    }
+  });
+});
+
+it("names the follow-up file and line for a typed measure", () => {
+  const problems = checkFiles("# Status\n", 20n, "# Follow-ups\n\nA count of 3 bytes\n");
+  expect(problems, "follow-up measure location").toContainEqual(
+    expect.stringContaining('docs/follow-ups.md:3: typed measure "3 bytes".'),
+  );
+});
 
 // One line of `git log --first-parent --format=%H%x09%cI%x09%s`.
 function logLine(sha: string, line: { date: string; subject: string }): string {
