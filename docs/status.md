@@ -1,7 +1,8 @@
 # Status
 
 Current work, next work, open owner actions, and the slice register. See [Follow-ups](follow-ups.md)
-for reported gaps. Find merged PRs in `git log` and on [GitHub](https://github.com/binhle312/cty1ng/pulls?q=is%3Apr+is%3Amerged).
+for reported gaps. Find merged PRs in `git log` and on
+[GitHub](https://github.com/binhle312/cty1ng/pulls?q=is%3Apr+is%3Amerged).
 
 The lead agent and the owner update this page when a PR changes the current work, the next work
 or what waits on the owner ([AGENTS.md §9](../AGENTS.md#9-definition-of-done-every-pr)).
