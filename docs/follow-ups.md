@@ -2,7 +2,6 @@
 
 Each row records a reported gap and its target. The agent that finds a gap adds the row in the PR
 at hand. The slice plan that is the target takes the row in, and the row goes when its work merges.
-
 A P3 that has a DQ id is not in this table. Its state lives only in its row of the
 [ledger](delivery-quality.md#5-live-issue-ledger) (`open` or `partial`), so that each P3 has one home
 (owner, 2026-11-10).

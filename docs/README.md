@@ -23,7 +23,8 @@ A link is a route to context, not an instruction to read every linked file.
 | --- | --- | --- |
 | Plan, implement, fix a bug, review, or prepare a PR | [Workflows](workflows/README.md) | Choose the workflow for your role and current task |
 | Find the next delivery part or its brief | [Development plan](development-plan.md) | The relevant milestone and part; its table links existing briefs |
-| Find current progress or owner decisions | [Status](status.md) | Current work and relevant waiting or follow-up rows |
+| Find current progress or open owner actions | [Status](status.md) | Current work, next work, and what waits on the owner |
+| Find reported gaps and their targets | [Follow-ups](follow-ups.md) | The rows for the work in scope |
 | Find an approved plan | [Plans](plans/README.md) | The named plan and its approval record |
 | Understand product scope or terminology | [Product brief](requirements/product-brief.md) | Relevant goals or [glossary](requirements/product-brief.md#glossary) |
 | Find a feature's behaviour | [Requirements](requirements/README.md) | The area and acceptance criteria in scope; shared rules when applicable |

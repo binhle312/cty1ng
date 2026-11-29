@@ -23,7 +23,7 @@ Check, in order:
    (`decisions/README.md`) and with every summary table that cites it?
 6. Simplicity: code that could be removed or made plainer.
 7. One home: a fact, rule, value or code block that has a second home, also in other words.
-   Report new copies. The copy check in docs/status.md under Follow-ups covers the copies found
+   Report new copies. The copy check in docs/follow-ups.md covers the copies found
    on 2026-11-24.
 Report findings in the requested destination, most severe first, each with the file, line,
 why it matters, and severity (docs/workflows/merge-bar.md). Publish PR comments only when the

@@ -94,7 +94,7 @@ Prepare one docs-only PR before implementation:
 - Resolve the first-run Guide design and its relation to the Get started checklist and example loading.
   UI-1.7 and `api.md` say that "Load the examples" makes BA and Designer, "the same content as `make seed`", but `make seed` also makes Guide (`seed/bots.yaml`). Make the three agree.
 - Assign the auto-title tests that use mentions or pending-history members, whose user flows arrive in M4.
-- Map the M3 follow-ups in `status.md` to part briefs, including the database lock metric in M3a
+- Map the M3 follow-ups in [follow-ups.md](follow-ups.md) to part briefs, including the database lock metric in M3a
   and conversation-list scrolling in M3d.
 
 Feedback stays in M3g in this plan. A move to M4 changes the milestone scope.

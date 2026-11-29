@@ -1,0 +1,93 @@
+{
+  "claims": [
+    {
+      "id": "S1",
+      "claim": "A status file at the word limit passes",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/check-status.test.ts",
+        "name": "a file at the limit passes"
+      },
+      "assertion": "expect(problems, \"at the word limit\").toEqual([])",
+      "breaks": [
+        {
+          "id": "S1-a",
+          "file": "scripts/lib/check-status.ts",
+          "edits": [
+            {
+              "find": "if (wordCount > input.wordLimit)",
+              "replace": "if (wordCount >= input.wordLimit)"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exempt": [
+    {
+      "file": "scripts/check-status.test.ts",
+      "name": "reports the word count above the limit",
+      "reason": "Test first: red assertion recorded at 41f21d3."
+    },
+    {
+      "file": "scripts/check-status.test.ts",
+      "name": "limits only the status file",
+      "reason": "Test first: red assertion recorded at 41f21d3."
+    },
+    {
+      "file": "scripts/check-status.test.ts",
+      "name": "reads the limit from the environment",
+      "reason": "Test first: red assertion recorded at 41f21d3."
+    },
+    {
+      "file": "scripts/check-status.test.ts",
+      "name": "uses the default when the variable is unset",
+      "reason": "Test first: red assertion recorded at 41f21d3."
+    },
+    {
+      "file": "scripts/check-status.test.ts",
+      "name": "rejects a value that is not a positive whole number",
+      "reason": "Test first: red assertion recorded at 41f21d3."
+    },
+    {
+      "file": "scripts/check-status.test.ts",
+      "name": "matches the default in the CI gates documentation",
+      "reason": "Test first: red assertion recorded at 41f21d3."
+    },
+    {
+      "file": "scripts/check-status.test.ts",
+      "name": "the CLI applies the environment limit and its default",
+      "reason": "Test first: red assertion recorded at 41f21d3."
+    },
+    {
+      "file": "scripts/check-status.test.ts",
+      "name": "names the follow-up file and line for a typed measure",
+      "reason": "Test first: red assertion recorded at 41f21d3."
+    },
+    {
+      "file": "scripts/check-status.test.ts",
+      "name": "quotes the measures in the case table",
+      "reason": "Existing typed measure behavior and assertions. The test uses the new check input and drops its Done fixture."
+    },
+    {
+      "file": "scripts/check-status.test.ts",
+      "name": "rejects a typed byte count",
+      "reason": "Existing typed measure behavior and assertions. The test uses the new check input and drops its Done fixture."
+    },
+    {
+      "file": "scripts/check-status.test.ts",
+      "name": "rejects a typed row or token count",
+      "reason": "Existing typed measure behavior and assertions. The test uses the new check input and drops its Done fixture."
+    },
+    {
+      "file": "scripts/check-status.test.ts",
+      "name": "names the line number and the measure",
+      "reason": "Existing typed measure behavior and assertions. The test uses the new check input and drops its Done fixture."
+    },
+    {
+      "file": "scripts/check-status.test.ts",
+      "name": "permits numbers that are not measures",
+      "reason": "Existing typed measure behavior and assertions. The test uses the new check input and drops its Done fixture."
+    }
+  ]
+}
