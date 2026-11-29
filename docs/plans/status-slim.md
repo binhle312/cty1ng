@@ -13,6 +13,10 @@ only its link to `../follow-ups.md` (Q4 A). Build after #160 merges.
 Approval: owner, 2026-11-29, revision 2: "let go with what Advisor recommended", the owner's answers
 to 8 build questions after the lead agent's plan review and two consultants (section "Owner
 decisions (2026-11-29)"). Design items 1, 3 and 5 to 7, the test strategy and "Not in scope" change.
+Approval: owner, 2026-11-29, revision 3: "1A, 2 Yes, 3 Yes, 4 Yes, 5 D1", the owner's answers to 5
+questions after the outside review of the build found rule texts that lost parts (section "Owner
+decisions (2026-11-29, rule texts)"). Design item 9 is new; "Not in scope" changes for line 4 of
+`docs/delivery-quality.md`.
 
 ## Facts (measured at `8d88297`, 2026-11-28)
 
@@ -97,6 +101,31 @@ decisions (2026-11-29)"). Design items 1, 3 and 5 to 7, the test strategy and "N
    description, each with its "Same cause?" answer and its search. This PR has no milestone, so it
    adds no ledger row.
 8. Guide: not changed. The owner gets no new page, command or choice in the app.
+9. **The rule texts** (owner, 2026-11-29, revision 3). These passages use these words exactly
+   (line wraps at about 100 characters are free). Each other sentence of the files stays as at
+   `3bfb79b`, except the changes of items 1 to 8.
+   - `docs/workflows/pull-request.md`, "One home": "A `docs/status.md` line of a PR has its state
+     and its link. It has no list of files, no count and no claim that a test or a row owns.
+     `pnpm check:status` fails on a typed measure in `docs/status.md` or `docs/follow-ups.md`, and
+     on a `docs/status.md` above its word limit ([testing.md §4](../testing.md#4-ci-gates))."
+   - `pull-request.md`, step 6: "Run `gh pr list --state all`. Correct the state of each PR that
+     `docs/status.md` or the active audit file names. A PR cannot record its own merge, so the next
+     push corrects it. CI runs `pnpm check:status` ([testing.md §4](../testing.md#4-ci-gates))."
+     The sentence "For a PR that is ready and has no record turn, …" stays.
+   - `pull-request.md`, the ready check: "Before you say that a PR is ready: the description has no
+     state line that is older than the head, and `docs/status.md` is updated as
+     [AGENTS.md §9](../../AGENTS.md#9-definition-of-done-every-pr) asks."
+   - `docs/workflows/merge-bar.md`, after round 1: "… ask for: the rows of this PR in the ledger,
+     its updates of `docs/status.md` (`AGENTS.md` §9) and `docs/follow-ups.md`, and the state of
+     other PRs ([step 6](pull-request.md#before-each-push-check-the-records))." The sentence
+     "Limits: a merge record has only the state, the date and the link of the PR. The record of an
+     owner answer is new work and goes into the next PR." comes back as at `3bfb79b`.
+   - `docs/workflows/review.md`, item 7: "Report new copies. The row of the planned copy check in
+     docs/follow-ups.md covers the copies found on 2026-11-24."
+   - `README.md`: "> Status: see [docs/status.md](docs/status.md) for the current step and what is
+     left. Find merged PRs in `git log` and on [GitHub](…)." (the same GitHub link as now).
+   - `docs/delivery-quality.md`, line 4: "[status.md](status.md) owns milestone state, next work,
+     and open owner actions."
 
 ## Test strategy
 
@@ -114,7 +143,7 @@ decisions (2026-11-29)"). Design items 1, 3 and 5 to 7, the test strategy and "N
 
 ## Not in scope
 
-- The content of `docs/delivery-quality.md` and its archive, except the DQ-578 row (design 6).
+- The content of `docs/delivery-quality.md` and its archive, except the DQ-578 row (design 6) and line 4 (design 9).
   Step 7 of `docs/workflows/pull-request.md` finds 18 ledger rows above 600 bytes, all older than
   this PR. This PR has an exception for them (owner, 2026-11-29); its description lists them under
   Follow-ups. Each row that this PR adds or edits is 600 bytes or less.
@@ -148,6 +177,20 @@ The labels are the numbers of the build questions of 2026-11-29, not Q1 to Q4 ab
 | 6. The red run of "a file at the limit passes" | Record its red run before the code, and a break (B) |
 | 7. The top text of `docs/follow-ups.md` | "Each row records a reported gap and its target." (B) |
 | 8. The 18 old ledger rows above 600 bytes | An exception for this PR; the description lists them (A) |
+
+## Owner decisions (2026-11-29, rule texts)
+
+The outside review of the build found that new words of some rule texts dropped parts that this plan
+does not remove. Same cause as DQ-420 (#118) and #150: new words for a rule drop a part. The labels
+are the numbers of these 5 questions.
+
+| Question | Answer |
+| --- | --- |
+| 1. How this PR fixes the dropped parts | Use the exact words of design item 9. A script shows that the diff holds only these words; a new read-only Astra session lists the old duties from the two versions before it reads the table; the two outside reviewers read the final head (A) |
+| 2. Does a PR correct the state of other PRs in `docs/status.md`, and not only in the audit file? | Yes |
+| 3. Keep "A PR cannot record its own merge, so the next push corrects it", without the date 2026-11-10 | Yes |
+| 4. Change line 4 of `docs/delivery-quality.md` from "owner decisions" to "open owner actions" | Yes |
+| 5. What prevents this cause next time | A brief or a plan that changes a rule text gives the exact new words, and the owner approves them. It is built in its own PR after #161, in the leader skill and the planning workflow; this PR adds its row to `docs/follow-ups.md` (D1) |
 
 ## Review
 
