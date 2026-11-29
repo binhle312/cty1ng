@@ -58,12 +58,11 @@ describe("status word limit", () => {
 
   it("rejects a value that is not a positive whole number", () => {
     for (const value of ["", "0", "-1", "2000.5", "abc"]) {
-      expect
-        .soft(readStatusWordLimit({ STATUS_MD_WORD_LIMIT: value }), JSON.stringify(value))
-        .toEqual({
-          kind: "problem",
-          problem: WORD_LIMIT_PROBLEM,
-        });
+      const result = readStatusWordLimit({ STATUS_MD_WORD_LIMIT: value });
+      expect.soft(result, JSON.stringify(value)).toEqual({
+        kind: "problem",
+        problem: WORD_LIMIT_PROBLEM,
+      });
     }
   });
 
@@ -84,15 +83,18 @@ describe("status word limit", () => {
   it("the CLI applies the environment limit and its default", () => {
     const statusMd = "one two three four five six seven eight nine ten eleven\n";
     const fallback = runStatusCli({ statusMd });
-    expect
-      .soft([fallback.status, fallback.stdout.trim()], "CLI default")
-      .toEqual([0, "check:status: ok"]);
-
     const configured = runStatusCli({ statusMd, wordLimit: "10" });
-    expect.soft(configured.status, "CLI configured exit code").toBe(1);
-    expect(configured.stderr, "CLI configured word limit").toContain(
-      "docs/status.md has 11 words, above the limit of 10",
-    );
+    const results = {
+      default: [fallback.status, fallback.stdout.trim()],
+      configured: [configured.status, configured.stderr],
+    };
+    expect(results, "CLI word limits").toEqual({
+      default: [0, "check:status: ok"],
+      configured: [
+        1,
+        expect.stringContaining("docs/status.md has 11 words, above the limit of 10"),
+      ],
+    });
   });
 
   it("the CLI rejects an invalid environment limit", () => {

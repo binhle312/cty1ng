@@ -109,14 +109,117 @@
           ]
         }
       ]
+    },
+    {
+      "id": "S6",
+      "claim": "Above the limit, the check reports the word count and limit",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/check-status.test.ts",
+        "name": "reports the word count above the limit"
+      },
+      "assertion": "expect(problems, \"word count above limit\").toEqual([",
+      "breaks": [
+        {
+          "id": "S6-a",
+          "file": "scripts/lib/check-status.ts",
+          "edits": [
+            {
+              "find": "if (wordCount > input.wordLimit)",
+              "replace": "if (wordCount > input.wordLimit + 1n)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "S7",
+      "claim": "The CLI applies the configured limit and uses the default when unset",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/check-status.test.ts",
+        "name": "the CLI applies the environment limit and its default"
+      },
+      "assertion": "expect(results, \"CLI word limits\").toEqual({",
+      "breaks": [
+        {
+          "id": "S7-a",
+          "file": "scripts/check-status.ts",
+          "edits": [
+            {
+              "find": "readStatusWordLimit(process.env)",
+              "replace": "readStatusWordLimit({})"
+            }
+          ]
+        },
+        {
+          "id": "S7-b",
+          "file": "scripts/check-status.ts",
+          "edits": [
+            {
+              "find": "readStatusWordLimit(process.env)",
+              "replace": "readStatusWordLimit({ STATUS_MD_WORD_LIMIT: process.env.STATUS_MD_WORD_LIMIT ?? \"10\" })"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "S8",
+      "claim": "The typed measure diagnostic names the follow-up file and line",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/check-status.test.ts",
+        "name": "names the follow-up file and line for a typed measure"
+      },
+      "assertion": "expect(problems, \"follow-up measure location\").toContainEqual(",
+      "breaks": [
+        {
+          "id": "S8-a",
+          "file": "scripts/lib/check-status.ts",
+          "edits": [
+            {
+              "find": "typedMeasureProblems(FOLLOW_UPS_PATH, input.followUpsMd)",
+              "replace": "typedMeasureProblems(STATUS_PATH, input.followUpsMd)"
+            }
+          ]
+        },
+        {
+          "id": "S8-b",
+          "file": "scripts/lib/check-status.ts",
+          "edits": [
+            {
+              "find": "${index + 1}: typed measure",
+              "replace": "${index + 2}: typed measure"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "S9",
+      "claim": "The parser rejects entries that are not positive whole numbers",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/check-status.test.ts",
+        "name": "rejects a value that is not a positive whole number"
+      },
+      "assertion": "expect.soft(result, JSON.stringify(value)).toEqual({",
+      "breaks": [
+        {
+          "id": "S9-a",
+          "file": "scripts/lib/check-status.ts",
+          "edits": [
+            {
+              "find": "return { kind: \"problem\", problem: \"STATUS_MD_WORD_LIMIT must be a positive whole number\" };",
+              "replace": "return { kind: \"limit\", limit: 1n };"
+            }
+          ]
+        }
+      ]
     }
   ],
   "exempt": [
-    {
-      "file": "scripts/check-status.test.ts",
-      "name": "reports the word count above the limit",
-      "reason": "Test first: red assertion recorded at 41f21d3."
-    },
     {
       "file": "scripts/check-status.test.ts",
       "name": "reads the limit from the environment",
@@ -125,21 +228,6 @@
     {
       "file": "scripts/check-status.test.ts",
       "name": "uses the default when the variable is unset",
-      "reason": "Test first: red assertion recorded at 41f21d3."
-    },
-    {
-      "file": "scripts/check-status.test.ts",
-      "name": "rejects a value that is not a positive whole number",
-      "reason": "Test first: red assertion recorded at 41f21d3."
-    },
-    {
-      "file": "scripts/check-status.test.ts",
-      "name": "the CLI applies the environment limit and its default",
-      "reason": "Test first: red assertion recorded at 41f21d3."
-    },
-    {
-      "file": "scripts/check-status.test.ts",
-      "name": "names the follow-up file and line for a typed measure",
       "reason": "Test first: red assertion recorded at 41f21d3."
     },
     {
