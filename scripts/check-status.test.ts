@@ -7,8 +7,8 @@ import { checkStatus, readStatusWordLimit } from "./lib/check-status.ts";
 
 const WORD_LIMIT_PROBLEM = "STATUS_MD_WORD_LIMIT must be a positive whole number";
 
-function checkFiles(statusMd: string, wordLimit: bigint, followUpsMd = ""): string[] {
-  return checkStatus({ statusMd, followUpsMd, wordLimit });
+function checkFiles(statusMd: string, wordLimit: bigint): string[] {
+  return checkStatus({ statusMd, followUpsMd: "", wordLimit });
 }
 
 describe("status word limit", () => {
@@ -25,7 +25,7 @@ describe("status word limit", () => {
   });
 
   it("limits only the status file", () => {
-    const problems = checkFiles("", 1n, "alpha beta gamma");
+    const problems = checkStatus({ statusMd: "", followUpsMd: "alpha beta gamma", wordLimit: 1n });
     expect(problems, "word limit on empty status only").toEqual([]);
   });
 
@@ -93,7 +93,11 @@ describe("status word limit", () => {
 });
 
 it("names the follow-up file and line for a typed measure", () => {
-  const problems = checkFiles("# Status\n", 20n, "# Follow-ups\n\nA count of 3 bytes\n");
+  const problems = checkStatus({
+    statusMd: "# Status\n",
+    followUpsMd: "# Follow-ups\n\nA count of 3 bytes\n",
+    wordLimit: 20n,
+  });
   expect(problems, "follow-up measure location").toContainEqual(
     expect.stringContaining('docs/follow-ups.md:3: typed measure "3 bytes".'),
   );
