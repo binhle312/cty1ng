@@ -45,10 +45,10 @@ From M3 on, fix the P3 findings at the end of each milestone, before the next on
 | The proposal DQ-866 of [#135](https://github.com/binhle312/cty1ng/pull/135) (merged on 2026-11-19) waits for the owner, with the #107 questions (its home is #107) | The owner's #107 answers |
 | Review the [plans](plans/README.md#plans) whose approval record says "owner review pending" | Not set |
 | [#128](https://github.com/binhle312/cty1ng/pull/128#needs-human-review): the review of [its plan](plans/p3-ci-break-static.md); if the exception for a claim bigger than its proof stays (DQ-630) | Not set |
-| [#131](https://github.com/binhle312/cty1ng/pull/131#needs-human-review): the review of its plan; `check:status` as a required check; rebase merges and the status-line check (questions about the Done check that #161 removes); `AGENTS.md` §4 names `pnpm check:status` | Not set |
+| [#131](https://github.com/binhle312/cty1ng/pull/131#needs-human-review): the review of its plan; `check:status` as a required check; rebase merges (a question about the Done check that #161 removes); a check for a status line that calls a merged PR "the draft" (R1-3), and if that check may go in its own PR; if `AGENTS.md` §4 lists `pnpm check:status` | Not set |
 | [#133](https://github.com/binhle312/cty1ng/pull/133#needs-human-review): the review of its plan (revisions 1 and 2); the `## Differences from the plan` section of the PR templates; who may approve a design change of a plan | Not set |
 | [#134](https://github.com/binhle312/cty1ng/pull/134#needs-human-review): the review of its plan; the message format for unusual keys (DQ-735); the home of DQ-743 | Not set |
-| [#137](https://github.com/binhle312/cty1ng/pull/137#needs-human-review): the review of the `core/guard` test and of its two plans; the scope of the timer rule (`frontend/` and `shared/`); records that no reviewer checked; the redesign for DQ-820, DQ-848 and DQ-852 | Not set |
+| [#137](https://github.com/binhle312/cty1ng/pull/137#needs-human-review): the review of the `core/guard` test and of its two plans; the scope of the timer rule (`frontend/` and `shared/`); records that no reviewer checked; the redesign for DQ-820, DQ-848 and DQ-852 (see their [ledger rows](delivery-quality.md#5-live-issue-ledger)) | Not set |
 | [#161](https://github.com/binhle312/cty1ng/pull/161#needs-human-review): when a status line needs a date; DQ-864 and DQ-873, which name removed status lines; the top text of [follow-ups](follow-ups.md) and the moved rows that name DQ-427 to DQ-429 | Not set |
 
 ## Slices
