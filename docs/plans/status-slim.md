@@ -17,8 +17,15 @@ Approval: owner, 2026-11-29, revision 3: "1A, 2 Yes, 3 Yes, 4 Yes, 5 D1", the ow
 questions after the outside review of the build found rule texts that lost parts (section "Owner
 decisions (2026-11-29, rule texts)"). Design item 9 is new; "Not in scope" changes for line 4 of
 `docs/delivery-quality.md`.
+Revision 4 (2026-11-30): the owner's answers "1A. 2A." to two questions after a talk about the
+future of `docs/status.md` with two consultants and the advisor (section "Owner decisions
+(2026-11-30, same cause)"). Design item 10 is new.
+Approval: owner, 2026-11-30, revision 4: "Ok" (after the plan was shown with design item 10 in full).
 
 ## Facts (measured at `8d88297`, 2026-11-28)
+
+Correction (revision 4): the whole-file count (9,019) is at `d9923a9`, the merge of #160.
+`8d88297` has 9,163 words. The section counts were not measured again.
 
 | Part of `docs/status.md` | Words | Grows? |
 | --- | --- | --- |
@@ -127,6 +134,22 @@ decisions (2026-11-29, rule texts)"). Design item 9 is new; "Not in scope" chang
    - `docs/delivery-quality.md`, line 4: "[status.md](status.md) owns milestone state, next work,
      and open owner actions."
 
+10. **Owner items keep a home after the merge** (owner, 2026-11-30, revision 4, decision 1A). This is
+    the `AGENTS.md` §9 redesign for the cause "`docs/status.md` did not name an item that waits on
+    the owner" (DQ-864; the #161 fixes `0215971` and `74785b5`).
+    - `docs/workflows/pull-request.md`, the ready check: a new paragraph after the words of item 9,
+      with these words exactly: "Each open owner item under `Needs human review` has a row in "Waiting on the owner" with a link to the item, or the owner has answered it. An open owner item is a question that the owner has not answered, or an approval that the owner has not given. This row is not the status line of a PR that "One home" describes: it gives no PR state, so the merge does not make it stale."
+    - `docs/status.md`: the two Next bullets "Review the plans …" and "Review open items in
+      **Needs human review** …" become rows of "Waiting on the owner": one row for each PR (#128,
+      #131, #133, #134, #137, #161), with a link to its `Needs human review` section (for #128: its
+      plan), its open items in a few words, and no PR state. An item gets no row only when a
+      record in `docs/` (a plan, the ledger or a decision) holds the owner's answer, and the PR
+      description names that record. With no such record, the row stays. The plans with "owner review pending" get one row with the link to the plans list.
+    - `docs/follow-ups.md`: one new row for decision 2A: count how many of the next five PRs after #161
+      edit Now or Next of `docs/status.md`; then the owner decides if Now and Next go.
+    - The lead agent makes this change itself: 4 new lines in `pull-request.md`, and no changed line;
+      the other files are records.
+
 ## Test strategy
 
 - `scripts/check-status.test.ts`: the Done row tests go with the code. The typed measure tests stay.
@@ -140,6 +163,17 @@ decisions (2026-11-29, rule texts)"). Design item 9 is new; "Not in scope" chang
   - the typed measure check names `docs/follow-ups.md` and its line.
 - `pnpm check:status` passes on the new `docs/status.md`; the new file is under the default limit.
 - `pnpm lint`, `typecheck`, `test`, `check:index`; CI on the pushed head.
+- Revision 4 (design item 10), no code: the rule needs a judgment (is an item open?), so no script
+  checks it. **Not claimed:** an automated check.
+  - Before, at `23c829f`: a table of each open owner item in the `Needs human review` section of #128,
+    #131, #133, #134, #137 and #161 (`gh pr view <n> --json body`), with its Waiting row or "none".
+    The result before: the items have no Waiting row (they are in Next).
+  - After, at the new head: the same table, and each item has a Waiting row or a record of the
+    owner's answer. The PR description holds both tables.
+  - The two outside reviewers make the table again on their own and compare.
+  - **Not claimed:** that the rule catches a missed item in a later PR. The tables show only that
+    the rows exist at the new head.
+  - `pnpm check:status` (word limit), `check:index`, `lint`; CI on the pushed head.
 
 ## Not in scope
 
@@ -192,9 +226,22 @@ are the numbers of these 5 questions.
 | 4. Change line 4 of `docs/delivery-quality.md` from "owner decisions" to "open owner actions" | Yes |
 | 5. What prevents this cause next time | A brief or a plan that changes a rule text gives the exact new words, and the owner approves them. It is built in its own PR after #161, in the leader skill and the planning workflow; this PR adds its row to `docs/follow-ups.md` (D1) |
 
+## Owner decisions (2026-11-30, same cause)
+
+After the build, the owner asked if `docs/status.md` is still needed. Two consultants (Opus 5.5,
+GPT-6.2 Astra) and the advisor read the options (`tmp/leader/consultants3/`, not in Git). The
+labels are the numbers of these 2 questions.
+
+| Question | Answer |
+| --- | --- |
+| 1. The `AGENTS.md` §9 redesign for the same cause (status did not name an item that waits on the owner) | Build one rule in the ready check of `pull-request.md` inside #161: each open owner item has a Waiting row with a link, or the owner answered it; move the Next pointers of the open items into Waiting rows (1A; design item 10) |
+| 2. Remove Now and Next from `docs/status.md` | Not now. Count how many of the next five PRs edit Now or Next under the new rule, then decide (2A; a row in `docs/follow-ups.md`) |
+
 ## Review
 
 The advisor reads the plan. The built PR gets the two outside reviewers (Opus and Astra).
+Revision 4: the commits of design item 10 get their own review rounds by the two outside reviewers,
+as new work (`docs/workflows/merge-bar.md`).
 
 ## Risks
 
