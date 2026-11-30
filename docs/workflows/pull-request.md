@@ -118,3 +118,5 @@ and `docs/status.md` is updated as
 Each open owner item under `Needs human review` has a row in "Waiting on the owner" with a link to the item, or the
 owner has answered it. An open owner item is a question that the owner has not answered, or an approval that the owner
 has not given. This row is not the status line of a PR that "One home" describes: it gives no PR state, so the merge does not make it stale.
+A row of this rule links to its source and quotes each open item in the words of the source, in quote marks; "…" marks a cut.
+It gives no words of its own, so each item keeps one home, the source.
