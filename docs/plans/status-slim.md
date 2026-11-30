@@ -144,7 +144,7 @@ Correction (revision 4): the whole-file count (9,019) is at `d9923a9`, the merge
     - `docs/status.md`: the two Next bullets "Review the plans …" and "Review open items in
       **Needs human review** …" become rows of "Waiting on the owner": one row for each PR (#128,
       #131, #133, #134, #137, #161), with a link to its `Needs human review` section (for #128: its
-      plan), and no PR state. Revisions 5 and 6: the row has only links to the sources
+      plan), and no PR state. Revision 6: the row has only links to the sources
       ([status-slim-record-rows.md](status-slim-record-rows.md)). An item gets no row only when a
       record in `docs/` (a plan, the ledger or a decision) holds the owner's answer, and the PR
       description names that record. With no such record, the row stays. The plans with "owner review pending" get one row with the link to the plans list.

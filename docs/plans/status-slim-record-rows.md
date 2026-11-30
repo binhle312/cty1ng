@@ -69,5 +69,5 @@ work, rounds 1 and 2 (`docs/workflows/merge-bar.md`). Then a complete review of 
 
 ## Risks
 
-- The owner sees no list of items in `docs/status.md`; one click to each section.
+- The owner sees no list of items in `docs/status.md`, and follows a link to each source. Not claimed: where a browser lands on a PR page.
 - A linked section of a merged PR also holds answered items.
