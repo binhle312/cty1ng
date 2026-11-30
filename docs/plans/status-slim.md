@@ -64,7 +64,7 @@ Correction (revision 4): the whole-file count (9,019) is at `d9923a9`, the merge
 
 1. **`docs/follow-ups.md`** (new): the Follow-ups table, moved with no change to its rows, except
    two (2026-11-29). The row on the hint of the Done check does not move: this PR removes that code.
-   The row that links "[Next](#next), item 3" links `[Next](status.md#next)`, with no item number.
+   The row that links "\[Next\](#next), item 3" links `[Next](status.md#next)`, with no item number.
    Its top text: "Each row records a reported gap and its target. The agent that finds a gap adds
    the row in the PR at hand. The slice plan that is the target takes the row in, and the row goes
    when its work merges." The owner's rule of 2026-11-10 stays under it: a P3 that has a DQ id is
@@ -126,14 +126,14 @@ Correction (revision 4): the whole-file count (9,019) is at `d9923a9`, the merge
      [AGENTS.md §9](../../AGENTS.md#9-definition-of-done-every-pr) asks."
    - `docs/workflows/merge-bar.md`, after round 1: "… ask for: the rows of this PR in the ledger,
      its updates of `docs/status.md` (`AGENTS.md` §9) and `docs/follow-ups.md`, and the state of
-     other PRs ([step 6](pull-request.md#before-each-push-check-the-records))." The sentence
+     other PRs (\[step 6\](pull-request.md#before-each-push-check-the-records))." The sentence
      "Limits: a merge record has only the state, the date and the link of the PR. The record of an
      owner answer is new work and goes into the next PR." comes back as at `3bfb79b`.
    - `docs/workflows/review.md`, item 7: "Report new copies. The row of the planned copy check in
      docs/follow-ups.md covers the copies found on 2026-11-24."
-   - `README.md`: "> Status: see [docs/status.md](docs/status.md) for the current step and what is
-     left. Find merged PRs in `git log` and on [GitHub](…)." (the same GitHub link as now).
-   - `docs/delivery-quality.md`, line 4: "[status.md](status.md) owns milestone state, next work,
+   - `README.md`: "> Status: see \[docs/status.md\](docs/status.md) for the current step and what is
+     left. Find merged PRs in `git log` and on \[GitHub\](…)." (the same GitHub link as now).
+   - `docs/delivery-quality.md`, line 4: "\[status.md\](status.md) owns milestone state, next work,
      and open owner actions."
 
 10. **Owner items keep a home after the merge** (owner, 2026-11-30, revision 4, decision 1A). This is
@@ -159,7 +159,9 @@ Correction (revision 4): the whole-file count (9,019) is at `d9923a9`, the merge
 - New tests, red first:
   - a file over the limit fails, and the message names the limit and the count;
   - a file at the limit passes; it also has a break in `scripts/breaks/pr-161.json` (`>`
-    changed to `>=`), and its red run before the code is recorded (2026-11-29);
+    changed to `>=`). Not claimed: a red run for its own case before the code; at `41f21d3` the
+    check did not use the limit, so this test, and "limits only the status file", could only pass.
+    Breaks S1 and S5 are their proof (owner, 2026-11-30, question 4);
   - the limit comes from the environment variable, and the default applies with no variable;
   - a value that is not a positive whole number fails the check;
   - the default in `docs/testing.md` §4 and the default in the code are the same;
@@ -251,6 +253,18 @@ agent's report.
 | 1a. Does the owner's merge of a PR approve the items under `Needs human review` of that PR? | No: "No, merge approve doesn't mean I approve the items under "Needs human review" of the PR". A Waiting row of an approval stays after the merge until a record holds the approval, so the merge does not make it stale (1a No) |
 | 1b. Change the words of design item 10, so that an answer in chat with no record does not remove a row? | Not now: "Let keep them for now". The words stay. The gap has a row in `docs/follow-ups.md` (1b keep) |
 | 2. Where is the `AGENTS.md` §9 redesign for record rows that drop a part of their source built? | In #161: "in #161" (2 B, the §9 default). Its plan and test strategy are in `status-slim-record-rows.md` (revision 5 "D", revision 6 "links only") |
+
+## Owner decisions (2026-11-30, questions 4 to 6 of the PR)
+
+Two consultants (Opus 5.5, GPT-6.2 Astra) and the advisor read the questions
+(`tmp/leader/consultants6/`, not in Git). The owner's answer to all four: "Alright let do it like that (advisor suggestions)".
+
+| Question | Answer |
+| --- | --- |
+| 4. Accept breaks S1 and S5 as the proof for two tests that could not be red for their own case before the code? | Yes. The two CLI tests of review fixes need no answer: `docs/testing.md` §5 makes breaks their proof |
+| 5 (a). The cause "a CLI path with no CLI test" came back in this PR (`d984c0d`, `91f742a`): redesign in #161? | No: a row in `docs/follow-ups.md` for a scripted check per changed CLI path (DQ-381 proposes one per file), in its own PR, next after #161 (owner's exception to `AGENTS.md` §9) |
+| 5 (b). Quoted Markdown in this plan renders as broken links (the cause of R5-8): fix? | Yes, in #161: the quoted links are literal text. The rule "a plan quotes Markdown as literal text" goes into the existing row of decision D1 in `docs/follow-ups.md` |
+| 6. `spawnSync` with no time limit in the new CLI test helper (the cause of DQ-268): fix in #161? | No: one row in `docs/follow-ups.md` for all 8 such calls in 7 test files under `scripts/` (a shared helper with a time limit, or a lint rule), the owner's exception to `AGENTS.md` §9 |
 
 ## Review
 
