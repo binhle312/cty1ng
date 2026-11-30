@@ -159,9 +159,9 @@ Correction (revision 4): the whole-file count (9,019) is at `d9923a9`, the merge
 - New tests, red first:
   - a file over the limit fails, and the message names the limit and the count;
   - a file at the limit passes; it also has a break in `scripts/breaks/pr-161.json` (`>`
-    changed to `>=`). Not claimed: a red run for its own case before the code; at `41f21d3` the
-    check did not use the limit, so this test, and "limits only the status file", could only pass.
-    Breaks S1 and S5 are their proof (owner, 2026-11-30, question 4);
+    changed to `>=`). Not claimed: a red run for its own case before the code. At `41f21d3` this test and "limits
+    only the status file" failed only because their fixture had no Done section; the check did not
+    use the limit. Breaks S1 and S5 are their proof (owner, 2026-11-30, question 4);
   - the limit comes from the environment variable, and the default applies with no variable;
   - a value that is not a positive whole number fails the check;
   - the default in `docs/testing.md` §4 and the default in the code are the same;
@@ -264,7 +264,7 @@ Two consultants (Opus 5.5, GPT-6.2 Astra) and the advisor read the questions
 | 4. Accept breaks S1 and S5 as the proof for two tests that could not be red for their own case before the code? | Yes. The two CLI tests of review fixes need no answer: `docs/testing.md` §5 makes breaks their proof |
 | 5 (a). The cause "a CLI path with no CLI test" came back in this PR (`d984c0d`, `91f742a`): redesign in #161? | No: a row in `docs/follow-ups.md` for a scripted check per changed CLI path (DQ-381 proposes one per file), in its own PR, next after #161 (owner's exception to `AGENTS.md` §9) |
 | 5 (b). Quoted Markdown in this plan renders as broken links (the cause of R5-8): fix? | Yes, in #161: the quoted links are literal text. The rule "a plan quotes Markdown as literal text" goes into the existing row of decision D1 in `docs/follow-ups.md` |
-| 6. `spawnSync` with no time limit in the new CLI test helper (the cause of DQ-268): fix in #161? | No: one row in `docs/follow-ups.md` for all 8 such calls in 7 test files under `scripts/` (a shared helper with a time limit, or a lint rule), the owner's exception to `AGENTS.md` §9 |
+| 6. `spawnSync` with no time limit in the new CLI test helper (the cause of DQ-268): fix in #161? | No: one row in `docs/follow-ups.md` for all such calls (9 in 7 test files under `scripts/`, 3 in 2 test files under `backend/`) (a shared helper with a time limit, or a lint rule), the owner's exception to `AGENTS.md` §9 |
 
 ## Review
 
