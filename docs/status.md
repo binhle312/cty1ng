@@ -22,9 +22,6 @@ or what waits on the owner ([AGENTS.md §9](../AGENTS.md#9-definition-of-done-ev
 4. Prepare the [M3 part briefs and specification work](development-plan.md#specification-work-before-m3a), then start each part with [EGM](workflows/egm.md).
 5. Complete the owner's [whole-UI review after M3](#waiting-on-the-owner).
 
-- Review the [plans](plans/README.md#plans) whose approval record says "owner review pending" and [#128's plan](plans/p3-ci-break-static.md).
-- Review open items in **Needs human review**: [#131](https://github.com/binhle312/cty1ng/pull/131#needs-human-review) (required check, rebase merges, status-line check, AGENTS.md §4), [#133](https://github.com/binhle312/cty1ng/pull/133#needs-human-review) (PR template section and who approves plan design changes), [#134](https://github.com/binhle312/cty1ng/pull/134#needs-human-review) (unusual-key message format and DQ-743), [#137](https://github.com/binhle312/cty1ng/pull/137#needs-human-review) (guard test review, timer rule scope, unverified records and owner decisions on DQ-820, DQ-848 and DQ-852), and [#161](https://github.com/binhle312/cty1ng/pull/161#needs-human-review) (when a status line needs a date, and DQ-864 and DQ-873, which name removed status lines).
-
 From M3 on, fix the P3 findings at the end of each milestone, before the next one starts ([merge bar](workflows/merge-bar.md#severity)).
 
 ## Waiting on the owner
@@ -46,6 +43,13 @@ From M3 on, fix the P3 findings at the end of each milestone, before the next on
 | Approve the M5b schema design: `projects.instructions_md`, `instructions_version`, `colour`, `pinned_position`, goal ≤ 500 chars, `memory_items.seen_at`, `memory_proposals` and the `model_requests` change (D63) (initial schema for M5b, `domain-model.md` §14). Claude Code stops for this approval before it writes them. The generated SQL is approved in the M5b PR | M5b plan |
 | Draft [#107](https://github.com/binhle312/cty1ng/pull/107), the redesign of the break runner (five gaps): the owner's answers R1 to R11 | The #107 work |
 | The proposal DQ-866 of [#135](https://github.com/binhle312/cty1ng/pull/135) (merged on 2026-11-19) waits for the owner, with the #107 questions (its home is #107) | The owner's #107 answers |
+| Review the [plans](plans/README.md#plans) whose approval record says "owner review pending" | Not set |
+| [#128](https://github.com/binhle312/cty1ng/pull/128#needs-human-review): the review of [its plan](plans/p3-ci-break-static.md); if the exception for a claim bigger than its proof stays (DQ-630) | Not set |
+| [#131](https://github.com/binhle312/cty1ng/pull/131#needs-human-review): the review of its plan; `check:status` as a required check; rebase merges and the status-line check (questions about the Done check that #161 removes); `AGENTS.md` §4 names `pnpm check:status` | Not set |
+| [#133](https://github.com/binhle312/cty1ng/pull/133#needs-human-review): the review of its plan (revisions 1 and 2); the `## Differences from the plan` section of the PR templates; who may approve a design change of a plan | Not set |
+| [#134](https://github.com/binhle312/cty1ng/pull/134#needs-human-review): the review of its plan; the message format for unusual keys (DQ-735); the home of DQ-743 | Not set |
+| [#137](https://github.com/binhle312/cty1ng/pull/137#needs-human-review): the review of the `core/guard` test and of its two plans; the scope of the timer rule (`frontend/` and `shared/`); records that no reviewer checked; the redesign for DQ-820, DQ-848 and DQ-852 | Not set |
+| [#161](https://github.com/binhle312/cty1ng/pull/161#needs-human-review): when a status line needs a date; DQ-864 and DQ-873, which name removed status lines; the top text of [follow-ups](follow-ups.md) and the moved rows that name DQ-427 to DQ-429 | Not set |
 
 ## Slices
 

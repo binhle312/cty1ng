@@ -114,3 +114,7 @@ review fix, check them against the commit that you push (owner, 2026-11-08, DQ-1
 Before you say that a PR is ready: the description has no state line that is older than the head,
 and `docs/status.md` is updated as
 [AGENTS.md §9](../../AGENTS.md#9-definition-of-done-every-pr) asks.
+
+Each open owner item under `Needs human review` has a row in "Waiting on the owner" with a link to the item, or the
+owner has answered it. An open owner item is a question that the owner has not answered, or an approval that the owner
+has not given. This row is not the status line of a PR that "One home" describes: it gives no PR state, so the merge does not make it stale.
