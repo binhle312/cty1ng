@@ -8,6 +8,7 @@ A P3 that has a DQ id is not in this table. Its state lives only in its row of t
 
 | Item | Found in | Target |
 | --- | --- | --- |
+| The ready-check rule in `docs/workflows/pull-request.md` lets an answer in chat remove a Waiting row, with no record of the answer | [#161](https://github.com/binhle312/cty1ng/pull/161), owner decision 1b (2026-11-30): the words stay for now | The next PR that changes the ready-check rule |
 | Count how many of the next five PRs after #161 edit Now or Next of `docs/status.md` under the new rule; then the owner decides if Now and Next go | [#161](https://github.com/binhle312/cty1ng/pull/161), owner decision 2A (2026-11-30): Now and Next stay for now, and the count comes first | The fifth PR after #161 |
 | `leader` skill: a worker can fix a team finding that it disputes, with no word to the lead agent; the outside reviewers check the requirement later | [#156](https://github.com/binhle312/cty1ng/pull/156) fix check 1 (Astra FX3) | A later `leader` skill PR |
 | `leader` skill: after a change of the Codex login, the account check can show the limits of the old login | [#156](https://github.com/binhle312/cty1ng/pull/156) fix check 1 (Astra FX4) | A later `leader` skill PR |

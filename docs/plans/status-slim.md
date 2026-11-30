@@ -237,6 +237,18 @@ labels are the numbers of these 2 questions.
 | 1. The `AGENTS.md` §9 redesign for the same cause (status did not name an item that waits on the owner) | Build one rule in the ready check of `pull-request.md` inside #161: each open owner item has a Waiting row with a link, or the owner answered it; move the Next pointers of the open items into Waiting rows (1A; design item 10) |
 | 2. Remove Now and Next from `docs/status.md` | Not now. Count how many of the next five PRs edit Now or Next under the new rule, then decide (2A; a row in `docs/follow-ups.md`) |
 
+## Owner decisions (2026-11-30, words of the ready-check rule)
+
+After the review of design item 10, two consultants (Opus 5.5, GPT-6.2 Astra) and the advisor read
+the open points (`tmp/leader/consultants4/`, not in Git). The labels are the numbers of the lead
+agent's report.
+
+| Question | Answer |
+| --- | --- |
+| 1a. Does the owner's merge of a PR approve the items under `Needs human review` of that PR? | No: "No, merge approve doesn't mean I approve the items under "Needs human review" of the PR". A Waiting row of an approval stays after the merge until a record holds the approval, so the merge does not make it stale (1a No) |
+| 1b. Change the words of design item 10, so that an answer in chat with no record does not remove a row? | Not now: "Let keep them for now". The words stay. The gap has a row in `docs/follow-ups.md` (1b keep) |
+| 2. Where is the `AGENTS.md` §9 redesign for record rows that drop a part of their source built? | In #161: "in #161" (2 B, the §9 default). Its plan and test strategy are revision 5, for the owner's OK |
+
 ## Review
 
 The advisor reads the plan. The built PR gets the two outside reviewers (Opus and Astra).

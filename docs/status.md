@@ -49,7 +49,7 @@ From M3 on, fix the P3 findings at the end of each milestone, before the next on
 | [#133](https://github.com/binhle312/cty1ng/pull/133#needs-human-review): the review of its plan (revisions 1 and 2); the `## Differences from the plan` section of the PR templates; who may approve a design change of a plan | Not set |
 | [#134](https://github.com/binhle312/cty1ng/pull/134#needs-human-review): the review of its plan; the message format for unusual keys (DQ-735); the home of DQ-743 | Not set |
 | [#137](https://github.com/binhle312/cty1ng/pull/137#needs-human-review): the review of the `core/guard` test and of its two plans; the scope of the timer rule (`frontend/` and `shared/`); records that no reviewer checked; the redesign for DQ-820, DQ-848 and DQ-852 (see their [ledger rows](delivery-quality.md#5-live-issue-ledger)) | Not set |
-| [#161](https://github.com/binhle312/cty1ng/pull/161#needs-human-review): when a status line needs a date; DQ-864 and DQ-873, which name removed status lines; the top text of [follow-ups](follow-ups.md) and the moved rows that name DQ-427 to DQ-429; three points on the words of the new ready-check rule; a redesign for record rows that drop a part of their source | Not set |
+| [#161](https://github.com/binhle312/cty1ng/pull/161#needs-human-review): when a status line needs a date; DQ-864 and DQ-873, which name removed status lines; the top text of [follow-ups](follow-ups.md) and the moved rows that name DQ-427 to DQ-429; a redesign for record rows that drop a part of their source | Not set |
 
 ## Slices
 
