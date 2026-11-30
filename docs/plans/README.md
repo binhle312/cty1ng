@@ -82,6 +82,7 @@ Plans up to M2 started as PR comments or PR descriptions. The header of each fil
 | `leader-skill-redesign.md` | The redesign of the `leader` skill after review round 2 (`AGENTS.md` §9) | Owner, 2026-11-24 (plan checkpoint) |
 | `leader-skill-case-check.md` | The case check of the rule edits of #150 (`AGENTS.md` §9, after the redesign's review round 1) | Owner, 2026-11-24 (plan checkpoint) |
 | `status-slim.md` | A short `docs/status.md`: the follow-ups move to `docs/follow-ups.md`, the Done log and its check go, a word limit | Owner, 2026-11-28, revision 1 ("Approve"), with decisions on the home of the follow-ups, the Done log, a 2,000-word limit and the link in D66 (Q1 A to Q4 A); owner, 2026-11-29, revision 2, with 8 build answers (the moved rows, DQ-578, the review records, the default, the red run, the top text, the old ledger rows); owner, 2026-11-29, revision 3, with 5 answers on the rule texts (exact words, other PR states, the next push, the ledger top line, exact words in later briefs); revision 4 (2026-11-30, owner answers "1A. 2A.": a ready-check rule for open owner items; Now and Next stay for now), approved 2026-11-30 ("Ok") |
+| `status-slim-record-rows.md` | Design item 11 of `status-slim.md`: the rows of "Waiting on the owner" quote their source | Owner, 2026-11-30, revision 5 ("D") |
 
 If the task names a plan, open it. Otherwise, find the slice in [status.md](../status.md), then open its plan.
 For current behaviour, read the owning documents.

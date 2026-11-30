@@ -21,6 +21,8 @@ Revision 4 (2026-11-30): the owner's answers "1A. 2A." to two questions after a 
 future of `docs/status.md` with two consultants and the advisor (section "Owner decisions
 (2026-11-30, same cause)"). Design item 10 is new.
 Approval: owner, 2026-11-30, revision 4: "Ok" (after the plan was shown with design item 10 in full).
+Revision 5 (2026-11-30): design item 11, the rows quote their source, has its own file
+([status-slim-record-rows.md](status-slim-record-rows.md)); its approval is there.
 
 ## Facts (measured at `8d88297`, 2026-11-28)
 
@@ -142,7 +144,8 @@ Correction (revision 4): the whole-file count (9,019) is at `d9923a9`, the merge
     - `docs/status.md`: the two Next bullets "Review the plans …" and "Review open items in
       **Needs human review** …" become rows of "Waiting on the owner": one row for each PR (#128,
       #131, #133, #134, #137, #161), with a link to its `Needs human review` section (for #128: its
-      plan), its open items in a few words, and no PR state. An item gets no row only when a
+      plan), and no PR state. Revision 5: each open item is a quote from the source
+      ([status-slim-record-rows.md](status-slim-record-rows.md)). An item gets no row only when a
       record in `docs/` (a plan, the ledger or a decision) holds the owner's answer, and the PR
       description names that record. With no such record, the row stays. The plans with "owner review pending" get one row with the link to the plans list.
     - `docs/follow-ups.md`: one new row for decision 2A: count how many of the next five PRs after #161
