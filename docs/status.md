@@ -43,13 +43,13 @@ From M3 on, fix the P3 findings at the end of each milestone, before the next on
 | Approve the M5b schema design: `projects.instructions_md`, `instructions_version`, `colour`, `pinned_position`, goal ≤ 500 chars, `memory_items.seen_at`, `memory_proposals` and the `model_requests` change (D63) (initial schema for M5b, `domain-model.md` §14). Claude Code stops for this approval before it writes them. The generated SQL is approved in the M5b PR | M5b plan |
 | Draft [#107](https://github.com/binhle312/cty1ng/pull/107), the redesign of the break runner (five gaps): the owner's answers R1 to R11 | The #107 work |
 | The proposal DQ-866 of [#135](https://github.com/binhle312/cty1ng/pull/135) (merged on 2026-11-19) waits for the owner, with the #107 questions (its home is #107) | The owner's #107 answers |
-| [#128](https://github.com/binhle312/cty1ng/pull/128#needs-human-review), [plan](plans/p3-ci-break-static.md): "Plan approval: … owner review pending"; "the owner decides if the exception for a claim bigger than its proof stays (DQ-630)" | Not set |
-| [#131](https://github.com/binhle312/cty1ng/pull/131#needs-human-review): "Plan approval: … owner review pending"; "Making `check:status` a required check is the owner's setting"; "The owner may turn rebase merges off."; "Proposal for the owner (R1-3, … The owner decides, and also where"; "`AGENTS.md` §4 could list `pnpm check:status`" | Not set |
-| [#133](https://github.com/binhle312/cty1ng/pull/133#needs-human-review): "Plan approval: … owner review pending"; "Plan revision 2 … owner review pending"; "The new `## Differences from the plan` section in both PR templates"; "Who may approve a design change of a plan" | Not set |
-| [#134](https://github.com/binhle312/cty1ng/pull/134#needs-human-review): "Plan approval: … owner review pending"; "The message format for unusual keys (DQ-735)"; "DQ-743 (open): … Home: the next PR that changes `docs/api.md` §1 (chief agent, 2026-11-18)" | Not set |
-| [#137](https://github.com/binhle312/cty1ng/pull/137#needs-human-review), [ledger](delivery-quality.md#5-live-issue-ledger): "The core/guard change above still needs the owner's review"; "Plan approval of part 1: … owner review pending"; "plan review: chief agent, with two changes … owner review pending"; "The rule covers `frontend/` and `shared/` tests with no helper there"; "No reviewer has checked the last records commit."; "For … DQ-852 the owner decides the redesign (`AGENTS.md` §9)" | Not set |
-| [#161](https://github.com/binhle312/cty1ng/pull/161#needs-human-review): "When does a status line need a date?"; "2 ledger rows name status lines that this PR removes"; "The top text of `docs/follow-ups.md` says that a P3 with a DQ id has no row there" | Not set |
-| [Plans](plans/README.md#plans-1): "owner review pending" | Not set |
+| [Plans](plans/README.md#plans-1) | Not set |
+| [#128: Needs human review](https://github.com/binhle312/cty1ng/pull/128#needs-human-review), [p3-ci-break-static.md](plans/p3-ci-break-static.md) | Not set |
+| [#131: Needs human review](https://github.com/binhle312/cty1ng/pull/131#needs-human-review) | Not set |
+| [#133: Needs human review](https://github.com/binhle312/cty1ng/pull/133#needs-human-review) | Not set |
+| [#134: Needs human review](https://github.com/binhle312/cty1ng/pull/134#needs-human-review) | Not set |
+| [#137: Needs human review](https://github.com/binhle312/cty1ng/pull/137#needs-human-review), [delivery-quality.md](delivery-quality.md#5-live-issue-ledger) | Not set |
+| [#161: Needs human review](https://github.com/binhle312/cty1ng/pull/161#needs-human-review) | Not set |
 
 ## Slices
 
