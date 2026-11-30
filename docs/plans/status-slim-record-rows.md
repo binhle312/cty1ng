@@ -7,7 +7,8 @@ Brief: the owner's answers of 2026-11-30 after the review of design item 10 of
 after the outside review of the revision 5 build.
 Checkpoint: plan (an `AGENTS.md` §9 redesign: its own plan and test strategy, approved by the owner)
 Approval: owner, 2026-11-30, revision 5: "D" (after the exact text of option D was shown: the rule, the 7 rows, the change of design item 10 and the tests).
-Approval: owner, 2026-11-30, revision 6: "links only" (after the outside review of the build of revision 5 found that three quoted rows dropped a part of their source, and the exact text of links only was shown: the rule line, the 7 rows and the change of design item 10). The test strategy of revision 6 (T1 to T6 below) was not shown before that answer; its approval is open.
+Approval: owner, 2026-11-30, revision 6: "links only" (after the outside review of the build of revision 5 found that three quoted rows dropped a part of their source, and the exact text of links only was shown: the rule line, the 7 rows and the change of design item 10). The test strategy of revision 6 (T1 to T6 below) was not shown before that answer.
+Approval: owner, 2026-11-30, revision 6 test strategy: "tests ok" (after T1 to T6 were shown in short words).
 
 ## The cause
 
