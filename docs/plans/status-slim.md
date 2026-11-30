@@ -21,8 +21,8 @@ Revision 4 (2026-11-30): the owner's answers "1A. 2A." to two questions after a 
 future of `docs/status.md` with two consultants and the advisor (section "Owner decisions
 (2026-11-30, same cause)"). Design item 10 is new.
 Approval: owner, 2026-11-30, revision 4: "Ok" (after the plan was shown with design item 10 in full).
-Revision 5 (2026-11-30): design item 11, the rows quote their source, has its own file
-([status-slim-record-rows.md](status-slim-record-rows.md)); its approval is there.
+Revisions 5 and 6 (2026-11-30): design item 11 has its own file
+([status-slim-record-rows.md](status-slim-record-rows.md)); its approvals ("D", then "links only") are there.
 
 ## Facts (measured at `8d88297`, 2026-11-28)
 
@@ -144,7 +144,7 @@ Correction (revision 4): the whole-file count (9,019) is at `d9923a9`, the merge
     - `docs/status.md`: the two Next bullets "Review the plans …" and "Review open items in
       **Needs human review** …" become rows of "Waiting on the owner": one row for each PR (#128,
       #131, #133, #134, #137, #161), with a link to its `Needs human review` section (for #128: its
-      plan), and no PR state. Revision 5: each open item is a quote from the source
+      plan), and no PR state. Revisions 5 and 6: the row has only links to the sources
       ([status-slim-record-rows.md](status-slim-record-rows.md)). An item gets no row only when a
       record in `docs/` (a plan, the ledger or a decision) holds the owner's answer, and the PR
       description names that record. With no such record, the row stays. The plans with "owner review pending" get one row with the link to the plans list.
@@ -250,7 +250,7 @@ agent's report.
 | --- | --- |
 | 1a. Does the owner's merge of a PR approve the items under `Needs human review` of that PR? | No: "No, merge approve doesn't mean I approve the items under "Needs human review" of the PR". A Waiting row of an approval stays after the merge until a record holds the approval, so the merge does not make it stale (1a No) |
 | 1b. Change the words of design item 10, so that an answer in chat with no record does not remove a row? | Not now: "Let keep them for now". The words stay. The gap has a row in `docs/follow-ups.md` (1b keep) |
-| 2. Where is the `AGENTS.md` §9 redesign for record rows that drop a part of their source built? | In #161: "in #161" (2 B, the §9 default). Its plan and test strategy are revision 5, for the owner's OK |
+| 2. Where is the `AGENTS.md` §9 redesign for record rows that drop a part of their source built? | In #161: "in #161" (2 B, the §9 default). Its plan and test strategy are in `status-slim-record-rows.md` (revision 5 "D", revision 6 "links only") |
 
 ## Review
 
