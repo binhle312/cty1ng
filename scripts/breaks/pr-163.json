@@ -219,6 +219,50 @@
           ]
         }
       ]
+    },
+    {
+      "id": "pr-body-workflow-expression",
+      "claim": "The workflow keeps PR body expressions outside the shell script",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/check-pr-body.test.ts",
+        "name": "keeps event expressions outside workflow shell scripts"
+      },
+      "assertion": "expect(runScript(workflowText()), \"no expression in the run step\").not.toContain",
+      "breaks": [
+        {
+          "id": "pr-body-workflow-expression-a",
+          "file": ".github/workflows/pr-body.yml",
+          "edits": [
+            {
+              "find": "printf '%s' \"$BODY\" > \"$BODY_FILE\"",
+              "replace": "printf '%s' \"${{ github.event.pull_request.body }}\" > \"$BODY_FILE\""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pr-body-workflow-merge-base",
+      "claim": "A failed merge base prevents the workflow from calling pnpm",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/check-pr-body.test.ts",
+        "name": "stops the workflow before pnpm when merge-base fails"
+      },
+      "assertion": "expect(ran, \"pnpm was called after a failed merge-base\").toBe(false)",
+      "breaks": [
+        {
+          "id": "pr-body-workflow-merge-base-a",
+          "file": ".github/workflows/pr-body.yml",
+          "edits": [
+            {
+              "find": "BASE=$(git merge-base \"$BASE_TIP\" \"$HEAD\")",
+              "replace": "BASE=$(git merge-base \"$BASE_TIP\" \"$HEAD\") || true"
+            }
+          ]
+        }
+      ]
     }
   ],
   "exempt": [
@@ -321,6 +365,291 @@
       "file": "scripts/records-counts.test.ts",
       "name": "reports an opening parenthesis in unterminated hits",
       "reason": "test first: red at e3887ac (parser from 8f08076)"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "accepts a valid no-milestone table",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "accepts an empty template table for %s",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "accepts description in the Commit cell",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "accepts two commit IDs in the Commit cell",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "rejects other text in the Commit cell",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "rejects a free-text answer",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "rejects a cited ID absent from the search hits",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "rejects a left parenthesis in the hits",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "checks the cited ID in a second answer",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "ignores IDs after a stray closing parenthesis in a no answer",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "accepts the owner step form in a yes answer",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "accepts an arbitrary Commit cell for Not fixed here",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "rejects a no-milestone table for a milestone PR",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "rejects a milestone table for a no-milestone PR",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "uses the no-milestone form for register PR #%s",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "rejects a table with an unknown header",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "accepts a milestone table that cites a ledger row",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "rejects a milestone table that cites an unknown ledger row",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "accepts a description with no gate line",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "does not count a home ID in an answer as a named home",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "accepts a named home for a changed path",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "rejects two Homes lines",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "does not count a Homes line in a table cell",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "reads a Homes line directly below a table",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "accepts the Homes placeholder if no home is due",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "rejects the Homes placeholder if an open home is due",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "requires a home that is partial only at the head",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "reads a gate line in a table cell",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "ignores a gate line with no backticks",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "rejects a gate SHA outside the head prefix",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "accepts a seven-character gate prefix",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "rejects two gate lines",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "ignores the template gate placeholder",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "accepts an incorrect table outside the fixes section",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "finds the fixes heading with a suffix",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "reads CRLF body lines like LF",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "reads an escaped pipe as an alternation in a pattern",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "accepts an empty description if there is no home row",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "ignores a fixes table inside a code fence",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "ignores a gate line inside a code fence",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "requires an unnamed open home for a changed path",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "follows a home reference to the named row",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "omits a home closed at both revisions",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "requires a home open at the base that closes at the head",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "reads a missing base archive as empty",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "lists the old path of a renamed file",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "searches head lessons for a cited ID",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "reports a missing flag",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "reports an unknown flag",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "reports a flag with no value",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "reports an invalid PR number",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "reports an unreadable body file",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "reports a Git show failure for an unknown commit",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "reports a Git diff failure for unrelated commits",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "reports a Git failure to list head lessons",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "runs the documented pnpm command without a delimiter",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "configures the PR workflow as approved",
+      "reason": "test first: red run in the PR"
     }
   ]
 }

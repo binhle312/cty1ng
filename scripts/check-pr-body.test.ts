@@ -26,8 +26,10 @@ const COMMIT_PROBLEM =
   "line 4: Commit must be description or comma-separated commit IDs in backticks.";
 const FORM_PROBLEM =
   'line 4: expected "Same cause: yes|no (search: `<pattern>`: <hits>)" in the third cell.';
-const missingHome = (id: string, line?: number, path = HOME_PATH) =>
-  (line === undefined ? "" : `line ${line}: `) + `Homes: missing ${id} for \`${path}\`.`;
+const missingHome = (
+  id: string,
+  { line, path = HOME_PATH }: { line?: number; path?: string } = {},
+) => (line === undefined ? "" : `line ${line}: `) + `Homes: missing ${id} for \`${path}\`.`;
 
 function table(header: string, ...rows: string[]): string {
   const rule = header
@@ -41,7 +43,10 @@ function answerTable(answer: string, commit = "`abce618`"): string {
   return table(HEADER, `${commit} | Finding text | ${answer}`);
 }
 
-function issue(id: number, state = "fixed", fix = ""): string {
+function issue(
+  id: number,
+  { state = "fixed", fix = "" }: { state?: string; fix?: string } = {},
+): string {
   return `| DQ-${id} | Audit | Source | Defect | Finding | — | ${state} | Evidence | ${fix} | Related |`;
 }
 
@@ -78,11 +83,17 @@ it("accepts a valid no-milestone table", () => {
 });
 
 it.each([
-  ["no milestone, no-milestone form", HEADER, " |  | ", []],
-  ["no milestone, milestone form", MILESTONE_HEADER, " | ", []],
-  ["milestone, no-milestone form", HEADER, " |  | ", ledger(register(163, "Audit"))],
-  ["milestone, milestone form", MILESTONE_HEADER, " | ", ledger(register(163, "Audit"))],
-])("accepts an empty template table for %s", (label, header, row, files) => {
+  ["no milestone, no-milestone form", { header: HEADER, row: " |  | ", files: [] }],
+  ["no milestone, milestone form", { header: MILESTONE_HEADER, row: " | ", files: [] }],
+  [
+    "milestone, no-milestone form",
+    { header: HEADER, row: " |  | ", files: ledger(register(163, "Audit")) },
+  ],
+  [
+    "milestone, milestone form",
+    { header: MILESTONE_HEADER, row: " | ", files: ledger(register(163, "Audit")) },
+  ],
+])("accepts an empty template table for %s", (label, { header, row, files }) => {
   expect(bodyCheck(table(header, row), { ledger: files }), label).toEqual([]);
 });
 
@@ -200,14 +211,14 @@ it("accepts a description with no gate line", () => {
 
 it("does not count a home ID in an answer as a named home", () => {
   const body = answerTable("Same cause: no (search: `DQ-854`: DQ-854)");
-  const files = ledger(issue(854, "open", HOME));
+  const files = ledger(issue(854, { state: "open", fix: HOME }));
   expect(bodyCheck(body, { changed: [HOME_PATH], ledger: files }), "search-only home ID").toEqual([
     missingHome("DQ-854"),
   ]);
 });
 
 it("accepts a named home for a changed path", () => {
-  const files = ledger(issue(854, "open", HOME));
+  const files = ledger(issue(854, { state: "open", fix: HOME }));
   expect(
     bodyCheck("Homes: DQ-854", { changed: [HOME_PATH], ledger: files }),
     "named open home",
@@ -221,7 +232,7 @@ it("rejects two Homes lines", () => {
 });
 
 it("does not count a Homes line in a table cell", () => {
-  const files = ledger(issue(854, "open", HOME));
+  const files = ledger(issue(854, { state: "open", fix: HOME }));
   const body = "| Item | Value |\n| --- | --- |\n| Item | Homes: DQ-854 |";
   expect(
     bodyCheck(body, { changed: [HOME_PATH], ledger: files }),
@@ -230,7 +241,7 @@ it("does not count a Homes line in a table cell", () => {
 });
 
 it("reads a Homes line directly below a table", () => {
-  const files = ledger(issue(854, "open", HOME));
+  const files = ledger(issue(854, { state: "open", fix: HOME }));
   const body = "| Item | Value |\n| --- | --- |\n| Item | Value |\nHomes: DQ-854";
   expect(
     bodyCheck(body, { changed: [HOME_PATH], ledger: files }),
@@ -239,26 +250,26 @@ it("reads a Homes line directly below a table", () => {
 });
 
 it("accepts the Homes placeholder if no home is due", () => {
-  const files = ledger(issue(854, "open", HOME));
+  const files = ledger(issue(854, { state: "open", fix: HOME }));
   expect(bodyCheck(HOME_PLACEHOLDER, { ledger: files }), "placeholder with no due home").toEqual(
     [],
   );
 });
 
 it("rejects the Homes placeholder if an open home is due", () => {
-  const files = ledger(issue(854, "open", HOME));
+  const files = ledger(issue(854, { state: "open", fix: HOME }));
   expect(
     bodyCheck(HOME_PLACEHOLDER, { changed: [HOME_PATH], ledger: files }),
     "placeholder with a due home",
-  ).toEqual([missingHome("DQ-854", 1)]);
+  ).toEqual([missingHome("DQ-854", { line: 1 })]);
 });
 
 it("requires a home that is partial only at the head", () => {
-  const files = ledger(issue(854, "partial", HOME));
+  const files = ledger(issue(854, { state: "partial", fix: HOME }));
   expect(
     bodyCheck(HOME_PLACEHOLDER, { changed: [HOME_PATH], ledger: files }),
     "head-only partial home",
-  ).toEqual([missingHome("DQ-854", 1)]);
+  ).toEqual([missingHome("DQ-854", { line: 1 })]);
 });
 
 it("reads a gate line in a table cell", () => {
@@ -329,26 +340,29 @@ it("ignores a fixes table inside a code fence", () => {
 });
 
 it("ignores a gate line inside a code fence", () => {
-  expect(bodyCheck("\`\`\`\nGates at `95031d2`\n\`\`\`"), "fenced gate line").toEqual([]);
+  expect(bodyCheck("```\nGates at `95031d2`\n```"), "fenced gate line").toEqual([]);
 });
 
 it("requires an unnamed open home for a changed path", () => {
-  const files = ledger(issue(854, "open", HOME));
+  const files = ledger(issue(854, { state: "open", fix: HOME }));
   expect(bodyCheck("", { changed: [HOME_PATH], ledger: files }), "unnamed open home").toEqual([
     missingHome("DQ-854"),
   ]);
 });
 
 it("follows a home reference to the named row", () => {
-  const files = ledger(issue(854, "open", HOME), issue(855, "open", "Home: as DQ-854."));
+  const files = ledger(
+    issue(854, { state: "open", fix: HOME }),
+    issue(855, { state: "open", fix: "Home: as DQ-854." }),
+  );
   expect(
     bodyCheck("Homes: DQ-854", { changed: [HOME_PATH], ledger: files }),
     "inherited home",
-  ).toEqual([missingHome("DQ-855", 1)]);
+  ).toEqual([missingHome("DQ-855", { line: 1 })]);
 });
 
 it("omits a home closed at both revisions", () => {
-  const files = ledger(issue(854, "fixed", HOME));
+  const files = ledger(issue(854, { state: "fixed", fix: HOME }));
   expect(
     bodyCheck("", { changed: [HOME_PATH], baseLedger: files, ledger: files }),
     "home already closed at base",
@@ -356,8 +370,8 @@ it("omits a home closed at both revisions", () => {
 });
 
 it("requires a home open at the base that closes at the head", () => {
-  const baseLedger = ledger(issue(854, "open", HOME));
-  const files = ledger(issue(854, "fixed", HOME));
+  const baseLedger = ledger(issue(854, { state: "open", fix: HOME }));
+  const files = ledger(issue(854, { state: "fixed", fix: HOME }));
   expect(
     bodyCheck("", { changed: [HOME_PATH], baseLedger, ledger: files }),
     "home open at base",
@@ -386,12 +400,15 @@ function commit(cwd: string, message: string): string {
   return git(cwd, "rev-parse", "HEAD");
 }
 
-function cli(cwd: string, args: string[], env = process.env) {
+function cli(
+  args: string[],
+  { cwd = ROOT, env = process.env }: { cwd?: string; env?: NodeJS.ProcessEnv } = {},
+) {
   const result = spawnSync(process.execPath, [COMMAND, ...args], { cwd, encoding: "utf8", env });
   return { status: result.status, stdout: result.stdout, stderr: result.stderr };
 }
 
-function flags(bodyPath: string, base: string, head = base): string[] {
+function flags(bodyPath: string, { base, head = base }: { base: string; head?: string }): string[] {
   return ["--body", bodyPath, "--base", base, "--head", head, "--pr", "163"];
 }
 
@@ -403,7 +420,7 @@ it("reads a missing base archive as empty", () => {
     writeFileSync(join(cwd, ARCHIVE), issue(854));
     const head = commit(cwd, "add archive at head");
     writeFileSync(join(cwd, "body.md"), "");
-    expect(cli(cwd, flags("body.md", base, head)), "missing archive at base").toEqual({
+    expect(cli(flags("body.md", { base, head }), { cwd }), "missing archive at base").toEqual({
       status: 0,
       stdout: "",
       stderr: "",
@@ -416,17 +433,17 @@ it("lists the old path of a renamed file", () => {
     mkdirSync(join(cwd, "docs"));
     writeFileSync(
       join(cwd, LEDGER),
-      issue(854, "open", "Home: the next PR that changes `old.txt`."),
+      issue(854, { state: "open", fix: "Home: the next PR that changes `old.txt`." }),
     );
     writeFileSync(join(cwd, "old.txt"), "move this text\n");
     const base = commit(cwd, "add home at old path");
     git(cwd, "mv", "old.txt", "new.txt");
     const head = commit(cwd, "rename file");
     writeFileSync(join(cwd, "body.md"), "");
-    expect(cli(cwd, flags("body.md", base, head)), "rename counts old path").toEqual({
+    expect(cli(flags("body.md", { base, head }), { cwd }), "rename counts old path").toEqual({
       status: 1,
       stdout: "",
-      stderr: missingHome("DQ-854", undefined, "old.txt") + "\n",
+      stderr: missingHome("DQ-854", { path: "old.txt" }) + "\n",
     });
   });
 });
@@ -443,12 +460,12 @@ it("searches head lessons for a cited ID", () => {
       join(cwd, "body.md"),
       answerTable("Same cause: no (search: `earlier fix`: DQ-854)"),
     );
-    expect(cli(cwd, flags("body.md", base)), "lesson present at head").toEqual({
+    expect(cli(flags("body.md", { base }), { cwd }), "lesson present at head").toEqual({
       status: 0,
       stdout: "",
       stderr: "",
     });
-    expect(cli(cwd, flags("body.md", base, head)), "lesson deleted at head").toEqual({
+    expect(cli(flags("body.md", { base, head }), { cwd }), "lesson deleted at head").toEqual({
       status: 1,
       stdout: "",
       stderr:
@@ -458,7 +475,7 @@ it("searches head lessons for a cited ID", () => {
 });
 
 it("reports a missing flag", () => {
-  const result = cli(ROOT, ["--body", "body.md", "--head", SHA, "--pr", "163"]);
+  const result = cli(["--body", "body.md", "--head", SHA, "--pr", "163"]);
   expect(result, "missing --base flag").toEqual({
     status: 1,
     stdout: "",
@@ -467,7 +484,7 @@ it("reports a missing flag", () => {
 });
 
 it("reports an unknown flag", () => {
-  const result = cli(ROOT, ["--unknown"]);
+  const result = cli(["--unknown"]);
   expect(result, "unknown --unknown flag").toEqual({
     status: 1,
     stdout: "",
@@ -476,7 +493,7 @@ it("reports an unknown flag", () => {
 });
 
 it("reports a flag with no value", () => {
-  const result = cli(ROOT, ["--body"]);
+  const result = cli(["--body"]);
   expect(result, "missing value for --body").toEqual({
     status: 1,
     stdout: "",
@@ -485,7 +502,7 @@ it("reports a flag with no value", () => {
 });
 
 it("reports an invalid PR number", () => {
-  const result = cli(ROOT, ["--body", "body.md", "--base", SHA, "--head", SHA, "--pr", "0"]);
+  const result = cli(["--body", "body.md", "--base", SHA, "--head", SHA, "--pr", "0"]);
   expect(result, "invalid --pr value").toEqual({
     status: 1,
     stdout: "",
@@ -495,7 +512,7 @@ it("reports an invalid PR number", () => {
 
 it("reports an unreadable body file", () => {
   withRepo((cwd) => {
-    const result = cli(cwd, flags("missing.md", SHA));
+    const result = cli(flags("missing.md", { base: SHA }), { cwd });
     expect(result, "unreadable body file").toEqual({
       status: 1,
       stdout: "",
@@ -508,7 +525,7 @@ it("reports a Git show failure for an unknown commit", () => {
   withRepo((cwd) => {
     git(cwd, "commit", "--allow-empty", "-qm", "initial commit");
     writeFileSync(join(cwd, "body.md"), "");
-    const result = cli(cwd, flags("body.md", SHA));
+    const result = cli(flags("body.md", { base: SHA }), { cwd });
     expect(result, "git show with an unknown commit").toEqual({
       status: 1,
       stdout: "",
@@ -529,7 +546,7 @@ it("reports a Git diff failure for unrelated commits", () => {
   withRepo((cwd) => {
     const { base, head } = unrelatedCommits(cwd);
     writeFileSync(join(cwd, "body.md"), "");
-    const result = cli(cwd, flags("body.md", base, head));
+    const result = cli(flags("body.md", { base, head }), { cwd });
     expect(result, "git diff with no merge base").toEqual({
       status: 1,
       stdout: "",
@@ -548,10 +565,13 @@ it("reports a Git failure to list head lessons", () => {
       '#!/bin/bash\nif [[ "$1" == ls-tree && "${@: -1}" == docs/lessons-learned ]]; then exit 1; fi\nexec "$REAL_GIT" "$@"\n',
       { mode: 0o755 },
     );
-    const result = cli(cwd, flags("body.md", head), {
-      ...process.env,
-      PATH: `${cwd}:${process.env.PATH ?? ""}`,
-      REAL_GIT: execFileSync("which", ["git"], { encoding: "utf8" }).trim(),
+    const result = cli(flags("body.md", { base: head }), {
+      cwd,
+      env: {
+        ...process.env,
+        PATH: `${cwd}:${process.env.PATH ?? ""}`,
+        REAL_GIT: execFileSync("which", ["git"], { encoding: "utf8" }).trim(),
+      },
     });
     expect(result, "git ls-tree for head lessons").toEqual({
       status: 1,
@@ -567,7 +587,7 @@ it("runs the documented pnpm command without a delimiter", () => {
     const head = git(cwd, "rev-parse", "HEAD");
     const body = join(cwd, "body.md");
     writeFileSync(body, "");
-    const result = spawnSync("pnpm", ["check:pr-body", ...flags(body, head)], {
+    const result = spawnSync("pnpm", ["check:pr-body", ...flags(body, { base: head })], {
       cwd: ROOT,
       env: { ...process.env, GIT_DIR: join(cwd, ".git"), GIT_WORK_TREE: cwd },
       encoding: "utf8",
@@ -585,7 +605,7 @@ function workflowText(): string {
 }
 
 function runScript(workflow: string): string {
-  const [, script = ""] = /^        run: \|\n((?: {10}[^\n]*\n|\n)*)/m.exec(workflow) ?? [];
+  const [, script = ""] = /^ {8}run: \|\n((?: {10}[^\n]*\n|\n)*)/m.exec(workflow) ?? [];
   return script.replace(/^ {10}/gm, "");
 }
 
@@ -605,7 +625,7 @@ it("configures the PR workflow as approved", () => {
     "    if: github.event.pull_request.user.login != 'dependabot[bot]'",
   );
   expect(workflow, "default checkout of full history without stored credentials").toMatch(
-    /uses: actions\/checkout@[^\n]+\n        with:\n          fetch-depth: 0\n          persist-credentials: false\n/,
+    /uses: actions\/checkout@[^\n]+\n {8}with:\n {10}fetch-depth: 0\n {10}persist-credentials: false\n/,
   );
   expect(workflow, "checkout ref override").not.toMatch(/^\s+ref:/m);
   expect(workflow.match(/^\s+(?:- )?run:/gm), "one run step").toHaveLength(1);
@@ -641,6 +661,7 @@ it("stops the workflow before pnpm when merge-base fails", () => {
     const { base, head } = unrelatedCommits(cwd);
     const called = join(cwd, "pnpm-called");
     writeFileSync(join(cwd, "pnpm"), '#!/bin/bash\n: > "$PNPM_CALLED"\n', { mode: 0o755 });
+    writeFileSync(join(cwd, "npm"), "#!/bin/bash\nexit 0\n", { mode: 0o755 });
     const result = spawnSync("bash", ["-e", "-c", runScript(workflowText())], {
       cwd,
       env: {

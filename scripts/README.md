@@ -9,6 +9,7 @@ code is in `lib/`.
 | `check-index.ts` | `pnpm check:index`: folder indexes and docs metadata (`docs/architecture.md` §4.2) |
 | `check-events.ts` | `pnpm check:events`: the event table of `docs/realtime-events.md` §4 matches `shared/` |
 | `check-status.ts` | `pnpm check:status`: checks the word limit in `docs/status.md` and typed measures in it and `docs/follow-ups.md` |
+| `check-pr-body.ts` | `pnpm check:pr-body`: checks the `Defect and review fixes` table, the gate line and the open homes of a PR description |
 | `records-counts.ts` | `pnpm records:counts`: the counts of `docs/delivery-quality.md` §2 come from the ledger rows; `--write` |
 | `check-bundle.ts` | `pnpm check:bundle`: the first-load bundle budget, after `pnpm build` |
 | `check-breaks.ts` | `pnpm check:breaks <list>`: runs the break list of a PR (`docs/testing.md` §5); run by hand |
@@ -23,7 +24,7 @@ code is in `lib/`.
 | `guard-mutations.ts` | Evidence for a guard change: proves that tests hold the guard and import rules; run by hand |
 | `lib/` | The code behind the scripts (its own index) |
 | `breaks/` | The break list of each PR, `pr-<n>.json` (`docs/testing.md` §5); data, no index |
-| `fixtures/` | Inputs of `guard-mutations.ts`, the break runner trial and the e2e fresh-run tests |
+| `fixtures/` | Inputs of `guard-mutations.ts`, the break runner trial, the e2e fresh-run tests and the `pnpm check:pr-body` replay of the #163 description |
 
 Tests of the repository rules also live here, with no script of their own: `check-design`,
 `dev-proxy`, `e2e-config`, `e2e-fresh-run`, `e2e-server-reuse`, `import-rules`, `lint-rules` and
