@@ -11,6 +11,7 @@ code is in `lib/`.
 | `check-status.ts` | `pnpm check:status`: checks the word limit in `docs/status.md` and typed measures in it and `docs/follow-ups.md` |
 | `check-pr-body.ts` | `pnpm check:pr-body`: checks the `Defect and review fixes` table, the gate line and the open homes of a PR description |
 | `records-counts.ts` | `pnpm records:counts`: the counts of `docs/delivery-quality.md` §2 come from the ledger rows; `--write` |
+| `removed-words.ts` | `pnpm records:removed-words`: prints the words that each changed ledger row and plan text lost |
 | `check-bundle.ts` | `pnpm check:bundle`: the first-load bundle budget, after `pnpm build` |
 | `check-breaks.ts` | `pnpm check:breaks <list>`: runs the break list of a PR (`docs/testing.md` §5); run by hand |
 | `check-breaks-static.ts` | `pnpm check:breaks:static <list>`: the break-list rules that need no test run; CI runs it |

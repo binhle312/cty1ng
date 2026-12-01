@@ -339,6 +339,72 @@
           ]
         }
       ]
+    },
+    {
+      "id": "removed-words-unchanged-file",
+      "claim": "A selected unchanged file produces no output",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/removed-words.test.ts",
+        "name": "prints nothing for a selected unchanged file"
+      },
+      "assertion": "expect(compare({ cwd, base, head, files: [PLAN] }), \"unchanged file has no output\").toBe(\"\")",
+      "breaks": [
+        {
+          "id": "removed-words-unchanged-file-a",
+          "file": "scripts/removed-words.ts",
+          "edits": [
+            {
+              "find": "return report(path, diff);",
+              "replace": "return [path, ...removedRuns(diff)];"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "removed-words-archive-move",
+      "claim": "A row that moves unchanged to the archive produces no output",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/removed-words.test.ts",
+        "name": "prints nothing when a row moves unchanged to the archive"
+      },
+      "assertion": "expect(compare({ cwd, base, head }), \"unchanged archive move has no output\").toBe(\"\")",
+      "breaks": [
+        {
+          "id": "removed-words-archive-move-a",
+          "file": "scripts/lib/removed-words.ts",
+          "edits": [
+            {
+              "find": "const headRows = ledgerRows(head);",
+              "replace": "const headRows = ledgerRows(head.slice(0, 1));"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "removed-words-new-row",
+      "claim": "A new ledger row produces no output",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/removed-words.test.ts",
+        "name": "prints nothing for a new ledger row"
+      },
+      "assertion": "expect(compare({ cwd, base, head }), \"new ledger row has no output\").toBe(\"\")",
+      "breaks": [
+        {
+          "id": "removed-words-new-row-a",
+          "file": "scripts/lib/removed-words.ts",
+          "edits": [
+            {
+              "find": "const baseRows = ledgerRows(base);\n  const headRows = ledgerRows(head);",
+              "replace": "const baseRows = ledgerRows(head);\n  const headRows = ledgerRows(base);"
+            }
+          ]
+        }
+      ]
     }
   ],
   "exempt": [
@@ -751,6 +817,46 @@
       "file": "scripts/check-pr-body.test.ts",
       "name": "omits a closed home when the finding says open",
       "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/removed-words.test.ts",
+      "name": "reports a missing flag",
+      "reason": "test first: red at e9b28bc"
+    },
+    {
+      "file": "scripts/removed-words.test.ts",
+      "name": "reports an unknown flag",
+      "reason": "test first: red at e9b28bc"
+    },
+    {
+      "file": "scripts/removed-words.test.ts",
+      "name": "reports a commit that does not exist",
+      "reason": "test first: red at e9b28bc"
+    },
+    {
+      "file": "scripts/removed-words.test.ts",
+      "name": "reports a Git no-index exit above one",
+      "reason": "test first: red at e9b28bc"
+    },
+    {
+      "file": "scripts/removed-words.test.ts",
+      "name": "prints the words that a shortened ledger row lost",
+      "reason": "test first: red at e9b28bc"
+    },
+    {
+      "file": "scripts/removed-words.test.ts",
+      "name": "prints every word of a deleted ledger row",
+      "reason": "test first: red at e9b28bc"
+    },
+    {
+      "file": "scripts/removed-words.test.ts",
+      "name": "prints the words that a shortened plan sentence lost",
+      "reason": "test first: red at e9b28bc"
+    },
+    {
+      "file": "scripts/removed-words.test.ts",
+      "name": "prints a removed phrase next to a sentence that keeps some words",
+      "reason": "test first: red at e9b28bc"
     }
   ]
 }

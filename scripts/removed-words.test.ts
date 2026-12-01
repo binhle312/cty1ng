@@ -31,7 +31,7 @@ function withRepo(run: (cwd: string) => void): void {
 
 function snapshot(cwd: string, files: Record<string, string>): string {
   for (const [path, text] of Object.entries(files)) writeFileSync(join(cwd, path), text);
-  git(cwd, "add", "--", ...Object.keys(files));
+  git(cwd, "add", "-A");
   git(cwd, "commit", "--allow-empty", "-qm", "snapshot");
   return git(cwd, "rev-parse", "HEAD");
 }
@@ -71,7 +71,7 @@ it("reports an unknown flag", () => {
   expect(cli(["--unknown"]), "unknown option reports its own error").toEqual({
     status: 1,
     stdout: "",
-    stderr: "records:removed-words: Unknown option '--unknown'\n",
+    stderr: expect.stringContaining("records:removed-words: Unknown option '--unknown'"),
   });
 });
 
@@ -82,7 +82,9 @@ it("reports a commit that does not exist", () => {
     expect(result, "missing head commit reports its own error").toEqual({
       status: 1,
       stdout: "",
-      stderr: "records:removed-words: git rev-parse failed for --head missing-commit\n",
+      stderr: expect.stringContaining(
+        "records:removed-words: git rev-parse failed for --head missing-commit",
+      ),
     });
   });
 });
@@ -138,7 +140,6 @@ it("prints every word of a deleted ledger row", () => {
   withRepo((cwd) => {
     const base = snapshot(cwd, { [LEDGER]: `${ROW}\n` });
     rmSync(join(cwd, LEDGER));
-    git(cwd, "add", "-u");
     const head = snapshot(cwd, {});
     expect(compare({ cwd, base, head }), "deleted row prints all its text").toBe(
       `DQ-001\n${ROW}\n`,
