@@ -17,7 +17,7 @@ Approval: owner, 2026-12-01, revision 1: "OK let do that" (after two consultant 
    ```
 2. Run `pnpm install`, then `pnpm update cross-spawn --recursive --depth Infinity`, which moves the copy of eslint inside its own range. Do not run `pnpm approve`.
 
-Not claimed: the behaviour on Windows. No Windows machine runs the tools here. On Linux, the spawn behaviour of cross-spawn does not change (from reading `lib/parse.js` of 7.1.2 and its diff from 7.0.6: with `shell: true`, `parse` skips `parseNonShell`; otherwise `parseNonShell` returns at once when the platform is not Windows. Each call of the changed files `resolveCommand`, `readShebang` and `escape` comes after that return, and `index.js` and `lib/enoent.js` do not change).
+Not claimed: the behaviour on Windows. No Windows machine runs the tools here. On Linux, the changed code of cross-spawn does not run (from reading `lib/parse.js` of 7.1.2 and its diff from 7.0.6: with `shell: true`, `parse` skips `parseNonShell`; otherwise `parseNonShell` returns at once when the platform is not Windows. Each call of the changed files `resolveCommand`, `readShebang` and `escape` comes after that return, and `index.js` and `lib/enoent.js` do not change).
 
 ## Criteria
 1. `pnpm audit --audit-level high` exits 0. Base: exit 1.
