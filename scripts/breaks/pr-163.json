@@ -1,6 +1,28 @@
 {
   "claims": [
     {
+      "id": "DQ-854-second-answer",
+      "claim": "A malformed second answer fails after a valid answer with a marker in its pattern",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/records-counts.test.ts",
+        "name": "reports a malformed second answer"
+      },
+      "assertion": "expect(problems, \"second answer form\").toEqual([FORM])",
+      "breaks": [
+        {
+          "id": "DQ-854-second-answer-a",
+          "file": "scripts/lib/records-counts.ts",
+          "edits": [
+            {
+              "find": "marker = cell.indexOf(ANSWER_MARKER, afterPattern);",
+              "replace": "marker = -1;"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "DQ-854-no",
       "claim": "A stray closing parenthesis ends the hits in a no answer",
       "test": {
@@ -207,8 +229,23 @@
     },
     {
       "file": "scripts/records-counts.test.ts",
-      "name": "reports a malformed second answer",
-      "reason": "red at cdb5a3b (parser from 66c96e6)"
+      "name": "accepts a marker in a grouped search pattern",
+      "reason": "test first: red at 33cea7a (parser from e11a8d2)"
+    },
+    {
+      "file": "scripts/records-counts.test.ts",
+      "name": "finds the cited id with a search pattern that starts with a marker",
+      "reason": "test first: red at 33cea7a (parser from e11a8d2)"
+    },
+    {
+      "file": "scripts/records-counts.test.ts",
+      "name": "reports an invalid pattern that ends at the next backtick",
+      "reason": "test first: red at 33cea7a (parser from e11a8d2)"
+    },
+    {
+      "file": "scripts/records-counts.test.ts",
+      "name": "reports one form error when the pattern lacks a colon after its backtick",
+      "reason": "test first: red at 33cea7a (parser from e11a8d2)"
     },
     {
       "file": "scripts/records-counts.test.ts",

@@ -346,7 +346,9 @@ const FIRST_SEARCHED_ID = 853;
 const OLD_ANSWER = /Same cause: (yes|no) \(search: (?:[^|\\]|\\.)+?: (?:[^|\\]|\\.)+\)/;
 // `Same cause: no (search: `<pattern>`: <hits>)`, or `yes (… <hits>; §9: <step>)`. The hits have
 // no `;` or `)`.
-const ANSWER = /^ (yes|no) \(search: `([^`]*)`: /;
+const ANSWER_MARKER = "Same cause:";
+const ANSWER_PATTERN = /^ (yes|no) \(search: `([^`]*)`/;
+const HITS_START = ": ";
 const HITS = /^([^;)]*)([;)]|$)/;
 const STEP_START = " §9: ";
 const STEPS = [
@@ -445,24 +447,28 @@ function searchedRowProblems(input: SearchedRow): string[] {
   const where = `${path}: ${dq(id)}`;
   const formProblem = `${where} has no "Same cause: yes|no (search: \`<pattern>\`: <hits>)" in its "Fix and verification" cell (AGENTS.md §9; each row from ${dq(FIRST_SEARCHED_ID)} on).`;
   const parenthesesProblem = `${where}: the hits hold "("; write the ids with no parentheses`;
-  const [, ...answers] = cell.split("Same cause:");
-  if (answers.length === 0) return [formProblem];
+  let marker = cell.indexOf(ANSWER_MARKER);
+  if (marker === -1) return [formProblem];
 
   const problems: string[] = [];
-  for (const text of answers) {
-    const header = ANSWER.exec(text);
-    if (header === null) {
+  while (marker !== -1) {
+    const afterMarker = marker + ANSWER_MARKER.length;
+    const header = ANSWER_PATTERN.exec(cell.slice(afterMarker));
+    const afterPattern = afterMarker + (header?.[0].length ?? 0);
+    marker = cell.indexOf(ANSWER_MARKER, afterPattern);
+    const text = cell.slice(afterPattern, marker === -1 ? cell.length : marker);
+    if (header === null || !text.startsWith(HITS_START)) {
       problems.push(formProblem);
       continue;
     }
-    const hits = HITS.exec(text.slice(header[0].length));
+    const hits = HITS.exec(text.slice(HITS_START.length));
     const [, cited = "", end = ""] = hits ?? [];
     if (cited.includes("(")) {
       problems.push(parenthesesProblem);
       continue;
     }
     const [, word, written = ""] = header;
-    const rest = header[0].length + (hits?.[0].length ?? 0);
+    const rest = HITS_START.length + (hits?.[0].length ?? 0);
     const yes = word === "yes";
     const hasStep = end === ";" && text.startsWith(STEP_START, rest);
     if (end === "" || cited.trim() === "" || (end === ";" && (!yes || !hasStep))) {
