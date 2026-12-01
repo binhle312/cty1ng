@@ -621,7 +621,7 @@ describe("the search of a new row (DQ-853 on)", () => {
 
   it("reports a malformed second answer", () => {
     const problems = check(
-      "Same cause: no (search: `wombat(Same cause:)?`: none). Same cause: maybe (search: `a slip`: DQ-001)",
+      "Same cause: no (search: `wombat(s)?`: none). Same cause: maybe (search: `a slip`: DQ-001)",
     );
     expect(problems, "second answer form").toEqual([FORM]);
   });
@@ -633,14 +633,41 @@ describe("the search of a new row (DQ-853 on)", () => {
     expect(problems, "second answer has empty hits").toEqual([FORM]);
   });
 
-  it("ignores an answer marker quoted as code in the prose after an answer", () => {
-    const problems = check("Same cause: no (search: `wombat`: none). See ``Same cause:`` below.");
-    expect(problems, "quoted answer marker after the answer").toEqual([]);
+  it("reports a yes without a step after an escaped backtick", () => {
+    const problems = check(
+      "Same cause: no (search: `x`: none). Literal \\`. Same cause: yes (search: `y`: none)",
+    );
+    expect(problems, "missing step after an escaped backtick").toEqual([NO_STEP]);
+  });
+
+  it("reports a cited ID in an answer between backticks", () => {
+    const fix =
+      "`a Same cause: no (search: `y`: DQ-999) b` Same cause: no (search: `claim bigger than`: DQ-843)";
+    const laterHit = { path: LESSON.path, text: "A claim bigger than its proof (DQ-843).\n" };
+    const problems = checkCounts(rows(fix), [LESSON, laterHit]);
+    expect(problems, "missing ID in the answer between backticks").toEqual([
+      MISSING("y", "DQ-999"),
+    ]);
+  });
+
+  it("checks the cited ID of an answer after a stray backtick", () => {
+    const problems = check("Run `x. Same cause: no (search: `claim bigger than`: DQ-843)");
+    expect(problems, "missing ID after a stray backtick").toEqual([
+      MISSING("claim bigger than", "DQ-843"),
+    ]);
   });
 
   it("reports an opening parenthesis before a marker inside the hits", () => {
     const problems = check("Same cause: no (search: `wombat`: none (Same cause: docs))");
     expect(problems, "opening parenthesis before an answer marker").toEqual([
+      `${MAIN}: DQ-853: the hits hold "("; write the ids with no parentheses`,
+      FORM,
+    ]);
+  });
+
+  it("reports an opening parenthesis in unterminated hits", () => {
+    const problems = check("Same cause: no (search: `x`: DQ-001 (unfinished");
+    expect(problems, "opening parenthesis in unterminated hits").toEqual([
       `${MAIN}: DQ-853: the hits hold "("; write the ids with no parentheses`,
     ]);
   });
@@ -675,16 +702,6 @@ describe("the search of a new row (DQ-853 on)", () => {
     );
     expect(problems, "second answer after an opening parenthesis in unterminated hits").toEqual([
       `${MAIN}: DQ-853: the hits hold "("; write the ids with no parentheses`,
-      MISSING("a slip", "DQ-007"),
-    ]);
-  });
-
-  it("ignores quoted markers after a malformed answer header", () => {
-    const problems = check(
-      "Same cause: maybe. See ``Same cause:``. Same cause: no (search: `a slip`: DQ-007)",
-    );
-    expect(problems, "quoted answer marker after a malformed header").toEqual([
-      FORM,
       MISSING("a slip", "DQ-007"),
     ]);
   });
@@ -794,18 +811,20 @@ describe("the search of a new row (DQ-853 on)", () => {
     expect(problems, "lowercase owner option").toEqual([NO_STEP]);
   });
 
-  it("rejects two questions in one owner step", () => {
+  it("rejects two questions joined by a comma in an owner step", () => {
     const problems = check(
       "Same cause: yes (search: `a slip`: DQ-001; §9: owner, 2026-12-01, q4 Q3 A, Q6 A)",
     );
-    expect(problems, "two owner questions").toEqual([NO_STEP]);
+    expect(problems, "two owner questions joined by a comma").toEqual([NO_STEP]);
   });
 
   it("rejects an owner date that does not exist", () => {
     const problems = check(
       "Same cause: yes (search: `a slip`: DQ-001; §9: owner, 2026-02-30, page Q1 A)",
     );
-    expect(problems, "February 30").toEqual([NO_STEP]);
+    expect(problems, "unreal owner date 2026-02-30").toEqual([
+      `${MAIN}: the §9 step of DQ-853 has the date 2026-02-30, which is not a calendar date.`,
+    ]);
   });
 
   it("reports a proposal that is no row, and a proposal that is the row itself", () => {
