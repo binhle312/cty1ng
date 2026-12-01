@@ -22,7 +22,7 @@ The label count command: `git grep -c -E '\b(Q[0-9]+|D[0-9]+|C[0-9]+) [A-D]\b' d
    "9. Write each owner decision in words: what the owner decided and what it applies to, or link to the place in the repository that says it. A label such as `Q1 A`, "option A" or "review round 2" can follow the words. It never replaces them."
 2. Not changed: PR descriptions; the ledger (its §9 step form stays; a consultant proposed to write the decision in words in another cell of the same row, and that idea waits for a later plan that changes the ledger); old labels in other files (the rule is for new and changed text).
 
-Test of the text, on `status-slim.md` at `7fc3a3e`: line 10 fails it (labels only). Line 30 passes (the words come first). Line 3 gives the label first and the words after it. Example for line 10: before "The owner's decisions in it: Q1 A, Q2 A, Q3 A, Q4 A"; after "The owner's decisions: [the home of the follow-ups, the Done log, a size check, and the pointer in D66](status-slim.md#owner-decisions-2026-11-28)", or the four answers in words.
+Test of the text, on `status-slim.md` at `7fc3a3e`: line 10 fails it (labels only). Line 30 passes (the words come first). Line 3 fails it (the label comes before the words; the approval says words first and a label only after them). Example for line 10: before "The owner's decisions in it: Q1 A, Q2 A, Q3 A, Q4 A"; after "The owner's decisions: [the home of the follow-ups, the Done log, a size check, and the pointer in D66](status-slim.md#owner-decisions-2026-11-28)", or the four answers in words.
 
 ## Criteria
 1. `git grep -n -F 'Write each owner decision in words: what the owner decided' -- docs/plans/README.md` → base nothing; after one line, numbered 9.
