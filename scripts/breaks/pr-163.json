@@ -1,0 +1,279 @@
+{
+  "claims": [
+    {
+      "id": "DQ-854-no",
+      "claim": "A stray closing parenthesis ends the hits in a no answer",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/records-counts.test.ts",
+        "name": "ignores an id after a stray closing parenthesis in a no answer"
+      },
+      "assertion": "expect(problems, \"no answer ends before DQ-007\").toEqual([])",
+      "breaks": [
+        {
+          "id": "DQ-854-no-a",
+          "file": "scripts/lib/records-counts.ts",
+          "edits": [
+            {
+              "find": "const HITS = /^([^;)]*)([;)])/;",
+              "replace": "const HITS = /^([^;]*)([;)])/;"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DQ-854-yes",
+      "claim": "A yes that ends before its step fails",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/records-counts.test.ts",
+        "name": "reports a yes answer that ends before its step at a stray closing parenthesis"
+      },
+      "assertion": "expect(problems, \"yes answer ends before its proposal\").toEqual([NO_STEP])",
+      "breaks": [
+        {
+          "id": "DQ-854-yes-a",
+          "file": "scripts/lib/records-counts.ts",
+          "edits": [
+            {
+              "find": "const HITS = /^([^;)]*)([;)])/;",
+              "replace": "const HITS = /^([^;]*)([;)])/;"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DQ-856-step",
+      "claim": "A yes rejects an unknown §9 step",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/records-counts.test.ts",
+        "name": "rejects §9 text that is none of the steps"
+      },
+      "assertion": "expect(problems, \"unknown §9 step\").toEqual([NO_STEP])",
+      "breaks": [
+        {
+          "id": "DQ-856-step-a",
+          "file": "scripts/lib/records-counts.ts",
+          "edits": [
+            {
+              "find": "  /^fixed answer \\(AGENTS\\.md §9, owner 2026-11-11\\)\\)/,",
+              "replace": "  /^fixed answer \\(AGENTS\\.md §9, owner 2026-11-11\\)\\)/,\n  /^[^)]*\\)/,"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DQ-856-owner",
+      "claim": "An owner step rejects free text",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/records-counts.test.ts",
+        "name": "rejects an owner step with free text"
+      },
+      "assertion": "expect(problems, \"owner step with free text\").toEqual([NO_STEP])",
+      "breaks": [
+        {
+          "id": "DQ-856-owner-a",
+          "file": "scripts/lib/records-counts.ts",
+          "edits": [
+            {
+              "find": "  /^owner, (?<date>\\d{4}-\\d{2}-\\d{2}), [^,;()\\s][^,;()\\r\\n]* Q\\d+[a-z]? [A-Z]\\)/,",
+              "replace": "  /^owner, [^)]*\\)/,"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DQ-863-comma",
+      "claim": "A comma in an owner page fails",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/records-counts.test.ts",
+        "name": "rejects a comma in the owner page"
+      },
+      "assertion": "expect(problems, \"comma in owner page\").toEqual([NO_STEP])",
+      "breaks": [
+        {
+          "id": "DQ-863-comma-a",
+          "file": "scripts/lib/records-counts.ts",
+          "edits": [
+            {
+              "find": "  /^owner, (?<date>\\d{4}-\\d{2}-\\d{2}), [^,;()\\s][^,;()\\r\\n]* Q\\d+[a-z]? [A-Z]\\)/,",
+              "replace": "  /^owner, (?<date>\\d{4}-\\d{2}-\\d{2}), [^;()\\s][^;()\\r\\n]* Q\\d+[a-z]? [A-Z]\\)/,"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DQ-863-length",
+      "claim": "An owner option with two letters fails",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/records-counts.test.ts",
+        "name": "rejects a two-letter owner option"
+      },
+      "assertion": "expect(problems, \"two-letter owner option\").toEqual([NO_STEP])",
+      "breaks": [
+        {
+          "id": "DQ-863-length-a",
+          "file": "scripts/lib/records-counts.ts",
+          "edits": [
+            {
+              "find": "  /^owner, (?<date>\\d{4}-\\d{2}-\\d{2}), [^,;()\\s][^,;()\\r\\n]* Q\\d+[a-z]? [A-Z]\\)/,",
+              "replace": "  /^owner, (?<date>\\d{4}-\\d{2}-\\d{2}), [^,;()\\s][^,;()\\r\\n]* Q\\d+[a-z]? [A-Z]+\\)/,"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DQ-863-case",
+      "claim": "A lowercase owner option fails",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/records-counts.test.ts",
+        "name": "rejects a lowercase owner option"
+      },
+      "assertion": "expect(problems, \"lowercase owner option\").toEqual([NO_STEP])",
+      "breaks": [
+        {
+          "id": "DQ-863-case-a",
+          "file": "scripts/lib/records-counts.ts",
+          "edits": [
+            {
+              "find": "  /^owner, (?<date>\\d{4}-\\d{2}-\\d{2}), [^,;()\\s][^,;()\\r\\n]* Q\\d+[a-z]? [A-Z]\\)/,",
+              "replace": "  /^owner, (?<date>\\d{4}-\\d{2}-\\d{2}), [^,;()\\s][^,;()\\r\\n]* Q\\d+[a-z]? [A-Za-z]\\)/,"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DQ-863-questions",
+      "claim": "Two questions in an owner step fail",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/records-counts.test.ts",
+        "name": "rejects two questions in one owner step"
+      },
+      "assertion": "expect(problems, \"two owner questions\").toEqual([NO_STEP])",
+      "breaks": [
+        {
+          "id": "DQ-863-questions-a",
+          "file": "scripts/lib/records-counts.ts",
+          "edits": [
+            {
+              "find": "  /^owner, (?<date>\\d{4}-\\d{2}-\\d{2}), [^,;()\\s][^,;()\\r\\n]* Q\\d+[a-z]? [A-Z]\\)/,",
+              "replace": "  /^owner, (?<date>\\d{4}-\\d{2}-\\d{2}), [^;()\\s][^;()\\r\\n]* Q\\d+[a-z]? [A-Z]\\)/,"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DQ-870-prefix",
+      "claim": "A self-proposal fails when other text precedes Proposal:",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/records-counts.test.ts",
+        "name": "reports a proposal that names its own row when the fix starts with other text"
+      },
+      "assertion": "expect(problems, \"self-proposal after other fix text\").toEqual([",
+      "breaks": [
+        {
+          "id": "DQ-870-prefix-a",
+          "file": "scripts/lib/records-counts.ts",
+          "edits": [
+            {
+              "find": "row.cell.startsWith(\"Proposal:\")",
+              "replace": "row.cell.includes(\"Proposal:\")"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exempt": [
+    {
+      "file": "scripts/records-counts.test.ts",
+      "name": "reports an opening parenthesis in the hits",
+      "reason": "test first: red run at 66c96e6"
+    },
+    {
+      "file": "scripts/records-counts.test.ts",
+      "name": "reports a malformed second answer",
+      "reason": "test first: red run at 66c96e6"
+    },
+    {
+      "file": "scripts/records-counts.test.ts",
+      "name": "reports a second answer with no hits",
+      "reason": "test first: red on the candidate before the review fix"
+    },
+    {
+      "file": "scripts/records-counts.test.ts",
+      "name": "ignores an answer marker quoted as code in the prose after an answer",
+      "reason": "test first: red on the candidate before the review fix"
+    },
+    {
+      "file": "scripts/records-counts.test.ts",
+      "name": "reports an opening parenthesis before a marker inside the hits",
+      "reason": "test first: red on the candidate before the review fix"
+    },
+    {
+      "file": "scripts/records-counts.test.ts",
+      "name": "reports an opening parenthesis in hits that end at a semicolon",
+      "reason": "test first: red on the candidate before the separator fix"
+    },
+    {
+      "file": "scripts/records-counts.test.ts",
+      "name": "checks the cited ids of a second answer",
+      "reason": "test first: red run at 66c96e6"
+    },
+    {
+      "file": "scripts/records-counts.test.ts",
+      "name": "checks a second answer after an unterminated first answer",
+      "reason": "test first: red run at 66c96e6"
+    },
+    {
+      "file": "scripts/records-counts.test.ts",
+      "name": "checks a second answer after unterminated hits with an opening parenthesis",
+      "reason": "test first: red on the candidate before the recovery fix"
+    },
+    {
+      "file": "scripts/records-counts.test.ts",
+      "name": "ignores quoted markers after a malformed answer header",
+      "reason": "test first: red on the candidate before the recovery fix"
+    },
+    {
+      "file": "scripts/records-counts.test.ts",
+      "name": "reports a no answer with a §9 step",
+      "reason": "test first: red run at 66c96e6"
+    },
+    {
+      "file": "scripts/records-counts.test.ts",
+      "name": "refuses the pattern %s",
+      "reason": "test first: red run at 66c96e6"
+    },
+    {
+      "file": "scripts/records-counts.test.ts",
+      "name": "accepts an owner decision from %s",
+      "reason": "test first: red run at 66c96e6"
+    },
+    {
+      "file": "scripts/records-counts.test.ts",
+      "name": "rejects an owner date that does not exist",
+      "reason": "test first: red run at 66c96e6"
+    },
+    {
+      "file": "scripts/records-counts.test.ts",
+      "name": "passes a proposal that names its own row when the fix starts with Proposal",
+      "reason": "test first: red run at 66c96e6"
+    }
+  ]
+}

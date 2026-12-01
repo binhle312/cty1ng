@@ -612,6 +612,98 @@ describe("the search of a new row (DQ-853 on)", () => {
     expect(check("Same cause: no (search: `a`slip`: DQ-001)"), "backtick").toEqual([FORM]);
   });
 
+  it("reports an opening parenthesis in the hits", () => {
+    const problems = check("Same cause: no (search: `a slip`: DQ-001 (DQ-002))");
+    expect(problems, "opening parenthesis in hits").toEqual([
+      `${MAIN}: DQ-853: the hits hold "("; write the ids with no parentheses`,
+    ]);
+  });
+
+  it("reports a malformed second answer", () => {
+    const problems = check(
+      "Same cause: no (search: `wombat(Same cause:)?`: none). Same cause: maybe (search: `a slip`: DQ-001)",
+    );
+    expect(problems, "second answer form").toEqual([FORM]);
+  });
+
+  it("reports a second answer with no hits", () => {
+    const problems = check(
+      "Same cause: no (search: `wombat`: none). Same cause: no (search: `a slip`: )",
+    );
+    expect(problems, "second answer has empty hits").toEqual([FORM]);
+  });
+
+  it("ignores an answer marker quoted as code in the prose after an answer", () => {
+    const problems = check("Same cause: no (search: `wombat`: none). See ``Same cause:`` below.");
+    expect(problems, "quoted answer marker after the answer").toEqual([]);
+  });
+
+  it("reports an opening parenthesis before a marker inside the hits", () => {
+    const problems = check("Same cause: no (search: `wombat`: none (Same cause: docs))");
+    expect(problems, "opening parenthesis before an answer marker").toEqual([
+      `${MAIN}: DQ-853: the hits hold "("; write the ids with no parentheses`,
+    ]);
+  });
+
+  it("reports an opening parenthesis in hits that end at a semicolon", () => {
+    const problems = check("Same cause: no (search: `wombat`: none (; trailing text)");
+    expect(problems, "opening parenthesis before the hits semicolon").toEqual([
+      `${MAIN}: DQ-853: the hits hold "("; write the ids with no parentheses`,
+    ]);
+  });
+
+  it("checks the cited ids of a second answer", () => {
+    const problems = check(
+      "Same cause: no (search: `wombat`: none). Same cause: no (search: `a slip`: DQ-007)",
+    );
+    expect(problems, "second answer cites a missing id").toEqual([MISSING("a slip", "DQ-007")]);
+  });
+
+  it("checks a second answer after an unterminated first answer", () => {
+    const problems = check(
+      "Same cause: no (search: `wombat`: none. Same cause: no (search: `a slip`: DQ-007)",
+    );
+    expect(problems, "second answer after an unterminated first").toEqual([
+      FORM,
+      MISSING("a slip", "DQ-007"),
+    ]);
+  });
+
+  it("checks a second answer after unterminated hits with an opening parenthesis", () => {
+    const problems = check(
+      "Same cause: no (search: `wombat`: none (unfinished. Same cause: no (search: `a slip`: DQ-007)",
+    );
+    expect(problems, "second answer after an opening parenthesis in unterminated hits").toEqual([
+      `${MAIN}: DQ-853: the hits hold "("; write the ids with no parentheses`,
+      MISSING("a slip", "DQ-007"),
+    ]);
+  });
+
+  it("ignores quoted markers after a malformed answer header", () => {
+    const problems = check(
+      "Same cause: maybe. See ``Same cause:``. Same cause: no (search: `a slip`: DQ-007)",
+    );
+    expect(problems, "quoted answer marker after a malformed header").toEqual([
+      FORM,
+      MISSING("a slip", "DQ-007"),
+    ]);
+  });
+
+  it("reports a no answer with a §9 step", () => {
+    const problems = check("Same cause: no (search: `a slip`: DQ-001; §9: proposal DQ-002)");
+    expect(problems, "no answer with a proposal").toEqual([FORM]);
+  });
+
+  it("ignores an id after a stray closing parenthesis in a no answer", () => {
+    const problems = check("Same cause: no (search: `a slip`: DQ-001) DQ-007)");
+    expect(problems, "no answer ends before DQ-007").toEqual([]);
+  });
+
+  it("reports a yes answer that ends before its step at a stray closing parenthesis", () => {
+    const problems = check("Same cause: yes (search: `a slip`: DQ-001); §9: proposal DQ-002)");
+    expect(problems, "yes answer ends before its proposal").toEqual([NO_STEP]);
+  });
+
   it.each([
     { name: "an empty pattern", pattern: " ", why: "it is empty" },
     {
@@ -633,6 +725,20 @@ describe("the search of a new row (DQ-853 on)", () => {
     expect(check(`Same cause: yes (search: \`a slip\`: DQ-001; §9: ${step})`), "owner").toEqual([]);
   });
 
+  it.each([
+    ["a+?", "+?"],
+    ["a*?", "*?"],
+    ["a??", "??"],
+    ["a{,3}", "{,"],
+    ["[a[:digit:]]", "[:"],
+    ["x[^]", "[^]"],
+  ])("refuses the pattern %s", (pattern, token) => {
+    const problems = check(`Same cause: no (search: \`${pattern}\`: none)`);
+    expect(problems, `forbidden token ${token}`).toEqual([
+      `${MAIN}: DQ-853: the search pattern \`${pattern}\` is not allowed: it has "${token}" (pull-request.md).`,
+    ]);
+  });
+
   it("passes a yes with a proposal row as its step", () => {
     const step = "proposal DQ-002";
     expect(check(`Same cause: yes (search: \`a slip\`: DQ-001; §9: ${step})`), "proposal").toEqual(
@@ -649,6 +755,59 @@ describe("the search of a new row (DQ-853 on)", () => {
     expect(check("Same cause: yes (search: `a slip`: DQ-001)"), "no step").toEqual([NO_STEP]);
   });
 
+  it("rejects §9 text that is none of the steps", () => {
+    const problems = check("Same cause: yes (search: `a slip`: DQ-001; §9: ask later)");
+    expect(problems, "unknown §9 step").toEqual([NO_STEP]);
+  });
+
+  it("rejects an owner step with free text", () => {
+    const problems = check("Same cause: yes (search: `a slip`: DQ-001; §9: owner, approved)");
+    expect(problems, "owner step with free text").toEqual([NO_STEP]);
+  });
+
+  it.each(["#135 page Q4 A", "status-slim.md revision 4 Q1 A", "records-after-161 Q1a A"])(
+    "accepts an owner decision from %s",
+    (decision) => {
+      const step = `owner, 2026-12-01, ${decision}`;
+      expect(check(`Same cause: yes (search: \`a slip\`: DQ-001; §9: ${step})`), step).toEqual([]);
+    },
+  );
+
+  it("rejects a comma in the owner page", () => {
+    const problems = check(
+      "Same cause: yes (search: `a slip`: DQ-001; §9: owner, 2026-12-01, a,b Q1 A)",
+    );
+    expect(problems, "comma in owner page").toEqual([NO_STEP]);
+  });
+
+  it("rejects a two-letter owner option", () => {
+    const problems = check(
+      "Same cause: yes (search: `a slip`: DQ-001; §9: owner, 2026-12-01, page Q1 AB)",
+    );
+    expect(problems, "two-letter owner option").toEqual([NO_STEP]);
+  });
+
+  it("rejects a lowercase owner option", () => {
+    const problems = check(
+      "Same cause: yes (search: `a slip`: DQ-001; §9: owner, 2026-12-01, page Q1 a)",
+    );
+    expect(problems, "lowercase owner option").toEqual([NO_STEP]);
+  });
+
+  it("rejects two questions in one owner step", () => {
+    const problems = check(
+      "Same cause: yes (search: `a slip`: DQ-001; §9: owner, 2026-12-01, q4 Q3 A, Q6 A)",
+    );
+    expect(problems, "two owner questions").toEqual([NO_STEP]);
+  });
+
+  it("rejects an owner date that does not exist", () => {
+    const problems = check(
+      "Same cause: yes (search: `a slip`: DQ-001; §9: owner, 2026-02-30, page Q1 A)",
+    );
+    expect(problems, "February 30").toEqual([NO_STEP]);
+  });
+
   it("reports a proposal that is no row, and a proposal that is the row itself", () => {
     expect(
       check("Same cause: yes (search: `a slip`: DQ-001; §9: proposal DQ-999)"),
@@ -660,6 +819,21 @@ describe("the search of a new row (DQ-853 on)", () => {
     ).toEqual([
       `${MAIN}: DQ-853: the §9 proposal DQ-853 is this row; name the row of the proposal.`,
     ]);
+  });
+
+  it("reports a proposal that names its own row when the fix starts with other text", () => {
+    const fix =
+      "Fixed: abc1234. Proposal: a fix. Same cause: yes (search: `a slip`: DQ-001; §9: proposal DQ-853)";
+    const problems = checkCounts(rows(fix), [LESSON]);
+    expect(problems, "self-proposal after other fix text").toEqual([
+      `${MAIN}: DQ-853: the §9 proposal DQ-853 is this row; name the row of the proposal.`,
+    ]);
+  });
+
+  it("passes a proposal that names its own row when the fix starts with Proposal", () => {
+    const fix = "Proposal: a fix. Same cause: yes (search: `a slip`: DQ-001; §9: proposal DQ-853)";
+    const problems = checkCounts(rows(fix), [LESSON]);
+    expect(problems, "self-proposal at the start of the fix").toEqual([]);
   });
 
   it("skips a withdrawn row", () => {

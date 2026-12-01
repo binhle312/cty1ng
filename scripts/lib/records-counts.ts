@@ -346,10 +346,12 @@ const FIRST_SEARCHED_ID = 853;
 const OLD_ANSWER = /Same cause: (yes|no) \(search: (?:[^|\\]|\\.)+?: (?:[^|\\]|\\.)+\)/;
 // `Same cause: no (search: `<pattern>`: <hits>)`, or `yes (… <hits>; §9: <step>)`. The hits have
 // no `;` or `)`.
-const ANSWER = /Same cause: (yes|no) \(search: `([^`]*)`: ([^;)]*)(\)|; §9: )/;
+const ANSWER = /^Same cause: (yes|no) \(search: `([^`]*)`: /;
+const HITS = /^([^;)]*)([;)])/;
+const STEP_START = " §9: ";
 const STEPS = [
-  /^owner, \d{4}-\d{2}-\d{2}, [\w-]+ Q\d+ [A-Z]\)/,
-  /^proposal DQ-(\d+)\)/,
+  /^owner, (?<date>\d{4}-\d{2}-\d{2}), [^,;()\s][^,;()\r\n]* Q\d+[a-z]? [A-Z]\)/,
+  /^proposal DQ-(?<proposal>\d+)\)/,
   /^fixed answer \(AGENTS\.md §9, owner 2026-11-11\)\)/,
 ];
 const STEP_HINT =
@@ -359,8 +361,9 @@ const STEP_HINT =
 export function patternProblem(pattern: string): string | undefined {
   if (pattern.trim() === "") return "it is empty";
   if (/\\[A-Za-z0-9]/.test(pattern)) return "it has a backslash before a letter or a digit";
-  if (pattern.includes("[[")) return 'it has "[["';
-  if (pattern.includes("(?")) return 'it has "(?"';
+  for (const token of ["[[", "(?", "+?", "*?", "??", "{,", "[:", "[^]"]) {
+    if (pattern.includes(token)) return `it has "${token}"`;
+  }
   try {
     new RegExp(pattern, "i");
   } catch {
@@ -386,17 +389,23 @@ export function searchLines(pattern: string, files: readonly LedgerFile[]): Hit[
 }
 
 type SearchedRow = {
-  where: string;
-  answer: RegExpExecArray;
   row: { path: string; line: number; cell: string; id: number };
   // The files that the pattern reads, and the ids of the ledger rows.
   searched: readonly LedgerFile[];
   ids: ReadonlySet<number>;
 };
 
-function searchProblems(input: SearchedRow): string[] {
-  const { where, answer, row, searched, ids } = input;
-  const [, word, written = "", cited = "", end = ""] = answer;
+type Answer = { written: string; cited: string; yes: boolean; step: RegExpExecArray | undefined };
+
+function isCalendarDate(date: string): boolean {
+  const instant = new Date(`${date}T00:00:00Z`);
+  return !Number.isNaN(instant.getTime()) && instant.toISOString().startsWith(`${date}T`);
+}
+
+function searchProblems(input: SearchedRow, answer: Answer): string[] {
+  const { row, searched, ids } = input;
+  const { written, cited, yes, step } = answer;
+  const where = `${row.path}: ${dq(row.id)}`;
   const pattern = written.replaceAll("\\|", "|");
   const why = patternProblem(pattern);
   if (why !== undefined)
@@ -412,22 +421,77 @@ function searchProblems(input: SearchedRow): string[] {
       (id) =>
         `${where}: the search \`${written}\` finds ${id} in no line other than this row; cite only ids of its hits (owner, 2026-11-19, morning Q4 A).`,
     );
-  if (end === ")") {
-    if (word === "yes")
-      problems.push(`${where} answers yes and names no §9 step: add ${STEP_HINT}.`);
-    return problems;
-  }
-  const rest = row.cell.slice(answer.index + answer[0].length);
-  const step = STEPS.map((form) => form.exec(rest)).find((match) => match !== null);
-  if (step === undefined)
+  if (!yes) return problems;
+  const date = step?.groups?.date;
+  if (step === undefined || (date !== undefined && !isCalendarDate(date)))
     return [...problems, `${where} answers yes and names no §9 step: add ${STEP_HINT}.`];
-  const proposal = numberOf(step[1]);
-  if (proposal === row.id)
+  const proposal = numberOf(step.groups?.proposal);
+  if (proposal === row.id && !row.cell.startsWith("Proposal:"))
     problems.push(
       `${where}: the §9 proposal ${dq(proposal)} is this row; name the row of the proposal.`,
     );
   else if (proposal !== undefined && !ids.has(proposal))
     problems.push(`${where}: the §9 proposal ${dq(proposal)} is not a row of the ledger files.`);
+  return problems;
+}
+
+function nextAnswerStart(cell: string, offset: number): number {
+  const tokens = /(?<!`)(`+)(?!`).*?(?<!`)\1(?!`)|Same cause:/g;
+  tokens.lastIndex = offset;
+  let token = tokens.exec(cell);
+  while (token?.[1] !== undefined) token = tokens.exec(cell);
+  return token?.index ?? -1;
+}
+
+function searchedRowProblems(input: SearchedRow): string[] {
+  const { path, id, cell } = input.row;
+  const where = `${path}: ${dq(id)}`;
+  const formProblem = `${where} has no "Same cause: yes|no (search: \`<pattern>\`: <hits>)" in its "Fix and verification" cell (AGENTS.md §9; each row from ${dq(FIRST_SEARCHED_ID)} on).`;
+  const parenthesesProblem = `${where}: the hits hold "("; write the ids with no parentheses`;
+  const first = nextAnswerStart(cell, 0);
+  if (first === -1) return [formProblem];
+
+  const problems: string[] = [];
+  for (let start = first; start !== -1;) {
+    const header = ANSWER.exec(cell.slice(start));
+    if (header === null) {
+      problems.push(formProblem);
+      start = nextAnswerStart(cell, start + 1);
+      continue;
+    }
+    const hitsStart = start + header[0].length;
+    const hits = HITS.exec(cell.slice(hitsStart));
+    if (hits === null) {
+      problems.push(formProblem);
+      start = nextAnswerStart(cell, hitsStart);
+      continue;
+    }
+    const [, cited = "", end] = hits;
+    const marker = nextAnswerStart(cited, 0);
+    const opening = cited.indexOf("(");
+    if (marker !== -1) {
+      const openingBeforeMarker = opening !== -1 && opening < marker;
+      const next = hitsStart + marker;
+      if (!openingBeforeMarker || ANSWER.test(cell.slice(next))) {
+        problems.push(openingBeforeMarker ? parenthesesProblem : formProblem);
+        start = next;
+        continue;
+      }
+    }
+    const [, word, written = ""] = header;
+    const rest = hitsStart + hits[0].length;
+    const yes = word === "yes";
+    const hasStep = end === ";" && cell.startsWith(STEP_START, rest);
+    const stepStart = hasStep ? rest + STEP_START.length : rest;
+    const step =
+      yes && hasStep
+        ? STEPS.map((form) => form.exec(cell.slice(stepStart))).find((match) => match !== null)
+        : undefined;
+    if (opening !== -1) problems.push(parenthesesProblem);
+    else if (cited.trim() === "" || (end === ";" && (!yes || !hasStep))) problems.push(formProblem);
+    else problems.push(...searchProblems(input, { written, cited, yes, step }));
+    start = nextAnswerStart(cell, stepStart + (step?.[0].length ?? 0));
+  }
   return problems;
 }
 
@@ -450,14 +514,7 @@ function answerProblems(files: readonly LedgerFile[], lessons: readonly LedgerFi
           `${file.path}: ${dq(id)} has no "Same cause: yes|no (search: …)" in its "Fix and verification" cell (AGENTS.md §9; rows ${dq(OLD_FORM.first)} to ${dq(OLD_FORM.last)}).`,
         ];
       if (id < FIRST_SEARCHED_ID) return [];
-      const answer = ANSWER.exec(cell);
-      if (answer === null)
-        return [
-          `${file.path}: ${dq(id)} has no "Same cause: yes|no (search: \`<pattern>\`: <hits>)" in its "Fix and verification" cell (AGENTS.md §9; each row from ${dq(FIRST_SEARCHED_ID)} on).`,
-        ];
-      return searchProblems({
-        where: `${file.path}: ${dq(id)}`,
-        answer,
+      return searchedRowProblems({
         row: { path: file.path, line: index + 1, cell, id },
         searched,
         ids,
