@@ -4,6 +4,7 @@ Brief: the owner, 2026-11-29, as the reviewer of `docs/plans/status-slim.md` (at
 Checkpoint: plan (it adds a rule to the plans rules)
 Approval: owner, 2026-11-29: "Let do as Advisor recommendations" (revision 2; revision 1 was shown to the owner in the lead agent's conversation only, not committed; after two consultants, Opus 5.5 and GPT-6.2 Astra, and the advisor's picks were shown): a rule for the whole plan, words first and a label only after them, with the link part kept; the ledger's §9 step form stays; only new and changed text; no line in `pull-request.md`; no CI check now; the change lands after #161 merges.
 Approval: owner, 2026-12-01, revision 2, after review round 4: five answers on the end of the review of #162 (see "Owner decisions (2026-12-01, after review round 4)"); the design of rule 9 does not change.
+Approval: owner, 2026-12-01, revision 3: the answer on a red `audit` (the last row of the table "Owner decisions (2026-12-01, after review round 4)") is replaced by the plan [decision-words-cross-spawn.md](decision-words-cross-spawn.md), which the owner approved.
 
 ## Problem
 A plan names an owner decision by a label (`Q1 A`, "option A", "plan review round 2"). The label points to a page, a chat or a review that a reviewer cannot read, or to a table further down.
@@ -41,6 +42,6 @@ The lead agent makes the change (3 lines of rule and 1 index row). Two outside r
 | A pipe in a plan table (the cell count check of DQ-763 reads only the ledger tables) | No new design now. A follow-ups row records the broken row that the review found |
 | When the review of #162 ends | As for #163 (`records-after-161.md`, section "Review", on the branch `records-after-161` until #163 merges): one fix commit; the same two reviewers check each fix, and read the whole final diff and the description for P1 and P2 only. The P3 points of that check go into one records commit with no new review. The review ends when no P1 or P2 is open. This is an exception to review guide §6 |
 | The review fixes of #162 whose "Same cause" answer is yes | No new design now for these causes; they are an input of the later records design |
-| Criterion 3 says "CI green", and `audit` is red (a `cross-spawn` advisory) | Accepted: `audit` is not a required check (`testing.md` §4), this PR does not change `pnpm-lock.yaml`, and the follow-ups row of the advisory is in #163 (not on `main` until #163 merges) |
+| Criterion 3 says "CI green", and `audit` is red (a `cross-spawn` advisory) | Accepted: `audit` is not a required check (`testing.md` §4), this PR does not change `pnpm-lock.yaml`, and the follow-ups row of the advisory is in #163 (not on `main` until #163 merges). Replaced by [decision-words-cross-spawn.md](decision-words-cross-spawn.md): the owner approved a change of `pnpm-lock.yaml` in this PR, and that plan asks for a green `audit` |
 
 The owner's words: "D1 A, D2 A, D3 C, D4 A, D5 A" (the five questions above, in this order).
