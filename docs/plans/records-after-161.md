@@ -7,8 +7,8 @@ points of #161; the list is in [status-slim.md](status-slim.md), section "Owner 
 Checkpoint: plan (records only; the PR closes ledger rows and ends a prevention trial, so the owner approves
 the plan)
 Approval: owner, 2026-12-01, revision 1: "let do as all recommended" (after the plan was shown with the
-decisions D1 to D6 and a recommendation for each; revision 1 is the text of the lead agent's plan
-revision 6b, which the owner chose). The answers are in "Owner decisions" below.
+decisions D1 to D6 and a recommendation for each; revision 1 is the design of the lead agent's plan revision 6b in short (its change C6), which the owner chose; the full text of revision 6b is not in the repository). The answers are in "Owner decisions" below.
+Owner, 2026-12-01: the redesign of [records-after-161-redesign.md](records-after-161-redesign.md), revision 1, replaces, for the rest of #163, the Review section of revision 1, its "records only" checkpoint, and the reason "records only" of its Guide line: the reason is now that the PR changes no page, command, action or choice of the app. It also replaces the promise that each changed DQ row keeps its Same cause cell, for DQ-866, DQ-868 and DQ-869 (owner, 2026-11-19, #135 page Q6 A).
 
 ## Design
 
