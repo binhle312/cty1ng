@@ -117,6 +117,31 @@ it("prints nothing for a selected unchanged file", () => {
   });
 });
 
+it("prints nothing for a deleted file that contains only whitespace", () => {
+  withRepo((cwd) => {
+    const base = snapshot(cwd, { [PLAN]: "   \n" });
+    rmSync(join(cwd, PLAN));
+    const head = snapshot(cwd, {});
+    expect(compare({ cwd, base, head }), "whitespace-only removal has no label or run").toBe("");
+  });
+});
+
+it("indents removed runs under ledger and file labels", () => {
+  withRepo((cwd) => {
+    const base = snapshot(cwd, {
+      [LEDGER]: "| DQ-001 | Keep status.md facts |\n",
+      [PLAN]: "Keep DQ-001 facts.\n",
+    });
+    const head = snapshot(cwd, {
+      [LEDGER]: "| DQ-001 | Keep facts |\n",
+      [PLAN]: "Keep facts.\n",
+    });
+    expect(compare({ cwd, base, head }), "run text is distinct from both kinds of label").toBe(
+      `DQ-001\n  status.md\n${PLAN}\n  DQ-001\n`,
+    );
+  });
+});
+
 it("prints the words that a shortened ledger row lost", () => {
   withRepo((cwd) => {
     const base = snapshot(cwd, { [LEDGER]: `${ROW}\n` });
