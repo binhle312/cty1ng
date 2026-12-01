@@ -1,0 +1,175 @@
+import { execFileSync, spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { expect, it } from "vitest";
+import { LEDGER_FILES } from "./lib/records-counts.ts";
+
+const COMMAND = fileURLToPath(new URL("./removed-words.ts", import.meta.url));
+const [LEDGER, ARCHIVE] = LEDGER_FILES;
+const PLAN = "docs/plans/example.md";
+const OTHER_PLAN = "docs/plans/other.md";
+const ROW = "| DQ-001 | Keep these facts |";
+
+function git(cwd: string, ...args: string[]): string {
+  return execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
+}
+
+function withRepo(run: (cwd: string) => void): void {
+  const cwd = mkdtempSync(join(tmpdir(), "removed-words-test-"));
+  try {
+    git(cwd, "init", "-q");
+    git(cwd, "config", "user.name", "Removed words test");
+    git(cwd, "config", "user.email", "removed-words@example.invalid");
+    mkdirSync(join(cwd, "docs", "plans"), { recursive: true });
+    run(cwd);
+  } finally {
+    rmSync(cwd, { recursive: true, force: true });
+  }
+}
+
+function snapshot(cwd: string, files: Record<string, string>): string {
+  for (const [path, text] of Object.entries(files)) writeFileSync(join(cwd, path), text);
+  git(cwd, "add", "--", ...Object.keys(files));
+  git(cwd, "commit", "--allow-empty", "-qm", "snapshot");
+  return git(cwd, "rev-parse", "HEAD");
+}
+
+function cli(args: string[], options: { cwd?: string; env?: NodeJS.ProcessEnv } = {}) {
+  const result = spawnSync(process.execPath, [COMMAND, ...args], { ...options, encoding: "utf8" });
+  if (result.error) throw result.error;
+  return { status: result.status, stdout: result.stdout, stderr: result.stderr };
+}
+
+function compare({
+  cwd,
+  base,
+  head,
+  files = [],
+}: {
+  cwd: string;
+  base: string;
+  head: string;
+  files?: string[];
+}): string {
+  const result = cli(["--base", base, "--head", head, ...files], { cwd });
+  expect(result.status, result.stderr).toBe(0);
+  expect(result.stderr).toBe("");
+  return result.stdout;
+}
+
+it("reports a missing flag", () => {
+  expect(cli(["--head", "HEAD"]), "missing --base reports its own error").toEqual({
+    status: 1,
+    stdout: "",
+    stderr: "records:removed-words: missing --base\n",
+  });
+});
+
+it("reports an unknown flag", () => {
+  expect(cli(["--unknown"]), "unknown option reports its own error").toEqual({
+    status: 1,
+    stdout: "",
+    stderr: "records:removed-words: Unknown option '--unknown'\n",
+  });
+});
+
+it("reports a commit that does not exist", () => {
+  withRepo((cwd) => {
+    const base = snapshot(cwd, { [PLAN]: "Plan\n" });
+    const result = cli(["--base", base, "--head", "missing-commit"], { cwd });
+    expect(result, "missing head commit reports its own error").toEqual({
+      status: 1,
+      stdout: "",
+      stderr: "records:removed-words: git rev-parse failed for --head missing-commit\n",
+    });
+  });
+});
+
+it("reports a Git no-index exit above one", () => {
+  withRepo((cwd) => {
+    const base = snapshot(cwd, { [LEDGER]: `${ROW}\n` });
+    const head = snapshot(cwd, { [LEDGER]: "| DQ-001 | Keep |\n" });
+    const realGit = execFileSync("which", ["git"], { encoding: "utf8" }).trim();
+    writeFileSync(
+      join(cwd, "git"),
+      '#!/bin/sh\nif [ "$1" = diff ] && [ "$2" = --no-index ]; then exit 2; fi\nexec "$REAL_GIT" "$@"\n',
+      { mode: 0o755 },
+    );
+    const env = { ...process.env, PATH: `${cwd}:${process.env.PATH ?? ""}`, REAL_GIT: realGit };
+    const result = cli(["--base", base, "--head", head], { cwd, env });
+    expect(result, "no-index exit 2 reports the affected row").toEqual({
+      status: 1,
+      stdout: "",
+      stderr: "records:removed-words: git diff --no-index failed for DQ-001 (exit 2)\n",
+    });
+  });
+});
+
+it("prints nothing for a selected unchanged file", () => {
+  withRepo((cwd) => {
+    const base = snapshot(cwd, {
+      [PLAN]: "Keep this sentence.\n",
+      [OTHER_PLAN]: "Remove this sentence.\n",
+    });
+    const head = snapshot(cwd, { [OTHER_PLAN]: "" });
+    expect(compare({ cwd, base, head, files: [PLAN] }), "unchanged file has no output").toBe("");
+  });
+});
+
+it("prints the words that a shortened ledger row lost", () => {
+  withRepo((cwd) => {
+    const base = snapshot(cwd, { [LEDGER]: `${ROW}\n` });
+    const head = snapshot(cwd, { [LEDGER]: "| DQ-001 | Keep facts |\n" });
+    expect(compare({ cwd, base, head }), "row words removed by Git exit 1").toBe("DQ-001\nthese\n");
+  });
+});
+
+it("prints nothing when a row moves unchanged to the archive", () => {
+  withRepo((cwd) => {
+    const base = snapshot(cwd, { [LEDGER]: `${ROW}\n` });
+    const head = snapshot(cwd, { [LEDGER]: "", [ARCHIVE]: `${ROW}\n` });
+    expect(compare({ cwd, base, head }), "unchanged archive move has no output").toBe("");
+  });
+});
+
+it("prints every word of a deleted ledger row", () => {
+  withRepo((cwd) => {
+    const base = snapshot(cwd, { [LEDGER]: `${ROW}\n` });
+    rmSync(join(cwd, LEDGER));
+    git(cwd, "add", "-u");
+    const head = snapshot(cwd, {});
+    expect(compare({ cwd, base, head }), "deleted row prints all its text").toBe(
+      `DQ-001\n${ROW}\n`,
+    );
+  });
+});
+
+it("prints nothing for a new ledger row", () => {
+  withRepo((cwd) => {
+    const base = snapshot(cwd, { [LEDGER]: "" });
+    const head = snapshot(cwd, { [LEDGER]: `${ROW}\n` });
+    expect(compare({ cwd, base, head }), "new ledger row has no output").toBe("");
+  });
+});
+
+it("prints the words that a shortened plan sentence lost", () => {
+  withRepo((cwd) => {
+    const base = snapshot(cwd, { [PLAN]: "Keep all these facts.\n" });
+    const head = snapshot(cwd, { [PLAN]: "Keep facts.\n" });
+    expect(compare({ cwd, base, head }), "default plan selection prints the removed words").toBe(
+      `${PLAN}\nall these\n`,
+    );
+  });
+});
+
+it("prints a removed phrase next to a sentence that keeps some words", () => {
+  withRepo((cwd) => {
+    const base = snapshot(cwd, { [PLAN]: "Keep the facts. The limit applies here.\n" });
+    const head = snapshot(cwd, { [PLAN]: "Keep these facts.\n" });
+    expect(compare({ cwd, base, head }), "partial sentence match keeps both removed runs").toBe(
+      `${PLAN}\nthe\nThe limit applies here.\n`,
+    );
+  });
+});
