@@ -557,15 +557,68 @@ it("reports an unreadable body file", () => {
   });
 });
 
-it("reports a Git show failure for an unknown commit", () => {
+it.each(["short SHA", "HEAD"])("accepts a full gate SHA with --head %s", (revision) => {
   withRepo((cwd) => {
     git(cwd, "commit", "--allow-empty", "-qm", "initial commit");
+    const sha = git(cwd, "rev-parse", "HEAD");
+    const short = sha.slice(0, 8);
+    const head = revision === "HEAD" ? revision : short;
+    writeFileSync(join(cwd, "body.md"), `Gates at \`${sha}\`\n`);
+    const result = cli(flags("body.md", { base: short, head }), { cwd });
+    expect(result, `full gate SHA with --head ${revision}`).toEqual({
+      status: 0,
+      stdout: "",
+      stderr: "",
+    });
+  });
+});
+
+it.each(["base", "head"])("reports an unknown --%s revision", (flag) => {
+  withRepo((cwd) => {
+    git(cwd, "commit", "--allow-empty", "-qm", "initial commit");
+    const sha = git(cwd, "rev-parse", "HEAD");
     writeFileSync(join(cwd, "body.md"), "");
-    const result = cli(flags("body.md", { base: SHA }), { cwd });
-    expect(result, "git show with an unknown commit").toEqual({
+    const args = flags("body.md", {
+      base: flag === "base" ? "unknown-revision" : sha,
+      head: flag === "head" ? "unknown-revision" : sha,
+    });
+    const result = cli(args, { cwd });
+    expect(result, `git rev-parse for an unknown --${flag}`).toEqual({
       status: 1,
       stdout: "",
-      stderr: `check:pr-body: git show failed for ${SHA}:${LEDGER}\n`,
+      stderr: `check:pr-body: git rev-parse failed for --${flag} unknown-revision\n`,
+    });
+  });
+});
+
+function gitOverride({ cwd, script }: { cwd: string; script: string }): NodeJS.ProcessEnv {
+  writeFileSync(join(cwd, "git"), `#!/bin/bash\n${script}\nexec "$REAL_GIT" "$@"\n`, {
+    mode: 0o755,
+  });
+  return {
+    ...process.env,
+    PATH: `${cwd}:${process.env.PATH ?? ""}`,
+    REAL_GIT: execFileSync("which", ["git"], { encoding: "utf8" }).trim(),
+  };
+}
+
+it("reports a Git show failure for a listed ledger file", () => {
+  withRepo((cwd) => {
+    mkdirSync(join(cwd, "docs"));
+    writeFileSync(join(cwd, LEDGER), issue(854));
+    const head = commit(cwd, "add ledger");
+    const object = `${head}:${LEDGER}`;
+    expect(git(cwd, "ls-tree", "--name-only", head, "--", LEDGER), "ledger at head").toBe(LEDGER);
+    writeFileSync(join(cwd, "body.md"), "");
+    const env = gitOverride({
+      cwd,
+      script: `if [[ "$1" == show && "\${@: -1}" == "${object}" ]]; then exit 1; fi`,
+    });
+    const result = cli(flags("body.md", { base: head }), { cwd, env });
+    expect(result, "git show fails for a file listed by git ls-tree").toEqual({
+      status: 1,
+      stdout: "",
+      stderr: `check:pr-body: git show failed for ${object}\n`,
     });
   });
 });
@@ -596,19 +649,11 @@ it("reports a Git failure to list head lessons", () => {
     git(cwd, "commit", "--allow-empty", "-qm", "initial commit");
     const head = git(cwd, "rev-parse", "HEAD");
     writeFileSync(join(cwd, "body.md"), "");
-    writeFileSync(
-      join(cwd, "git"),
-      '#!/bin/bash\nif [[ "$1" == ls-tree && "${@: -1}" == docs/lessons-learned ]]; then exit 1; fi\nexec "$REAL_GIT" "$@"\n',
-      { mode: 0o755 },
-    );
-    const result = cli(flags("body.md", { base: head }), {
+    const env = gitOverride({
       cwd,
-      env: {
-        ...process.env,
-        PATH: `${cwd}:${process.env.PATH ?? ""}`,
-        REAL_GIT: execFileSync("which", ["git"], { encoding: "utf8" }).trim(),
-      },
+      script: 'if [[ "$1" == ls-tree && "${@: -1}" == docs/lessons-learned ]]; then exit 1; fi',
     });
+    const result = cli(flags("body.md", { base: head }), { cwd, env });
     expect(result, "git ls-tree for head lessons").toEqual({
       status: 1,
       stdout: "",
@@ -652,7 +697,6 @@ it("configures the PR workflow as approved", () => {
     "  pull_request:\n    branches: [main]\n    types: [opened, edited, synchronize, reopened]",
   );
   expect(workflow, "pull request target trigger").not.toContain("pull_request_target");
-  expect(workflow, "read-only contents permission").toContain("\npermissions:\n  contents: read\n");
   expect(workflow, "one concurrency group per PR").toContain(
     "\nconcurrency:\n  group: pr-body-${{ github.event.pull_request.number }}\n  cancel-in-progress: true\n",
   );
@@ -660,8 +704,8 @@ it("configures the PR workflow as approved", () => {
   expect(workflow, "dependabot PR author").toContain(
     "    if: github.event.pull_request.user.login != 'dependabot[bot]'",
   );
-  expect(workflow, "default checkout of full history without stored credentials").toMatch(
-    /uses: actions\/checkout@[^\n]+\n {8}with:\n {10}fetch-depth: 0\n {10}persist-credentials: false\n/,
+  expect(workflow, "checkout fetches full history").toMatch(
+    /uses: actions\/checkout@[^\n]+\n {8}with:\n {10}fetch-depth: 0\n/,
   );
   expect(workflow, "checkout ref override").not.toMatch(/^\s+ref:/m);
   expect(workflow.match(/^\s+(?:- )?run:/gm), "one run step").toHaveLength(1);
@@ -685,6 +729,24 @@ it("configures the PR workflow as approved", () => {
     /\|\| true|\bexport\b|\$GITHUB_ENV/,
   );
   expect(script, "quoted body write").toContain("printf '%s' \"$BODY\"");
+});
+
+it("grants only read access to contents in the PR workflow", () => {
+  const blocks = workflowText().match(/^ *permissions:[^\n]*\n(?:^ +[^\n]+\n?)*/gm);
+  expect(blocks, "workflow permissions contain only contents: read").toEqual([
+    "permissions:\n  contents: read\n",
+  ]);
+});
+
+it("disables credential persistence in the PR checkout step", () => {
+  const checkout = workflowText()
+    .split(/^ {6}- /m)
+    .find((step) => step.startsWith("uses: actions/checkout@"));
+  const inputs = /^ {8}with:\n((?:^ {10}[^\n]*\n)*)/m.exec(checkout ?? "")?.[1];
+  const credentials = inputs?.match(/^ {10}persist-credentials:[^\n]*$/gm);
+  expect(credentials, "checkout sets persist-credentials to false").toEqual([
+    "          persist-credentials: false",
+  ]);
 });
 
 it("keeps event expressions outside workflow shell scripts", () => {
