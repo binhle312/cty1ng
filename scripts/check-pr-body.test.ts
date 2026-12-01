@@ -386,8 +386,8 @@ function commit(cwd: string, message: string): string {
   return git(cwd, "rev-parse", "HEAD");
 }
 
-function cli(cwd: string, args: string[]) {
-  const result = spawnSync(process.execPath, [COMMAND, ...args], { cwd, encoding: "utf8" });
+function cli(cwd: string, args: string[], env = process.env) {
+  const result = spawnSync(process.execPath, [COMMAND, ...args], { cwd, encoding: "utf8", env });
   return { status: result.status, stdout: result.stdout, stderr: result.stderr };
 }
 
@@ -471,7 +471,16 @@ it("reports an unknown flag", () => {
   expect(result, "unknown --unknown flag").toEqual({
     status: 1,
     stdout: "",
-    stderr: "check:pr-body: unknown flag --unknown\n",
+    stderr: "check:pr-body: Unknown option '--unknown'\n",
+  });
+});
+
+it("reports a flag with no value", () => {
+  const result = cli(ROOT, ["--body"]);
+  expect(result, "missing value for --body").toEqual({
+    status: 1,
+    stdout: "",
+    stderr: "check:pr-body: Option '--body <value>' argument missing\n",
   });
 });
 
@@ -525,6 +534,29 @@ it("reports a Git diff failure for unrelated commits", () => {
       status: 1,
       stdout: "",
       stderr: `check:pr-body: git diff failed for ${base}...${head}\n`,
+    });
+  });
+});
+
+it("reports a Git failure to list head lessons", () => {
+  withRepo((cwd) => {
+    git(cwd, "commit", "--allow-empty", "-qm", "initial commit");
+    const head = git(cwd, "rev-parse", "HEAD");
+    writeFileSync(join(cwd, "body.md"), "");
+    writeFileSync(
+      join(cwd, "git"),
+      '#!/bin/bash\nif [[ "$1" == ls-tree && "${@: -1}" == docs/lessons-learned ]]; then exit 1; fi\nexec "$REAL_GIT" "$@"\n',
+      { mode: 0o755 },
+    );
+    const result = cli(cwd, flags("body.md", head), {
+      ...process.env,
+      PATH: `${cwd}:${process.env.PATH ?? ""}`,
+      REAL_GIT: execFileSync("which", ["git"], { encoding: "utf8" }).trim(),
+    });
+    expect(result, "git ls-tree for head lessons").toEqual({
+      status: 1,
+      stdout: "",
+      stderr: `check:pr-body: git ls-tree failed for lessons at ${head}\n`,
     });
   });
 });
