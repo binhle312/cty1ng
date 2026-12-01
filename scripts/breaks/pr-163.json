@@ -857,6 +857,11 @@
       "file": "scripts/removed-words.test.ts",
       "name": "prints a removed phrase next to a sentence that keeps some words",
       "reason": "test first: red at e9b28bc"
+    },
+    {
+      "file": "scripts/removed-words.test.ts",
+      "name": "treats a %s path alias as the ledger",
+      "reason": "test first: all three cases ran red at 3317878"
     }
   ]
 }

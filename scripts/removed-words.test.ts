@@ -68,24 +68,21 @@ it("reports a missing flag", () => {
 });
 
 it("reports an unknown flag", () => {
-  expect(cli(["--unknown"]), "unknown option reports its own error").toEqual({
-    status: 1,
-    stdout: "",
-    stderr: expect.stringContaining("records:removed-words: Unknown option '--unknown'"),
-  });
+  const result = cli(["--unknown"]);
+  expect(result.stderr, "unknown option reports its own error").toContain(
+    "records:removed-words: Unknown option '--unknown'",
+  );
+  expect(result).toMatchObject({ status: 1, stdout: "" });
 });
 
 it("reports a commit that does not exist", () => {
   withRepo((cwd) => {
     const base = snapshot(cwd, { [PLAN]: "Plan\n" });
     const result = cli(["--base", base, "--head", "missing-commit"], { cwd });
-    expect(result, "missing head commit reports its own error").toEqual({
-      status: 1,
-      stdout: "",
-      stderr: expect.stringContaining(
-        "records:removed-words: git rev-parse failed for --head missing-commit",
-      ),
-    });
+    expect(result.stderr, "missing head commit reports its own error").toContain(
+      "records:removed-words: git rev-parse failed for --head missing-commit",
+    );
+    expect(result).toMatchObject({ status: 1, stdout: "" });
   });
 });
 

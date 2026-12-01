@@ -2,7 +2,7 @@ import { constants } from "node:buffer";
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, relative } from "node:path";
 import { parseArgs } from "node:util";
 import { LEDGER_FILES, type LedgerFile } from "./lib/records-counts.ts";
 import { changedLedgerRows, removedRuns, WORD_DIFF_OPTIONS } from "./lib/removed-words.ts";
@@ -76,12 +76,13 @@ function run(): string[] {
   const base = resolveCommit("base", values.base);
   const head = resolveCommit("head", values.head);
   const lines = ledgerDiffs(changedLedgerRows({ base: ledgerAt(base), head: ledgerAt(head) }));
+  const cwd = process.cwd();
   const paths =
     positionals.length === 0
       ? git(["diff", "--name-only", "--no-renames", "-z", base, head, "--", PLAN_PATHSPEC], {
           failure: "git diff failed to list changed plans",
         }).split("\0")
-      : positionals;
+      : positionals.map((path) => relative(cwd, path));
   const fileLines = [...new Set(paths)].flatMap((path) => {
     if (path === "" || LEDGER_FILES.some((ledger) => ledger === path)) return [];
     const diff = git(
