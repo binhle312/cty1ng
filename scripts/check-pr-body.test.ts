@@ -685,8 +685,8 @@ function workflowText(): string {
   }
 }
 
-function workflowSettings(): string {
-  return workflowText().replace(/^[ \t]*(?:#[^\n]*)?\n/gm, "");
+function workflowSettings(workflow = workflowText()): string {
+  return workflow.replace(/^[ \t]*(?:#[^\n]*)?\n/gm, "");
 }
 
 function runScript(workflow: string): string {
@@ -695,8 +695,9 @@ function runScript(workflow: string): string {
 }
 
 it("configures the PR workflow as approved", () => {
-  const workflow = workflowText();
-  const script = runScript(workflow);
+  const source = workflowText();
+  const workflow = workflowSettings(source);
+  const script = runScript(source);
   expect(workflow, "pull request event types and target branch").toContain(
     "  pull_request:\n    branches: [main]\n    types: [opened, edited, synchronize, reopened]",
   );
