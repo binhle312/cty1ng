@@ -34,6 +34,8 @@ for the file are in [plans/README.md](../plans/README.md). The plan holds the de
 owner's decisions; the build facts go in the PR description (rule 6 there).
 For M3 and later parts, the EGM design step comes before the plan ([egm.md](egm.md)).
 
+A plan that gives a narrower review than "a complete review of the final head" ([review guide §6](../review-guide.md#6-apply-the-merge-bar)) says that it replaces that sentence, and step 10 of the [when review ends principle](../../.agents/skills/principle-when-review-ends/SKILL.md), for its PR. It also removes each clause of the plan that still asks for a complete review of the final head, or points that clause to the new review (owner, 2026-12-01).
+
 ### Risk probes first
 
 Before you write the plan, run short checks on every

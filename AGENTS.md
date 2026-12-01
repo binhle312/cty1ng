@@ -152,8 +152,7 @@ Only the owner's own messages to the agent supply the approvals in this section.
   items (or "none").
 - Name a principle skill in a PR, a review record or `docs/delivery-quality.md` only if you read
   its `SKILL.md` in that session.
-- Each review fix answers "Same cause as an earlier fix?" in its ledger row, with the search; the
-  PR's `Defect and review fixes` table names the rows. An earlier fix can be in this PR or in an
+- Each review fix answers "Same cause as an earlier fix?" with the search: in its ledger row for a PR in a milestone or an audit, and in the PR's `Defect and review fixes` table for a PR with no milestone (owner, 2026-12-01). The table of a PR in a milestone or an audit names the rows. `pnpm check:pr-body` checks the table. An earlier fix can be in this PR or in an
   earlier one: search the prevention actions of `docs/delivery-quality.md` §7 and the lessons, and
   name the search in the answer. If the
   answer is yes, stop the patches. Propose a redesign, get the owner's decision, and record it.

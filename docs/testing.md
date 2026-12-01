@@ -343,6 +343,8 @@ under the limit. Work that is slow on every run is still over the limit. Rules f
 - Not claimed: a scan that is slow only in its first run (for example a regular expression that V8
   interprets once and then compiles) passes, because the fastest run is the one that counts.
 
+Each failure path of a check test has its own message, so that a red run names the path that failed (owner, 2026-11-19, #135 page Q5 A).
+
 ### Themes (D30)
 
 From M0, per `design/themes.md` §5: a token contrast test (WCAG AA), axe checks in every theme
@@ -370,6 +372,8 @@ it is off for now (`security.md` §2.11).
 The units and patterns are in `scripts/lib/check-status.ts`. The check counts words in the whole
 `docs/status.md` file by splitting it on whitespace and counting the nonempty parts. It fails above
 `STATUS_MD_WORD_LIMIT` (default 2000). An override must be a positive whole number.
+
+`pnpm check:pr-body` runs in its own workflow when a PR to `main` is opened, edited, pushed or reopened (not for Dependabot PRs). It checks the `Defect and review fixes` table of the description (the table form that the register gives the PR, and each answer as `records:counts` checks a ledger row), a gate line if there is one (its commit is the PR head), and that the description names, in a line that starts with "Homes:", each ledger row, open or partial at the base or at the head, whose home is "the next PR that changes" a file of the PR. GitHub does not block a merge on it, as for `check:breaks static`: the person who merges checks it. Not checked: the choice of the search words, the truth of the text, that the gates ran, a PR with a conflict (GitHub starts no run), and a PR that changes the check itself.
 
 `pnpm audit --audit-level high` also runs on each PR (`security.md` §2.11). A red `audit` check
 is a signal (owner, 2026-11-12). The first PR that shows it adds a row to `docs/follow-ups.md`,
