@@ -23,6 +23,7 @@ export const OWNED_MARKER = "written by `pnpm records:counts`";
 
 const PULL_LINK = "https://github.com/binhle312/cty1ng/pull";
 const ISSUE_ROW = /^\| DQ-(\d+) \|/;
+const ISSUE_FIX_COLUMN = 8;
 const STATES = ["open", "partial", "fixed", "dropped", "withdrawn", "unknown"] as const;
 type State = (typeof STATES)[number];
 
@@ -120,8 +121,8 @@ function parseIssue(input: { path: string; line: string }): Issue | undefined {
     milestone: (cells[1] ?? "").split(/[\s/]/)[0] ?? "",
     discoveryPr: numberOf(/\/ #(\d+) \//.exec(cells[2] ?? "")?.[1]),
     foundNamesPr: /#\d/.test(cells[2] ?? ""),
-    state: cells.slice(3).find((cell): cell is State => STATES.some((state) => state === cell)),
-    fix: cells[8] ?? "",
+    state: STATES.find((state) => state === cells[6]),
+    fix: cells[ISSUE_FIX_COLUMN] ?? "",
     escaped: /escaped: yes/.test(last) ? "yes" : recorded ? "no" : "unrecorded",
   };
 }
@@ -532,7 +533,7 @@ function answerProblems(files: readonly LedgerFile[], lessons: readonly LedgerFi
       if (id === undefined) return [];
       const cells = cellsOf(line);
       if (cells.slice(3).includes("withdrawn")) return [];
-      const cell = cells[8] ?? "";
+      const cell = cells[ISSUE_FIX_COLUMN] ?? "";
       if (id >= OLD_FORM.first && id <= OLD_FORM.last && !OLD_ANSWER.test(cell))
         return [
           `${file.path}: ${dq(id)} has no "Same cause: yes|no (search: …)" in its "Fix and verification" cell (AGENTS.md §9; rows ${dq(OLD_FORM.first)} to ${dq(OLD_FORM.last)}).`,

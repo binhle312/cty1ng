@@ -18,6 +18,9 @@ type Input = {
 };
 
 type BodyLine = { number: number; text: string };
+type TableRow = { number: number; cells: string[] };
+type BodyTable = { header: TableRow; rows: TableRow[] };
+type Body = { lines: BodyLine[]; tables: BodyTable[] };
 
 const FIXES_HEADING = "## Defect and review fixes";
 const MILESTONE_HEADER = ["Row", "Finding"];
@@ -28,9 +31,10 @@ const GATE = new RegExp("^Gates at \x60(" + SHA + ")\x60");
 
 export function checkPrBody(input: Input): string[] {
   const lines = bodyLines(input.body);
+  const body = { lines, tables: bodyTables(lines) };
   return [
-    ...fixesProblems(lines, input),
-    ...gateProblems(lines, input.head),
+    ...fixesProblems(body, input),
+    ...gateProblems(body, input.head),
     ...homesProblems(lines, input),
   ];
 }
@@ -56,40 +60,55 @@ function headerIs(cells: string[], expected: string[]): boolean {
   return cells.length === expected.length && cells.every((cell, i) => cell === expected[i]);
 }
 
-function fixesProblems(lines: BodyLine[], input: Input): string[] {
-  const start = lines.findIndex(({ text }) => text.startsWith(FIXES_HEADING));
-  if (start === -1) return [];
+function bodyTables(lines: BodyLine[]): BodyTable[] {
+  const possibleRows = lines.map(({ number, text }) => {
+    const row = /^ {0,3}(\S.*)$/.exec(text)?.[1];
+    if (row === undefined || !/(?<!\\)\|/.test(row)) return undefined;
+    return { number, cells: cellsOf(row) };
+  });
+  const tables: BodyTable[] = [];
+  for (let i = 0; i < possibleRows.length; i++) {
+    const header = possibleRows[i];
+    const separator = possibleRows[i + 1];
+    if (header === undefined || separator === undefined) continue;
+    if (header.cells.length !== separator.cells.length) continue;
+    if (!separator.cells.every((cell) => /^:?-+:?$/.test(cell))) continue;
+    const rows: TableRow[] = [];
+    i += 1;
+    for (let row = possibleRows[i + 1]; row !== undefined; row = possibleRows[i + 1]) {
+      if (lines[i + 1]?.text.startsWith("## ")) break;
+      rows.push(row);
+      i += 1;
+    }
+    tables.push({ header, rows });
+  }
+  return tables;
+}
+
+function fixesProblems({ lines, tables }: Body, input: Input): string[] {
+  const start = lines.find(({ text }) => text.startsWith(FIXES_HEADING));
+  if (start === undefined) return [];
+  const end = lines.slice(start.number).find(({ text }) => text.startsWith("## "))?.number;
   const milestone = hasMilestone(input.ledger, input.pr);
   const ids = new Set(readIssues(input.ledger).map((issue) => issue.id));
   const searched = [...input.ledger, ...input.lessons];
   const problems: string[] = [];
-  for (let i = start + 1; i < lines.length; i++) {
-    const header = lines[i];
-    if (header === undefined || header.text.startsWith("## ")) break;
-    const separator = lines[i + 1]?.text ?? "";
-    if (!header.text.startsWith("|") || !separator.startsWith("|")) continue;
-    if (!cellsOf(separator).every((cell) => /^:?-+:?$/.test(cell))) continue;
-    const headers = cellsOf(header.text);
+  for (const { header, rows } of tables) {
+    if (header.number <= start.number || (end !== undefined && header.number >= end)) continue;
+    const headers = header.cells;
     const milestoneForm = headerIs(headers, MILESTONE_HEADER);
     const noMilestoneForm = headerIs(headers, NO_MILESTONE_HEADER);
-    const rows: BodyLine[] = [];
-    i += 1;
-    for (let row = lines[i + 1]; row?.text.startsWith("|"); row = lines[i + 1]) {
-      rows.push(row);
-      i += 1;
-    }
     if (!milestoneForm && !noMilestoneForm) {
       problems.push(`line ${header.number}: unknown Defect and review fixes table header.`);
       continue;
     }
-    if (rows.every(({ text }) => cellsOf(text).every((cell) => cell === ""))) continue;
+    if (rows.every(({ cells }) => cells.every((cell) => cell === ""))) continue;
     if (milestone !== milestoneForm) {
       const form = milestone ? "Row and Finding" : "Commit, Finding and Same cause";
       problems.push(`line ${header.number}: expected the ${form} table for this PR.`);
       continue;
     }
-    for (const { number, text } of rows) {
-      const cells = cellsOf(text);
+    for (const { number, cells } of rows) {
       const [first = "", , answer = ""] = cells;
       if (cells.length !== headers.length) {
         problems.push(`line ${number}: expected ${headers.length} cells in the fixes table.`);
@@ -129,11 +148,14 @@ function milestoneRowProblems({
     .map(([id]) => `line ${line}: ${id} is not a row of the ledger files.`);
 }
 
-function gateProblems(lines: BodyLine[], head: string): string[] {
+function gateProblems({ lines, tables }: Body, head: string): string[] {
+  const cellsAt = new Map<number, string[]>();
+  for (const { header, rows } of tables)
+    for (const { number, cells } of [header, ...rows]) cellsAt.set(number, cells);
   const problems: string[] = [];
   let first: number | undefined;
   for (const { number, text } of lines) {
-    const fields = text.startsWith("|") ? cellsOf(text) : [text];
+    const fields = cellsAt.get(number) ?? [text];
     for (const field of fields) {
       const sha = GATE.exec(field)?.[1];
       if (sha === undefined) continue;

@@ -650,6 +650,26 @@
       "file": "scripts/check-pr-body.test.ts",
       "name": "configures the PR workflow as approved",
       "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "checks a fixes table without outer pipes",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "reads a gate cell in an indented table",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "requires an open home when the finding says fixed",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "omits a closed home when the finding says open",
+      "reason": "test first: red run in the PR"
     }
   ]
 }
