@@ -1,0 +1,31 @@
+# Owner decisions in words
+
+Brief: the owner, 2026-11-29, as the reviewer of `docs/plans/status-slim.md` (at `7fc3a3e`): "I have no idea what are "option A" nor `Approval: owner, 2026-11-28, revision 1: "Approve" (after the full plan was shown). The owner's decisions in it: Q1 A, Q2 A, Q3 A, Q4 A (section "Owner decisions"). Build after #160 merges.`". To the question "Do you want a rule so this does not happen again?": "Yes. This is something we should include in documentation optimization progress".
+Checkpoint: plan (it adds a rule to the plans rules)
+Approval: owner, 2026-11-29: "Let do as Advisor recommendations" (revision 2, after two consultants, Opus 5.5 and GPT-6.2 Astra, and the advisor's picks were shown): a rule for the whole plan, words first and a label only after them, with the link part kept; the ledger's §9 step form stays; only new and changed text; no line in `pull-request.md`; no CI check now; the change lands after #161 merges.
+
+## Problem
+A plan names an owner decision by a label (`Q1 A`, "option A", "plan review round 2"). The label points to a page, a chat or a review that a reviewer cannot read, or to a table further down.
+
+## Facts
+| Fact | Source |
+| --- | --- |
+| The plans index has 8 rules. Rule 5 asks for "the owner's decisions in the file" with no form. Rule 2 asks for the `Brief:` and `Approval:` lines. | `docs/plans/README.md` at `95031d2` |
+| The trigger, at `7fc3a3e`: line 3 "option A of the lead agent's view" (the file does not say what it is); line 10 "Q1 A, Q2 A, Q3 A, Q4 A" before their table; line 30 "owner q2 Q2 A". #161 rewrote these lines before its merge. | `git show 7fc3a3e:docs/plans/status-slim.md` |
+| Label count at `d9923a9`, one shape only (`Q3 A`, `D2 C`, `C8 B`): 50 files, with 78 lines in the ledger archive, 27 in `delivery-quality.md`, 22 plan files, and about 13 code and test files. Not counted: "option A", "#127: D", "round 2". | `git grep -c -E '\b(Q[0-9]+|D[0-9]+|C[0-9]+) [A-D]\b'` |
+| The ledger's §9 step has 3 valid forms; one is `owner, <YYYY-MM-DD>, <page> Q<n> <option>`, which `pnpm records:counts` checks. | `docs/workflows/pull-request.md` ("The §9 step of a yes"); `scripts/lib/records-counts.ts` |
+
+## Design
+1. `docs/plans/README.md`, a new rule 9 after rule 8 (no rule number changes):
+   "9. Write each owner decision in words: what the owner decided and what it applies to, or link to the place in the repository that says it. A label such as `Q1 A`, "option A" or "review round 2" can follow the words. It never replaces them."
+2. Not changed: PR descriptions; the ledger (its §9 step form stays; "the words in another cell of the same row" is an input of the later design of the records); old labels in other files (the rule is for new and changed text).
+
+Test of the text: lines 3, 10 and 30 of `status-slim.md` at `7fc3a3e` fail it. Example for line 10: before "The owner's decisions in it: Q1 A, Q2 A, Q3 A, Q4 A"; after "The owner's decisions: [the home of the follow-ups, the Done log, a size check, and the pointer in D66](#owner-decisions)", or the four answers in words.
+
+## Criteria
+1. `git grep -n -F 'Write each owner decision in words: what the owner decided' -- docs/plans/README.md` → base nothing; after one line, numbered 9.
+2. `git grep -n -F 'It never replaces them.' -- docs/plans/README.md` → base nothing; after one line.
+3. `pnpm lint`, `pnpm check:index` pass; CI green.
+
+## Worker and reviewers
+The lead agent makes the change (3 lines of rule and 1 index row). Two outside reviewers at the one checkpoint: Opus 5.5 high and GPT-6.2 Astra high, read-only. They compare each changed line with this Design, word for word.
