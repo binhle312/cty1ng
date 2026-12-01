@@ -15,7 +15,7 @@
           "file": "scripts/lib/records-counts.ts",
           "edits": [
             {
-              "find": "const HITS = /^([^;)]*)([;)])/;",
+              "find": "const HITS = /^([^;)]*)([;)]|$)/;",
               "replace": "const HITS = /^([^;]*)([;)])/;"
             }
           ]
@@ -37,7 +37,7 @@
           "file": "scripts/lib/records-counts.ts",
           "edits": [
             {
-              "find": "const HITS = /^([^;)]*)([;)])/;",
+              "find": "const HITS = /^([^;)]*)([;)]|$)/;",
               "replace": "const HITS = /^([^;]*)([;)])/;"
             }
           ]
@@ -156,13 +156,13 @@
     },
     {
       "id": "DQ-863-questions",
-      "claim": "Two questions in an owner step fail",
+      "claim": "Two questions joined by a comma in an owner step fail. Not claimed: two questions with no comma between them.",
       "test": {
         "kind": "vitest",
         "file": "scripts/records-counts.test.ts",
-        "name": "rejects two questions in one owner step"
+        "name": "rejects two questions joined by a comma in an owner step"
       },
-      "assertion": "expect(problems, \"two owner questions\").toEqual([NO_STEP])",
+      "assertion": "expect(problems, \"two owner questions joined by a comma\").toEqual([NO_STEP])",
       "breaks": [
         {
           "id": "DQ-863-questions-a",
@@ -170,7 +170,7 @@
           "edits": [
             {
               "find": "  /^owner, (?<date>\\d{4}-\\d{2}-\\d{2}), [^,;()\\s][^,;()\\r\\n]* Q\\d+[a-z]? [A-Z]\\)/,",
-              "replace": "  /^owner, (?<date>\\d{4}-\\d{2}-\\d{2}), [^;()\\s][^;()\\r\\n]* Q\\d+[a-z]? [A-Z]\\)/,"
+              "replace": "  /^owner, (?<date>\\d{4}-\\d{2}-\\d{2}), [^,;()\\s][^,;()\\r\\n]* Q\\d+[a-z]? [A-Z](?:, Q\\d+[a-z]? [A-Z])?\\)/,"
             }
           ]
         }
@@ -203,77 +203,87 @@
     {
       "file": "scripts/records-counts.test.ts",
       "name": "reports an opening parenthesis in the hits",
-      "reason": "test first: red run at 66c96e6"
+      "reason": "red at cdb5a3b (parser from 66c96e6)"
     },
     {
       "file": "scripts/records-counts.test.ts",
       "name": "reports a malformed second answer",
-      "reason": "test first: red run at 66c96e6"
+      "reason": "red at cdb5a3b (parser from 66c96e6)"
     },
     {
       "file": "scripts/records-counts.test.ts",
       "name": "reports a second answer with no hits",
-      "reason": "test first: red on the candidate before the review fix"
-    },
-    {
-      "file": "scripts/records-counts.test.ts",
-      "name": "ignores an answer marker quoted as code in the prose after an answer",
-      "reason": "test first: red on the candidate before the review fix"
+      "reason": "red at cdb5a3b (parser from 66c96e6)"
     },
     {
       "file": "scripts/records-counts.test.ts",
       "name": "reports an opening parenthesis before a marker inside the hits",
-      "reason": "test first: red on the candidate before the review fix"
+      "reason": "test first: red at e3887ac (parser from 8f08076)"
     },
     {
       "file": "scripts/records-counts.test.ts",
       "name": "reports an opening parenthesis in hits that end at a semicolon",
-      "reason": "test first: red on the candidate before the separator fix"
+      "reason": "red at cdb5a3b (parser from 66c96e6)"
     },
     {
       "file": "scripts/records-counts.test.ts",
       "name": "checks the cited ids of a second answer",
-      "reason": "test first: red run at 66c96e6"
+      "reason": "red at cdb5a3b (parser from 66c96e6)"
     },
     {
       "file": "scripts/records-counts.test.ts",
       "name": "checks a second answer after an unterminated first answer",
-      "reason": "test first: red run at 66c96e6"
+      "reason": "red at cdb5a3b (parser from 66c96e6)"
     },
     {
       "file": "scripts/records-counts.test.ts",
       "name": "checks a second answer after unterminated hits with an opening parenthesis",
-      "reason": "test first: red on the candidate before the recovery fix"
-    },
-    {
-      "file": "scripts/records-counts.test.ts",
-      "name": "ignores quoted markers after a malformed answer header",
-      "reason": "test first: red on the candidate before the recovery fix"
+      "reason": "red at cdb5a3b (parser from 66c96e6)"
     },
     {
       "file": "scripts/records-counts.test.ts",
       "name": "reports a no answer with a §9 step",
-      "reason": "test first: red run at 66c96e6"
+      "reason": "red at cdb5a3b (parser from 66c96e6)"
     },
     {
       "file": "scripts/records-counts.test.ts",
       "name": "refuses the pattern %s",
-      "reason": "test first: red run at 66c96e6"
+      "reason": "red at cdb5a3b (parser from 66c96e6)"
     },
     {
       "file": "scripts/records-counts.test.ts",
       "name": "accepts an owner decision from %s",
-      "reason": "test first: red run at 66c96e6"
+      "reason": "red at cdb5a3b (parser from 66c96e6)"
     },
     {
       "file": "scripts/records-counts.test.ts",
       "name": "rejects an owner date that does not exist",
-      "reason": "test first: red run at 66c96e6"
+      "reason": "test first: red at e3887ac (parser from 8f08076)"
     },
     {
       "file": "scripts/records-counts.test.ts",
       "name": "passes a proposal that names its own row when the fix starts with Proposal",
-      "reason": "test first: red run at 66c96e6"
+      "reason": "red at cdb5a3b (parser from 66c96e6)"
+    },
+    {
+      "file": "scripts/records-counts.test.ts",
+      "name": "reports a yes without a step after an escaped backtick",
+      "reason": "test first: red at e3887ac (parser from 8f08076)"
+    },
+    {
+      "file": "scripts/records-counts.test.ts",
+      "name": "reports a cited ID in an answer between backticks",
+      "reason": "test first: red at e3887ac (parser from 8f08076)"
+    },
+    {
+      "file": "scripts/records-counts.test.ts",
+      "name": "checks the cited ID of an answer after a stray backtick",
+      "reason": "test first: red at e3887ac (parser from 8f08076)"
+    },
+    {
+      "file": "scripts/records-counts.test.ts",
+      "name": "reports an opening parenthesis in unterminated hits",
+      "reason": "test first: red at e3887ac (parser from 8f08076)"
     }
   ]
 }
