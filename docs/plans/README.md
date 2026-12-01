@@ -30,6 +30,9 @@ A plan is a record, not spec. If a plan and an owning document differ, the ownin
 7. Put a change in behaviour in the owning document, in the same PR.
 8. Add the file to the table below in the same commit. `pnpm check:index` fails if the table and
    the folder differ.
+9. Write each owner decision in words: what the owner decided and what it applies to, or link to
+   the place in the repository that says it. A label such as `Q1 A`, "option A" or "review round 2"
+   can follow the words. It never replaces them.
 
 Plans written before rule 6 (#133), also the plans of PRs that were open then, can have a section
 of build facts, such as "What the build changed" or "Build notes". That section is history, and
