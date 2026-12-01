@@ -140,7 +140,7 @@ Only the owner's own messages to the agent supply the approvals in this section.
   test that proves it (or a screenshot for visual criteria).
 - New behaviour has tests; bug fixes have a test that failed before the fix.
 - Documentation updated where behaviour changed.
-- `docs/status.md` updated: the slice's state, the PR link, anything now waiting on the owner.
+- `docs/status.md` updated when the PR changes the current work, the next work or what waits on the owner. A new follow-up goes in `docs/follow-ups.md`.
 - For a PR in a milestone, `docs/delivery-quality.md` is updated as its §7 says: the PR in the
   register, one row per review round, and each issue with its state and verification evidence.
 - A change the owner can see updates `seed/skills/using-the-app/SKILL.md`, the Guide bot's

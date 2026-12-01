@@ -357,10 +357,7 @@ All must be green to merge: ESLint (including the security rules in `security.md
 timed tests, [§3](#test-helpers); a warning fails it too: `--max-warnings 0`),
 Prettier, `tsc`, dependency-cruiser import rules (D35), Vitest, `db:check` (Drizzle schema matches the migrations, and the migration SQL builds that schema, so a hand edit that changes the schema of a migration fails; not checked: a data statement that changes no schema, and the order of the columns), Playwright (a test that passes only on its second try fails the job:
 `failOnFlakyTests`), generated-client freshness, event-type list match,
-`check:index` (folder indexes complete, `architecture.md` §4.2), `check:status` (each PR merged into `main` since the start date in
-`scripts/lib/check-status.ts` has a link in a Done row of `docs/status.md`; it reads the merges of
-`HEAD^1`: the base of the PR's test merge, or `main` before the merge on a push, so a PR never needs
-its own row. It also rejects typed measures in `docs/status.md`), `records:counts` (the Audit row of `delivery-quality.md` §2 and the count cells of
+`check:index` (folder indexes complete, `architecture.md` §4.2), `check:status` (see below), `records:counts` (the Audit row of `delivery-quality.md` §2 and the count cells of
 each `Ledger` row of its register are what the ledger rows give; the ledger tables are whole, each
 row has the cells of its header, each id has one row, and each row from DQ-853 on that is not
 `withdrawn` holds its `Same cause` answer: its search pattern finds each id that it cites, and a yes
@@ -369,9 +366,14 @@ names its §9 step; [pull-request.md](workflows/pull-request.md#one-home-for-eac
 (`check:breaks static`, [§5](#5-evidence-in-prs)), CodeQL (`security.md` §2.11). PRs touching security-sensitive paths also run the automated security review when it is on;
 it is off for now (`security.md` §2.11).
 
+`pnpm check:status` rejects typed measures in `docs/status.md` and `docs/follow-ups.md`.
+The units and patterns are in `scripts/lib/check-status.ts`. The check counts words in the whole
+`docs/status.md` file by splitting it on whitespace and counting the nonempty parts. It fails above
+`STATUS_MD_WORD_LIMIT` (default 2000). An override must be a positive whole number.
+
 `pnpm audit --audit-level high` also runs on each PR (`security.md` §2.11). A red `audit` check
-is a signal (owner, 2026-11-12). The first PR that shows it adds a row to "Follow-ups" in
-`docs/status.md`, and a separate PR fixes it. One case stops a merge: if a PR changes
+is a signal (owner, 2026-11-12). The first PR that shows it adds a row to `docs/follow-ups.md`,
+and a separate PR fixes it. One case stops a merge: if a PR changes
 `pnpm-lock.yaml` and its `audit` check is red while `main` is green, that PR does not merge
 until the check is green.
 

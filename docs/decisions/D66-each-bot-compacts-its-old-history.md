@@ -276,7 +276,7 @@ Consequences:
   more time, in the summary of that bot. The purge removes it with the conversation.
 - A bot with a large run record can be over its budget when no compact can help. The app then
   tells the owner the cause and sends no request. The gap "tool results inside one run" in
-  `../status.md` is the place for a limit on that text. The research note
+  `../follow-ups.md` is the place for a limit on that text. The research note
   [context-guard-openmausbot.md](../research/context-guard-openmausbot.md) shows how another
   app does it.
 - Two bots in one conversation can remember the past in different ways, because each has its

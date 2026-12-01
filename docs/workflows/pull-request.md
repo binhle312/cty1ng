@@ -64,9 +64,10 @@ states no state, count or result that a file or a tool owns:
   - `pnpm records:counts` checks each row from DQ-853 on that is not `withdrawn`, and the form of
     DQ-751 to DQ-777. It does not check the choice of the words (the reviewer does), that `none`
     or a no is true, or that a decision named in a step exists.
-- A `docs/status.md` line of a PR has its state, its date and its link. It has no list of files, no
-  count and no claim that a test or a row owns.
-  `pnpm check:status` fails on a typed measure. Its units are in `scripts/lib/check-status.ts`.
+- A `docs/status.md` line of a PR has its state and its link. It has no list of files, no count
+  and no claim that a test or a row owns. `pnpm check:status` fails on a typed measure in
+  `docs/status.md` or `docs/follow-ups.md`, and on a `docs/status.md` above its word limit
+  ([testing.md §4](../testing.md#4-ci-gates)).
 - The results of a script live in its output. The PR body pastes the output unchanged, with the
   commit that it names. It does not retype numbers from it. `pnpm check:breaks --report <file>`
   writes such a report.
@@ -95,10 +96,8 @@ review fix, check them against the commit that you push (owner, 2026-11-08, DQ-1
 4. If you cannot show step 2 or 3, write that, and do not call X the fix or the cause.
 5. If you correct a claim, search for its old text in all the records, and correct each copy.
 6. Run `gh pr list --state all`. Correct the state of each PR that `docs/status.md` or the active
-   audit file names. A PR cannot record its own merge, so the next push does it (owner, 2026-11-10).
-   `pnpm check:status` lists each merged PR with no Done row, and gives the row to add; CI runs it.
-   Merge `origin/main` into the branch first: the local run reads the merges of `origin/main` but
-   the branch's own `docs/status.md`, so on an older branch it asks for rows that `main` already has.
+   audit file names. A PR cannot record its own merge, so the next push corrects it.
+   CI runs `pnpm check:status` ([testing.md §4](../testing.md#4-ci-gates)).
    For a PR that is ready and has no record turn, the record of a later review goes into the next
    PR.
 7. Measure each ledger row with an id above DQ-202. This command must print nothing:
@@ -113,4 +112,10 @@ review fix, check them against the commit that you push (owner, 2026-11-08, DQ-1
    of the PR description that a move of the closed rows is due. The move is a PR of its own.
 
 Before you say that a PR is ready: the description has no state line that is older than the head,
-and `docs/status.md` names the PR.
+and `docs/status.md` is updated as
+[AGENTS.md §9](../../AGENTS.md#9-definition-of-done-every-pr) asks.
+
+Each open owner item under `Needs human review` has a row in "Waiting on the owner" with a link to the item, or the
+owner has answered it. An open owner item is a question that the owner has not answered, or an approval that the owner
+has not given. This row is not the status line of a PR that "One home" describes: it gives no PR state, so the merge does not make it stale.
+A row of this rule has only links to the sources that hold the items, with the heading or the file name of the source as the link text.

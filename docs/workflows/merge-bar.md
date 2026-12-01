@@ -16,7 +16,7 @@ Read the table from the top, and use the first row that fits.
 | --- | --- | --- |
 | P1 | Data loss, a security failure, or a normal action that cannot complete | Blocks the merge |
 | P2 | A broken required acceptance criterion or its missing proof, or a wrong result in the scope below with harm that is not small and recoverable | Blocks the merge |
-| P3 | A small, recoverable wrong result, a case outside the scope below, or a code quality point | Record it in one place: its row in the ledger of `docs/delivery-quality.md`, or, for an item with no DQ id, the follow-up list in `docs/status.md` |
+| P3 | A small, recoverable wrong result, a case outside the scope below, or a code quality point | Record it in one place: its row in the ledger of `docs/delivery-quality.md`, or, for an item with no DQ id, the follow-up list in `docs/follow-ups.md` |
 
 Harm is small and recoverable when all of these are true:
 
@@ -32,7 +32,7 @@ This bar does not change `AGENTS.md` §7, §8 or §9, but step 5 of the section 
 
 ## When the review of a P3 PR ends
 
-A P3 PR is one of the P3 PRs before M3 ([status](../status.md#next), item 2).
+A P3 PR is one of the P3 PRs before M3 ([the P3 scope and order](../audits/2026-11-05-repo-audit.md#owner-decisions)).
 This section is the owner's rule for these PRs (2026-11-12). For them it takes the place of the
 two sentences about a P3 finding at the top of this file, and of "a complete review of the final
 head" in [review guide §6](../review-guide.md#6-apply-the-merge-bar): round 1 is the complete
@@ -51,7 +51,8 @@ After round 1, a PR takes only these changes, and the changes that steps 2, 4 an
 - A fix of a finding of round 1.
 - The records that the definition of done (`AGENTS.md` §9) and the records check
   ([pull-request.md, "Before each push"](pull-request.md#before-each-push-check-the-records)) ask
-  for: the rows of this PR in the ledger and in `docs/status.md`, and the state of other PRs
+  for: the rows of this PR in the ledger, its updates of `docs/status.md` (`AGENTS.md` §9) and
+  `docs/follow-ups.md`, and the state of other PRs
   ([step 6](pull-request.md#before-each-push-check-the-records)).
 - A merge of `main`, or of the base branch of a stacked PR, with its conflicts solved and no
   other change.

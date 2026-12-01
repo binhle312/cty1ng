@@ -40,7 +40,7 @@ After these: the owner fixes or drops each of the other 33 P3 findings and the P
 
 **Changed on 2026-11-08 (owner; written here on 2026-11-10):** fix every P3 found so far before M3. This replaces item 7 and the "fixes or drops" step above.
 
-- Scope: the P3 findings of this file, the open and `partial` P3 rows of [delivery quality](../delivery-quality.md), and the follow-ups of [status](../status.md). DQ-109 is in scope too.
+- Scope: the P3 findings of this file, the open and `partial` P3 rows of [delivery quality](../delivery-quality.md), and the follow-ups of [status](../follow-ups.md). DQ-109 is in scope too.
 - Method: make one list with no duplicates. Check each item in the code: still there, already fixed, or not reproduced. Then fix in small PRs by area. Bring an item to the owner to drop only when it costs more than it gives.
 - Order: PR 5, PR 6, the P3 PRs, the style-only `max-params` PR, the second audit with [the audit workflow](../workflows/audit.md), then M3.
 - The list is not in the repository. The ledger rows that say "on the P3 list before M3" mean this list. The list of 2026-11-12 was checked on `ec41c39`, and it replaces the draft of 2026-11-10. The owner approved it and the order of its PRs on 2026-11-12.
