@@ -9,7 +9,6 @@ or what waits on the owner ([AGENTS.md §9](../AGENTS.md#9-definition-of-done-ev
 
 ## Now
 
-- Shorten this page in draft [#161](https://github.com/binhle312/cty1ng/pull/161) ([approved plan](plans/status-slim.md)).
 - Continue the [audit fixes before M3](audits/2026-11-05-repo-audit.md#owner-decisions). The owner watches more PRs before deciding whether to reopen [#69](https://github.com/binhle312/cty1ng/pull/69).
 - The [`leader` skill plan](plans/leader-skill.md#revision-12-2026-11-28-keep-a-waiting-worker-team-busy) records its accepted limits. The [follow-up list](follow-ups.md) holds the remaining tests and fixes.
 - The automated [security review](security.md#211-supply-chain-and-review) is off for now.

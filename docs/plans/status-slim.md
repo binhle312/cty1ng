@@ -23,6 +23,10 @@ future of `docs/status.md` with two consultants and the advisor (section "Owner 
 Approval: owner, 2026-11-30, revision 4: "Ok" (after the plan was shown with design item 10 in full).
 Revisions 5 and 6 (2026-11-30): design item 11 has its own file
 ([status-slim-record-rows.md](status-slim-record-rows.md)); its approvals ("D", then "links only") are there.
+Approval: owner, 2026-11-30, after revision 4 (no design revision; recorded 2026-12-01, after the merge): 1a and
+1b, questions 4 to 6, and questions A and B ("A yes, B enough"). See the sections of 2026-11-30 below.
+Approval: owner, 2026-12-01, after revision 4 (no design revision; recorded 2026-12-01, after the merge): "Let
+follow the agreed answers." and "let follow advisor recommendation" (section "Owner decisions (2026-11-30 and 2026-12-01, recorded after the merge)").
 
 ## Facts (measured at `8d88297`, 2026-11-28)
 
@@ -116,14 +120,14 @@ Correction (revision 4): the whole-file count (9,019) is at `d9923a9`, the merge
    - `docs/workflows/pull-request.md`, "One home": "A `docs/status.md` line of a PR has its state
      and its link. It has no list of files, no count and no claim that a test or a row owns.
      `pnpm check:status` fails on a typed measure in `docs/status.md` or `docs/follow-ups.md`, and
-     on a `docs/status.md` above its word limit ([testing.md §4](../testing.md#4-ci-gates))."
+     on a `docs/status.md` above its word limit (\[testing.md §4\](../testing.md#4-ci-gates))."
    - `pull-request.md`, step 6: "Run `gh pr list --state all`. Correct the state of each PR that
      `docs/status.md` or the active audit file names. A PR cannot record its own merge, so the next
-     push corrects it. CI runs `pnpm check:status` ([testing.md §4](../testing.md#4-ci-gates))."
+     push corrects it. CI runs `pnpm check:status` (\[testing.md §4\](../testing.md#4-ci-gates))."
      The sentence "For a PR that is ready and has no record turn, …" stays.
    - `pull-request.md`, the ready check: "Before you say that a PR is ready: the description has no
      state line that is older than the head, and `docs/status.md` is updated as
-     [AGENTS.md §9](../../AGENTS.md#9-definition-of-done-every-pr) asks."
+     \[AGENTS.md §9\](../../AGENTS.md#9-definition-of-done-every-pr) asks."
    - `docs/workflows/merge-bar.md`, after round 1: "… ask for: the rows of this PR in the ledger,
      its updates of `docs/status.md` (`AGENTS.md` §9) and `docs/follow-ups.md`, and the state of
      other PRs (\[step 6\](pull-request.md#before-each-push-check-the-records))." The sentence
@@ -159,9 +163,7 @@ Correction (revision 4): the whole-file count (9,019) is at `d9923a9`, the merge
 - New tests, red first:
   - a file over the limit fails, and the message names the limit and the count;
   - a file at the limit passes; it also has a break in `scripts/breaks/pr-161.json` (`>`
-    changed to `>=`). Not claimed: a red run for its own case before the code. At `41f21d3` this test and "limits
-    only the status file" failed only because their fixture had no Done section; the check did not
-    use the limit. Breaks S1 and S5 are their proof (owner, 2026-11-30, question 4);
+    changed to `>=`). Not claimed: a red run for its own case before the code. Breaks S1 and S5 are their proof (owner, 2026-11-30, question 4);
   - the limit comes from the environment variable, and the default applies with no variable;
   - a value that is not a positive whole number fails the check;
   - the default in `docs/testing.md` §4 and the default in the code are the same;
@@ -262,9 +264,46 @@ Two consultants (Opus 5.5, GPT-6.2 Astra) and the advisor read the questions
 | Question | Answer |
 | --- | --- |
 | 4. Accept breaks S1 and S5 as the proof for two tests that could not be red for their own case before the code? | Yes. The two CLI tests of review fixes need no answer: `docs/testing.md` §5 makes breaks their proof |
-| 5 (a). The cause "a CLI path with no CLI test" came back in this PR (`d984c0d`, `91f742a`): redesign in #161? | No: a row in `docs/follow-ups.md` for a scripted check per changed CLI path (DQ-381 proposes one per file), in its own PR, next after #161 (owner's exception to `AGENTS.md` §9) |
+| 5 (a). The cause "a CLI path with no CLI test" came back in this PR (`d984c0d`, `91f742a`): redesign in #161? | No: a row in `docs/follow-ups.md` for a scripted check per changed CLI path (DQ-381 proposes one per file), in its own PR, next after #161 (owner's exception to `AGENTS.md` §9). On 2026-12-01 the owner put a records PR first (section "Owner decisions (2026-11-30 and 2026-12-01, recorded after the merge)") |
 | 5 (b). Quoted Markdown in this plan renders as broken links (the cause of R5-8): fix? | Yes, in #161: the quoted links are literal text. The rule "a plan quotes Markdown as literal text" goes into the existing row of decision D1 in `docs/follow-ups.md` |
 | 6. `spawnSync` with no time limit in the new CLI test helper (the cause of DQ-268): fix in #161? | No: one row in `docs/follow-ups.md` for all such calls (9 in 7 test files under `scripts/`, 3 in 2 test files under `backend/`) (a shared helper with a time limit, or a lint rule), the owner's exception to `AGENTS.md` §9 |
+
+## Owner decisions (2026-11-30 and 2026-12-01, recorded after the merge)
+
+The owner's answers after the last complete review of #161, and after its merge. The words in quotes are
+the owner's. The rest of each answer is the lead agent's text, which the owner accepted with the quoted
+words.
+
+Questions A and B (2026-11-30, after the complete review of the PR; two consultants and the advisor read
+them): "A yes, B enough".
+
+- A: the reviews of #161 end with one commit that only adds rows to `docs/follow-ups.md`, and one narrow
+  check of that commit and of the PR description, not a new complete review. This makes the Review
+  criterion of [status-slim-record-rows.md](status-slim-record-rows.md) smaller (its revision 7).
+- B: for the false passes of the check script of design item 11, the smaller claim of the PR is enough.
+  #161 adds no new rule for them.
+
+The agreed answers to the open points of #161 (2026-12-01): "Let follow the agreed answers."
+
+| Question | Agreed answer |
+| --- | --- |
+| Q1. When does a status line need a date? | No status line needs a date. The PR of decision D1 changes the "Limits" words of `docs/workflows/merge-bar.md` to: "Limits: a merge record has only the state and the link of the PR." |
+| Q2. DQ-864 and DQ-873 name status lines that #161 removes | Both close as `fixed`, with evidence that a review checks, in the next PR that edits ledger rows |
+| Q3. Four rows of `docs/follow-ups.md` copy ledger rows (DQ-443, DQ-427, DQ-428, DQ-429) | They go, and the row whose target is #133 goes too, in the next PR that edits `docs/follow-ups.md` |
+| Q4. The one home of the PR form | `.github/pull_request_template.md` is the one home of the PR form, and `docs/workflows/pull-request.md` links to it |
+| Q5. Note F6-3: the ready-check rule and the 7 rows of "Waiting on the owner" do not match | The rule changes to match the rows. The owner approves the words in the PR that changes that rule |
+| R4-6. The row of decision 2A in `docs/follow-ups.md` is a planned count | Keep the row. Decision 2A is in this plan; the decision after the fifth PR goes in the plan of the PR that acts |
+| Q6. Does #161 count in the trial of the prevention action on build facts in plans? | No, on the present record |
+| Q7. Two rows of `docs/follow-ups.md` have words known to be wrong | Keep them; they change with Q3 |
+| Q8. The #131 question on rebase merges | It is moot for checks, because the Done check is gone. The #131 row of "Waiting on the owner" stays for its other items |
+
+The owner's sentence "let follow advisor recommendation" (2026-12-01) has three items:
+
+1. A records PR comes first, before the CLI check PR of question 5 (a)
+   ([records-after-161.md](records-after-161.md)).
+2. The trial ends. Its state and its end are in its row of the
+   [prevention actions](../delivery-quality.md#prevention-actions).
+3. The worktree of #161 stays until the records PR merges.
 
 ## Review
 
