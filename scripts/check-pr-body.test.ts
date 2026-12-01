@@ -1,0 +1,633 @@
+import { execFileSync, spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync, mkdirSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { expect, it } from "vitest";
+import { checkPrBody } from "./lib/pr-body.ts";
+
+const ROOT = fileURLToPath(new URL("../", import.meta.url));
+const COMMAND = join(ROOT, "scripts/check-pr-body.ts");
+const WORKFLOW = join(ROOT, ".github/workflows/pr-body.yml");
+const LEDGER = "docs/delivery-quality.md";
+const ARCHIVE = "docs/delivery-quality-archive.md";
+const HOME_PATH = "scripts/lib/records-counts.ts";
+const SHA = "abce618".padEnd(40, "0");
+const HEADING = "## Defect and review fixes";
+const HEADER = "Commit | Finding | Same cause as an earlier fix?";
+const MILESTONE_HEADER = "Row | Finding";
+const ANY_ANSWER = "Same cause: no (search: `records`: none)";
+const HOME = "Home: the next PR that changes `" + HOME_PATH + "`.";
+const HOME_PLACEHOLDER =
+  "Homes: <the ids of the ledger rows, open or partial at the base or at the head, whose home is a file of this PR, with commas between them>";
+const GATE_PLACEHOLDER =
+  "Gates at `<sha>`: <only the local runs that CI does not make, each with its result; else delete this line>";
+const COMMIT_PROBLEM =
+  "line 4: Commit must be description or comma-separated commit IDs in backticks.";
+const FORM_PROBLEM =
+  'line 4: expected "Same cause: yes|no (search: `<pattern>`: <hits>)" in the third cell.';
+const missingHome = (id: string, line?: number, path = HOME_PATH) =>
+  (line === undefined ? "" : `line ${line}: `) + `Homes: missing ${id} for \`${path}\`.`;
+
+function table(header: string, ...rows: string[]): string {
+  const rule = header
+    .split(" | ")
+    .map(() => "---")
+    .join(" | ");
+  return [HEADING, `| ${header} |`, `| ${rule} |`, ...rows.map((row) => `| ${row} |`)].join("\n");
+}
+
+function answerTable(answer: string, commit = "`abce618`"): string {
+  return table(HEADER, `${commit} | Finding text | ${answer}`);
+}
+
+function issue(id: number, state = "fixed", fix = ""): string {
+  return `| DQ-${id} | Audit | Source | Defect | Finding | — | ${state} | Evidence | ${fix} | Related |`;
+}
+
+function register(pr: number, milestone: string): string {
+  return [
+    "| PR | Milestone / slice | Coverage |",
+    "| --- | --- | --- |",
+    `| [#${pr}](https://github.com/binhle312/cty1ng/pull/${pr}) | ${milestone} | Ledger |`,
+  ].join("\n");
+}
+
+function bodyCheck(
+  body: string,
+  options: Partial<Parameters<typeof checkPrBody>[0]> = {},
+): string[] {
+  return checkPrBody({
+    body,
+    head: SHA,
+    pr: 163,
+    changed: [],
+    ledger: [],
+    baseLedger: [],
+    lessons: [],
+    ...options,
+  });
+}
+
+function ledger(...lines: string[]) {
+  return [{ path: LEDGER, text: lines.join("\n\n") }];
+}
+
+it("accepts a valid no-milestone table", () => {
+  expect(bodyCheck(answerTable(ANY_ANSWER)), "valid no-milestone table").toEqual([]);
+});
+
+it.each([
+  ["no milestone, no-milestone form", HEADER, " |  | ", []],
+  ["no milestone, milestone form", MILESTONE_HEADER, " | ", []],
+  ["milestone, no-milestone form", HEADER, " |  | ", ledger(register(163, "Audit"))],
+  ["milestone, milestone form", MILESTONE_HEADER, " | ", ledger(register(163, "Audit"))],
+])("accepts an empty template table for %s", (label, header, row, files) => {
+  expect(bodyCheck(table(header, row), { ledger: files }), label).toEqual([]);
+});
+
+it("accepts description in the Commit cell", () => {
+  expect(bodyCheck(answerTable(ANY_ANSWER, "description")), "description commit cell").toEqual([]);
+});
+
+it("accepts two commit IDs in the Commit cell", () => {
+  expect(bodyCheck(answerTable(ANY_ANSWER, "`abce618`, `95031d2`")), "two commit IDs").toEqual([]);
+});
+
+it("rejects other text in the Commit cell", () => {
+  expect(bodyCheck(answerTable(ANY_ANSWER, "`abce618` (gates)")), "other commit text").toEqual([
+    COMMIT_PROBLEM,
+  ]);
+});
+
+it("rejects a free-text answer", () => {
+  expect(bodyCheck(answerTable("No, in the lead agent's view")), "free-text third cell").toEqual([
+    FORM_PROBLEM,
+  ]);
+});
+
+it("rejects a cited ID absent from the search hits", () => {
+  const body = answerTable("Same cause: no (search: `prior fix`: DQ-854)");
+  expect(bodyCheck(body, { ledger: ledger(issue(854)) }), "ID outside the search hits").toEqual([
+    "line 4: the search `prior fix` finds DQ-854 in no line; cite only ids of its hits (owner, 2026-11-19, morning Q4 A).",
+  ]);
+});
+
+it("rejects a left parenthesis in the hits", () => {
+  const body = answerTable("Same cause: no (search: `prior fix`: DQ-854 (other text))");
+  expect(bodyCheck(body), "left parenthesis in hits").toEqual([
+    'line 4: the hits hold "("; write the ids with no parentheses',
+  ]);
+});
+
+it("checks the cited ID in a second answer", () => {
+  const body = answerTable(`${ANY_ANSWER} Same cause: no (search: \`prior fix\`: DQ-854)`);
+  expect(bodyCheck(body), "second answer has an absent hit").toEqual([
+    "line 4: the search `prior fix` finds DQ-854 in no line; cite only ids of its hits (owner, 2026-11-19, morning Q4 A).",
+  ]);
+});
+
+it("ignores IDs after a stray closing parenthesis in a no answer", () => {
+  const body = answerTable("Same cause: no (search: `prior fix`: none) DQ-854");
+  expect(bodyCheck(body), "DQ-854 after the end of a no answer").toEqual([]);
+});
+
+it("accepts the owner step form in a yes answer", () => {
+  const body = answerTable(
+    "Same cause: yes (search: `prior fix`: none; §9: owner, 2026-11-19, #135 page Q4 A)",
+  );
+  expect(bodyCheck(body), "yes with a valid owner step").toEqual([]);
+});
+
+it("accepts an arbitrary Commit cell for Not fixed here", () => {
+  expect(
+    bodyCheck(answerTable("Not fixed here (follow-ups row 11)", "open (follow-ups row 11)")),
+    "unrestricted Commit cell",
+  ).toEqual([]);
+});
+
+it("rejects a no-milestone table for a milestone PR", () => {
+  expect(
+    bodyCheck(answerTable(ANY_ANSWER), { ledger: ledger(register(163, "Audit")) }),
+    "milestone PR with a no-milestone table",
+  ).toEqual(["line 2: expected the Row and Finding table for this PR."]);
+});
+
+it("rejects a milestone table for a no-milestone PR", () => {
+  const body = table(MILESTONE_HEADER, "DQ-854 | Finding text");
+  expect(
+    bodyCheck(body, { ledger: ledger(issue(854)) }),
+    "no-milestone PR with a milestone table",
+  ).toEqual(["line 2: expected the Commit, Finding and Same cause table for this PR."]);
+});
+
+it.each([
+  [79, "No milestone / principle skill"],
+  [98, "No milestone / one home for each settings default"],
+])("uses the no-milestone form for register PR #%s", (pr, milestone) => {
+  expect(
+    bodyCheck(answerTable(ANY_ANSWER), { pr, ledger: ledger(register(pr, milestone)) }),
+    "No milestone register prefix",
+  ).toEqual([]);
+});
+
+it("rejects a table with an unknown header", () => {
+  expect(
+    bodyCheck(table("Finding | Fix", "Finding text | Fix text")),
+    "unknown fixes table header",
+  ).toEqual(["line 2: unknown Defect and review fixes table header."]);
+});
+
+it("accepts a milestone table that cites a ledger row", () => {
+  const body = table(MILESTONE_HEADER, "DQ-854 | Finding text");
+  expect(
+    bodyCheck(body, { ledger: ledger(register(163, "Audit"), issue(854)) }),
+    "known milestone ledger row",
+  ).toEqual([]);
+});
+
+it("rejects a milestone table that cites an unknown ledger row", () => {
+  const body = table(MILESTONE_HEADER, "DQ-854 | Finding text");
+  expect(
+    bodyCheck(body, { ledger: ledger(register(163, "Audit")) }),
+    "unknown milestone ledger row",
+  ).toEqual(["line 4: DQ-854 is not a row of the ledger files."]);
+});
+
+it("accepts a description with no gate line", () => {
+  expect(bodyCheck("## What\n\nA fix."), "optional gate line").toEqual([]);
+});
+
+it("does not count a home ID in an answer as a named home", () => {
+  const body = answerTable("Same cause: no (search: `DQ-854`: DQ-854)");
+  const files = ledger(issue(854, "open", HOME));
+  expect(bodyCheck(body, { changed: [HOME_PATH], ledger: files }), "search-only home ID").toEqual([
+    missingHome("DQ-854"),
+  ]);
+});
+
+it("accepts a named home for a changed path", () => {
+  const files = ledger(issue(854, "open", HOME));
+  expect(
+    bodyCheck("Homes: DQ-854", { changed: [HOME_PATH], ledger: files }),
+    "named open home",
+  ).toEqual([]);
+});
+
+it("rejects two Homes lines", () => {
+  expect(bodyCheck("Homes: DQ-854\nHomes: DQ-855"), "duplicate Homes lines").toEqual([
+    "line 2: a second Homes line follows line 1.",
+  ]);
+});
+
+it("does not count a Homes line in a table cell", () => {
+  const files = ledger(issue(854, "open", HOME));
+  const body = "| Item | Value |\n| --- | --- |\n| Item | Homes: DQ-854 |";
+  expect(
+    bodyCheck(body, { changed: [HOME_PATH], ledger: files }),
+    "Homes inside a table cell",
+  ).toEqual([missingHome("DQ-854")]);
+});
+
+it("reads a Homes line directly below a table", () => {
+  const files = ledger(issue(854, "open", HOME));
+  const body = "| Item | Value |\n| --- | --- |\n| Item | Value |\nHomes: DQ-854";
+  expect(
+    bodyCheck(body, { changed: [HOME_PATH], ledger: files }),
+    "Homes directly below a table",
+  ).toEqual([]);
+});
+
+it("accepts the Homes placeholder if no home is due", () => {
+  const files = ledger(issue(854, "open", HOME));
+  expect(bodyCheck(HOME_PLACEHOLDER, { ledger: files }), "placeholder with no due home").toEqual(
+    [],
+  );
+});
+
+it("rejects the Homes placeholder if an open home is due", () => {
+  const files = ledger(issue(854, "open", HOME));
+  expect(
+    bodyCheck(HOME_PLACEHOLDER, { changed: [HOME_PATH], ledger: files }),
+    "placeholder with a due home",
+  ).toEqual([missingHome("DQ-854", 1)]);
+});
+
+it("requires a home that is partial only at the head", () => {
+  const files = ledger(issue(854, "partial", HOME));
+  expect(
+    bodyCheck(HOME_PLACEHOLDER, { changed: [HOME_PATH], ledger: files }),
+    "head-only partial home",
+  ).toEqual([missingHome("DQ-854", 1)]);
+});
+
+it("reads a gate line in a table cell", () => {
+  const body = "| Item | Value |\n| --- | --- |\n| Item | Gates at `95031d2`: passed |";
+  expect(bodyCheck(body), "table cell gate sha").toEqual([
+    "line 3: gate commit 95031d2 is not a prefix of the PR head.",
+  ]);
+});
+
+it("ignores a gate line with no backticks", () => {
+  expect(bodyCheck("Gates at 95031d2"), "gate without backticks").toEqual([]);
+});
+
+it("rejects a gate SHA outside the head prefix", () => {
+  expect(bodyCheck("Gates at `95031d2`"), "stale gate sha").toEqual([
+    "line 1: gate commit 95031d2 is not a prefix of the PR head.",
+  ]);
+});
+
+it("accepts a seven-character gate prefix", () => {
+  expect(bodyCheck("Gates at `abce618`"), "seven-character gate sha").toEqual([]);
+});
+
+it("rejects two gate lines", () => {
+  const body = "Gates at `abce618`\nGates at `abce618`";
+  expect(bodyCheck(body), "duplicate gate lines").toEqual([
+    "line 2: a second gate line follows line 1.",
+  ]);
+});
+
+it("ignores the template gate placeholder", () => {
+  expect(bodyCheck(GATE_PLACEHOLDER), "gate placeholder").toEqual([]);
+});
+
+it("accepts an incorrect table outside the fixes section", () => {
+  const body = table("Unknown | Header", "one | two").replace(HEADING, "## Other");
+  expect(bodyCheck(body), "no fixes section").toEqual([]);
+});
+
+it("finds the fixes heading with a suffix", () => {
+  const body = answerTable("free text").replace(
+    HEADING,
+    `${HEADING} (when a review found something)`,
+  );
+  expect(bodyCheck(body), "fixes heading suffix").toEqual([FORM_PROBLEM]);
+});
+
+it("reads CRLF body lines like LF", () => {
+  const body = answerTable("free text") + "\nGates at `abce618`";
+  expect(bodyCheck(body.replaceAll("\n", "\r\n")), "CRLF body diagnostics").toEqual([FORM_PROBLEM]);
+});
+
+it("reads an escaped pipe as an alternation in a pattern", () => {
+  const body = answerTable("Same cause: no (search: `other\\|prior fix`: DQ-854)");
+  const lessons = [{ path: "docs/lessons-learned/earlier.md", text: "prior fix: DQ-854" }];
+  expect(bodyCheck(body, { lessons }), "escaped pipe pattern").toEqual([]);
+});
+
+it("accepts an empty description if there is no home row", () => {
+  expect(bodyCheck(""), "empty description").toEqual([]);
+});
+
+it("ignores a fixes table inside a code fence", () => {
+  expect(
+    bodyCheck("~~~markdown\n" + answerTable("free text") + "\n~~~"),
+    "fenced fixes table",
+  ).toEqual([]);
+});
+
+it("ignores a gate line inside a code fence", () => {
+  expect(bodyCheck("\`\`\`\nGates at `95031d2`\n\`\`\`"), "fenced gate line").toEqual([]);
+});
+
+it("requires an unnamed open home for a changed path", () => {
+  const files = ledger(issue(854, "open", HOME));
+  expect(bodyCheck("", { changed: [HOME_PATH], ledger: files }), "unnamed open home").toEqual([
+    missingHome("DQ-854"),
+  ]);
+});
+
+it("follows a home reference to the named row", () => {
+  const files = ledger(issue(854, "open", HOME), issue(855, "open", "Home: as DQ-854."));
+  expect(
+    bodyCheck("Homes: DQ-854", { changed: [HOME_PATH], ledger: files }),
+    "inherited home",
+  ).toEqual([missingHome("DQ-855", 1)]);
+});
+
+it("omits a home closed at both revisions", () => {
+  const files = ledger(issue(854, "fixed", HOME));
+  expect(
+    bodyCheck("", { changed: [HOME_PATH], baseLedger: files, ledger: files }),
+    "home already closed at base",
+  ).toEqual([]);
+});
+
+it("requires a home open at the base that closes at the head", () => {
+  const baseLedger = ledger(issue(854, "open", HOME));
+  const files = ledger(issue(854, "fixed", HOME));
+  expect(
+    bodyCheck("", { changed: [HOME_PATH], baseLedger, ledger: files }),
+    "home open at base",
+  ).toEqual([missingHome("DQ-854")]);
+});
+
+function withRepo(run: (cwd: string) => void): void {
+  const cwd = mkdtempSync(join(tmpdir(), "check-pr-body-"));
+  try {
+    git(cwd, "init", "-q");
+    git(cwd, "config", "user.name", "PR body test");
+    git(cwd, "config", "user.email", "pr-body@example.invalid");
+    run(cwd);
+  } finally {
+    rmSync(cwd, { recursive: true, force: true });
+  }
+}
+
+function git(cwd: string, ...args: string[]): string {
+  return execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
+}
+
+function commit(cwd: string, message: string): string {
+  git(cwd, "add", ".");
+  git(cwd, "commit", "-qm", message);
+  return git(cwd, "rev-parse", "HEAD");
+}
+
+function cli(cwd: string, args: string[]) {
+  const result = spawnSync(process.execPath, [COMMAND, ...args], { cwd, encoding: "utf8" });
+  return { status: result.status, stdout: result.stdout, stderr: result.stderr };
+}
+
+function flags(bodyPath: string, base: string, head = base): string[] {
+  return ["--body", bodyPath, "--base", base, "--head", head, "--pr", "163"];
+}
+
+it("reads a missing base archive as empty", () => {
+  withRepo((cwd) => {
+    mkdirSync(join(cwd, "docs"));
+    writeFileSync(join(cwd, LEDGER), "");
+    const base = commit(cwd, "base without an archive");
+    writeFileSync(join(cwd, ARCHIVE), issue(854));
+    const head = commit(cwd, "add archive at head");
+    writeFileSync(join(cwd, "body.md"), "");
+    expect(cli(cwd, flags("body.md", base, head)), "missing archive at base").toEqual({
+      status: 0,
+      stdout: "",
+      stderr: "",
+    });
+  });
+});
+
+it("lists the old path of a renamed file", () => {
+  withRepo((cwd) => {
+    mkdirSync(join(cwd, "docs"));
+    writeFileSync(
+      join(cwd, LEDGER),
+      issue(854, "open", "Home: the next PR that changes `old.txt`."),
+    );
+    writeFileSync(join(cwd, "old.txt"), "move this text\n");
+    const base = commit(cwd, "add home at old path");
+    git(cwd, "mv", "old.txt", "new.txt");
+    const head = commit(cwd, "rename file");
+    writeFileSync(join(cwd, "body.md"), "");
+    expect(cli(cwd, flags("body.md", base, head)), "rename counts old path").toEqual({
+      status: 1,
+      stdout: "",
+      stderr: missingHome("DQ-854", undefined, "old.txt") + "\n",
+    });
+  });
+});
+
+it("searches head lessons for a cited ID", () => {
+  withRepo((cwd) => {
+    mkdirSync(join(cwd, "docs/lessons-learned"), { recursive: true });
+    const lesson = "docs/lessons-learned/earlier.md";
+    writeFileSync(join(cwd, lesson), "earlier fix: DQ-854");
+    const base = commit(cwd, "add the lesson");
+    git(cwd, "rm", "-q", lesson);
+    const head = commit(cwd, "remove the lesson");
+    writeFileSync(
+      join(cwd, "body.md"),
+      answerTable("Same cause: no (search: `earlier fix`: DQ-854)"),
+    );
+    expect(cli(cwd, flags("body.md", base)), "lesson present at head").toEqual({
+      status: 0,
+      stdout: "",
+      stderr: "",
+    });
+    expect(cli(cwd, flags("body.md", base, head)), "lesson deleted at head").toEqual({
+      status: 1,
+      stdout: "",
+      stderr:
+        "line 4: the search `earlier fix` finds DQ-854 in no line; cite only ids of its hits (owner, 2026-11-19, morning Q4 A).\n",
+    });
+  });
+});
+
+it("reports a missing flag", () => {
+  const result = cli(ROOT, ["--body", "body.md", "--head", SHA, "--pr", "163"]);
+  expect(result, "missing --base flag").toEqual({
+    status: 1,
+    stdout: "",
+    stderr: "check:pr-body: missing --base\n",
+  });
+});
+
+it("reports an unknown flag", () => {
+  const result = cli(ROOT, ["--unknown"]);
+  expect(result, "unknown --unknown flag").toEqual({
+    status: 1,
+    stdout: "",
+    stderr: "check:pr-body: unknown flag --unknown\n",
+  });
+});
+
+it("reports an invalid PR number", () => {
+  const result = cli(ROOT, ["--body", "body.md", "--base", SHA, "--head", SHA, "--pr", "0"]);
+  expect(result, "invalid --pr value").toEqual({
+    status: 1,
+    stdout: "",
+    stderr: "check:pr-body: --pr must be a positive whole number\n",
+  });
+});
+
+it("reports an unreadable body file", () => {
+  withRepo((cwd) => {
+    const result = cli(cwd, flags("missing.md", SHA));
+    expect(result, "unreadable body file").toEqual({
+      status: 1,
+      stdout: "",
+      stderr: "check:pr-body: cannot read body file missing.md\n",
+    });
+  });
+});
+
+it("reports a Git show failure for an unknown commit", () => {
+  withRepo((cwd) => {
+    git(cwd, "commit", "--allow-empty", "-qm", "initial commit");
+    writeFileSync(join(cwd, "body.md"), "");
+    const result = cli(cwd, flags("body.md", SHA));
+    expect(result, "git show with an unknown commit").toEqual({
+      status: 1,
+      stdout: "",
+      stderr: `check:pr-body: git show failed for ${SHA}:${LEDGER}\n`,
+    });
+  });
+});
+
+function unrelatedCommits(cwd: string): { base: string; head: string } {
+  git(cwd, "commit", "--allow-empty", "-qm", "base history");
+  const base = git(cwd, "rev-parse", "HEAD");
+  git(cwd, "checkout", "-q", "--orphan", "other");
+  git(cwd, "commit", "--allow-empty", "-qm", "head history");
+  return { base, head: git(cwd, "rev-parse", "HEAD") };
+}
+
+it("reports a Git diff failure for unrelated commits", () => {
+  withRepo((cwd) => {
+    const { base, head } = unrelatedCommits(cwd);
+    writeFileSync(join(cwd, "body.md"), "");
+    const result = cli(cwd, flags("body.md", base, head));
+    expect(result, "git diff with no merge base").toEqual({
+      status: 1,
+      stdout: "",
+      stderr: `check:pr-body: git diff failed for ${base}...${head}\n`,
+    });
+  });
+});
+
+it("runs the documented pnpm command without a delimiter", () => {
+  withRepo((cwd) => {
+    git(cwd, "commit", "--allow-empty", "-qm", "initial commit");
+    const head = git(cwd, "rev-parse", "HEAD");
+    const body = join(cwd, "body.md");
+    writeFileSync(body, "");
+    const result = spawnSync("pnpm", ["check:pr-body", ...flags(body, head)], {
+      cwd: ROOT,
+      env: { ...process.env, GIT_DIR: join(cwd, ".git"), GIT_WORK_TREE: cwd },
+      encoding: "utf8",
+    });
+    expect(result.status, `W2e command output: ${result.stderr}`).toBe(0);
+  });
+});
+
+function workflowText(): string {
+  try {
+    return readFileSync(WORKFLOW, "utf8");
+  } catch {
+    return "";
+  }
+}
+
+function runScript(workflow: string): string {
+  const [, script = ""] = /^        run: \|\n((?: {10}[^\n]*\n|\n)*)/m.exec(workflow) ?? [];
+  return script.replace(/^ {10}/gm, "");
+}
+
+it("configures the PR workflow as approved", () => {
+  const workflow = workflowText();
+  const script = runScript(workflow);
+  expect(workflow, "pull request event types and target branch").toContain(
+    "  pull_request:\n    branches: [main]\n    types: [opened, edited, synchronize, reopened]",
+  );
+  expect(workflow, "pull request target trigger").not.toContain("pull_request_target");
+  expect(workflow, "read-only contents permission").toContain("\npermissions:\n  contents: read\n");
+  expect(workflow, "one concurrency group per PR").toContain(
+    "\nconcurrency:\n  group: pr-body-${{ github.event.pull_request.number }}\n  cancel-in-progress: true\n",
+  );
+  expect(workflow, "job timeout").toContain("    timeout-minutes: 5\n");
+  expect(workflow, "dependabot PR author").toContain(
+    "    if: github.event.pull_request.user.login != 'dependabot[bot]'",
+  );
+  expect(workflow, "default checkout of full history without stored credentials").toMatch(
+    /uses: actions\/checkout@[^\n]+\n        with:\n          fetch-depth: 0\n          persist-credentials: false\n/,
+  );
+  expect(workflow, "checkout ref override").not.toMatch(/^\s+ref:/m);
+  expect(workflow.match(/^\s+(?:- )?run:/gm), "one run step").toHaveLength(1);
+  expect(workflow, "default shell").not.toMatch(/^\s+shell:/m);
+  expect(workflow, "body from the event environment").toContain(
+    "BODY: ${{ github.event.pull_request.body }}",
+  );
+  expect(workflow, "base tip from the event environment").toContain(
+    "BASE_TIP: ${{ github.event.pull_request.base.sha }}",
+  );
+  expect(workflow, "head from the event environment").toContain(
+    "HEAD: ${{ github.event.pull_request.head.sha }}",
+  );
+  expect(workflow, "PR number from the event environment").toContain(
+    "PR_NUMBER: ${{ github.event.pull_request.number }}",
+  );
+  expect(script, "merge-base must run before the check").toMatch(
+    /^BASE=\$\(git merge-base "\$BASE_TIP" "\$HEAD"\)$[\s\S]*pnpm check:pr-body/m,
+  );
+  expect(script, "merge-base assignment uses the default shell error handling").not.toMatch(
+    /\|\| true|\bexport\b|\$GITHUB_ENV/,
+  );
+  expect(script, "quoted body write").toContain("printf '%s' \"$BODY\"");
+});
+
+it("keeps event expressions outside workflow shell scripts", () => {
+  expect(runScript(workflowText()), "run step exists").not.toBe("");
+  expect(runScript(workflowText()), "no expression in the run step").not.toContain("${{");
+});
+
+it("stops the workflow before pnpm when merge-base fails", () => {
+  withRepo((cwd) => {
+    const { base, head } = unrelatedCommits(cwd);
+    const called = join(cwd, "pnpm-called");
+    writeFileSync(join(cwd, "pnpm"), '#!/bin/bash\n: > "$PNPM_CALLED"\n', { mode: 0o755 });
+    const result = spawnSync("bash", ["-e", "-c", runScript(workflowText())], {
+      cwd,
+      env: {
+        ...process.env,
+        BASE_TIP: base,
+        HEAD: head,
+        PATH: `${cwd}:${process.env.PATH ?? ""}`,
+        PNPM_CALLED: called,
+        RUNNER_TEMP: cwd,
+      },
+      encoding: "utf8",
+    });
+    let ran = true;
+    try {
+      readFileSync(called);
+    } catch {
+      ran = false;
+    }
+    expect(ran, "pnpm was called after a failed merge-base").toBe(false);
+    expect(result.status, "merge-base failure must make the workflow step fail").toBe(1);
+  });
+});
