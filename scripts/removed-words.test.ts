@@ -146,7 +146,9 @@ it("prints the words that a shortened ledger row lost", () => {
   withRepo((cwd) => {
     const base = snapshot(cwd, { [LEDGER]: `${ROW}\n` });
     const head = snapshot(cwd, { [LEDGER]: "| DQ-001 | Keep facts |\n" });
-    expect(compare({ cwd, base, head }), "row words removed by Git exit 1").toBe("DQ-001\nthese\n");
+    expect(compare({ cwd, base, head }), "row words removed by Git exit 1").toBe(
+      "DQ-001\n  these\n",
+    );
   });
 });
 
@@ -180,7 +182,7 @@ it("prints every word of a deleted ledger row", () => {
     rmSync(join(cwd, LEDGER));
     const head = snapshot(cwd, {});
     expect(compare({ cwd, base, head }), "deleted row prints all its text").toBe(
-      `DQ-001\n${ROW}\n`,
+      `DQ-001\n  ${ROW}\n`,
     );
   });
 });
@@ -198,7 +200,7 @@ it("prints the words that a shortened plan sentence lost", () => {
     const base = snapshot(cwd, { [PLAN]: "Keep all these facts.\n" });
     const head = snapshot(cwd, { [PLAN]: "Keep facts.\n" });
     expect(compare({ cwd, base, head }), "default plan selection prints the removed words").toBe(
-      `${PLAN}\nall these\n`,
+      `${PLAN}\n  all these\n`,
     );
   });
 });
@@ -208,7 +210,7 @@ it("prints a removed phrase next to a sentence that keeps some words", () => {
     const base = snapshot(cwd, { [PLAN]: "Keep the facts. The limit applies here.\n" });
     const head = snapshot(cwd, { [PLAN]: "Keep these facts.\n" });
     expect(compare({ cwd, base, head }), "partial sentence match keeps both removed runs").toBe(
-      `${PLAN}\nthe\nThe limit applies here.\n`,
+      `${PLAN}\n  the\n  The limit applies here.\n`,
     );
   });
 });

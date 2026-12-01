@@ -40,7 +40,9 @@ export function removedRuns(diff: string): string[] {
   for (const line of diff.split("\n")) {
     if (line.startsWith("diff --git ")) inHunk = false;
     if (line.startsWith("@@ ")) inHunk = true;
-    if (inHunk && line.startsWith("-")) removed.push(line.slice(1));
+    if (!inHunk || !line.startsWith("-")) continue;
+    const run = line.slice(1);
+    if (run.trim() !== "") removed.push(run);
   }
   return removed;
 }

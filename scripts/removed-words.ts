@@ -56,16 +56,16 @@ function ledgerDiffs(rows: ReturnType<typeof changedLedgerRows>): string[] {
         failure: `git diff --no-index failed for ${id}`,
         noIndex: true,
       });
-      return report(id, diff);
+      return report({ label: id, diff });
     });
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
 }
 
-function report(label: string, diff: string): string[] {
+function report({ label, diff }: { label: string; diff: string }): string[] {
   const words = removedRuns(diff);
-  return words.length === 0 ? [] : [label, ...words];
+  return words.length === 0 ? [] : [label, ...words.map((word) => `  ${word}`)];
 }
 
 function run(): string[] {
@@ -91,7 +91,7 @@ function run(): string[] {
         failure: `git diff failed for ${path}`,
       },
     );
-    return report(path, diff);
+    return report({ label: path, diff });
   });
   return lines.concat(fileLines);
 }

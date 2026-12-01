@@ -355,8 +355,8 @@
           "file": "scripts/removed-words.ts",
           "edits": [
             {
-              "find": "return report(path, diff);",
-              "replace": "return [path, ...removedRuns(diff)];"
+              "find": "return report({ label: path, diff });",
+              "replace": "return [path, ...report({ label: path, diff }).slice(1)];"
             }
           ]
         }
@@ -862,6 +862,16 @@
       "file": "scripts/removed-words.test.ts",
       "name": "treats a %s path alias as the ledger",
       "reason": "test first: all three cases ran red at 3317878"
+    },
+    {
+      "file": "scripts/removed-words.test.ts",
+      "name": "prints nothing for a deleted file that contains only whitespace",
+      "reason": "test first: red at 025ffa6"
+    },
+    {
+      "file": "scripts/removed-words.test.ts",
+      "name": "indents removed runs under ledger and file labels",
+      "reason": "test first: red at 025ffa6"
     }
   ]
 }
