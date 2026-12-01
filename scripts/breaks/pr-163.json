@@ -239,6 +239,16 @@
               "replace": "permissions:\n  contents: read\n  pull-requests: write"
             }
           ]
+        },
+        {
+          "id": "pr-body-workflow-permissions-b",
+          "file": ".github/workflows/pr-body.yml",
+          "edits": [
+            {
+              "find": "permissions:\n  contents: read",
+              "replace": "permissions:\n  contents: read\n\n  pull-requests: write"
+            }
+          ]
         }
       ]
     },

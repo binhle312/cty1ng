@@ -685,6 +685,10 @@ function workflowText(): string {
   }
 }
 
+function workflowSettings(): string {
+  return workflowText().replace(/^[ \t]*(?:#[^\n]*)?\n/gm, "");
+}
+
 function runScript(workflow: string): string {
   const [, script = ""] = /^ {8}run: \|\n((?: {10}[^\n]*\n|\n)*)/m.exec(workflow) ?? [];
   return script.replace(/^ {10}/gm, "");
@@ -732,14 +736,14 @@ it("configures the PR workflow as approved", () => {
 });
 
 it("grants only read access to contents in the PR workflow", () => {
-  const blocks = workflowText().match(/^ *permissions:[^\n]*\n(?:^ +[^\n]+\n?)*/gm);
+  const blocks = workflowSettings().match(/^ *permissions:[^\n]*\n(?:^ +[^\n]+\n?)*/gm);
   expect(blocks, "workflow permissions contain only contents: read").toEqual([
     "permissions:\n  contents: read\n",
   ]);
 });
 
 it("disables credential persistence in the PR checkout step", () => {
-  const checkout = workflowText()
+  const checkout = workflowSettings()
     .split(/^ {6}- /m)
     .find((step) => step.startsWith("uses: actions/checkout@"));
   const inputs = /^ {8}with:\n((?:^ {10}[^\n]*\n)*)/m.exec(checkout ?? "")?.[1];
