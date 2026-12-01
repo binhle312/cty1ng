@@ -136,6 +136,22 @@ it("prints nothing when a row moves unchanged to the archive", () => {
   });
 });
 
+it.each(["dot", "parent", "absolute"] as const)("treats a %s path alias as the ledger", (alias) => {
+  withRepo((cwd) => {
+    const aliases = {
+      dot: `./${LEDGER}`,
+      parent: `docs/plans/../../${LEDGER}`,
+      absolute: join(cwd, LEDGER),
+    };
+    const base = snapshot(cwd, { [LEDGER]: `${ROW}\n` });
+    const head = snapshot(cwd, { [LEDGER]: "", [ARCHIVE]: `${ROW}\n` });
+    expect(
+      compare({ cwd, base, head, files: [aliases[alias]] }),
+      "ledger path alias does not also report a file diff",
+    ).toBe("");
+  });
+});
+
 it("prints every word of a deleted ledger row", () => {
   withRepo((cwd) => {
     const base = snapshot(cwd, { [LEDGER]: `${ROW}\n` });
