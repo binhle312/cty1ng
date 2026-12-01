@@ -163,7 +163,7 @@ Correction (revision 4): the whole-file count (9,019) is at `d9923a9`, the merge
 - New tests, red first:
   - a file over the limit fails, and the message names the limit and the count;
   - a file at the limit passes; it also has a break in `scripts/breaks/pr-161.json` (`>`
-    changed to `>=`). Not claimed: a red run for its own case before the code. Breaks S1 and S5 are their proof (owner, 2026-11-30, question 4);
+    changed to `>=`). Not claimed: a red run for its own case before the code. Breaks S1 and S5 are the proof of this test and of "limits only the status file" (owner, 2026-11-30, question 4);
   - the limit comes from the environment variable, and the default applies with no variable;
   - a value that is not a positive whole number fails the check;
   - the default in `docs/testing.md` §4 and the default in the code are the same;
@@ -270,9 +270,10 @@ Two consultants (Opus 5.5, GPT-6.2 Astra) and the advisor read the questions
 
 ## Owner decisions (2026-11-30 and 2026-12-01, recorded after the merge)
 
-The owner's answers after the last complete review of #161, and after its merge. The words in quotes are
-the owner's. The rest of each answer is the lead agent's text, which the owner accepted with the quoted
-words.
+The owner's answers after the last complete review of #161, and after its merge. The owner's own words
+here are only the quoted sentences "A yes, B enough", "Let follow the agreed answers." and "let follow
+advisor recommendation". The other text, also the rule words quoted in Q1, is the lead agent's text from
+the consultants, which the owner accepted with those sentences.
 
 Questions A and B (2026-11-30, after the complete review of the PR; two consultants and the advisor read
 them): "A yes, B enough".

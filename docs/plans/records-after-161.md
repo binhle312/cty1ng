@@ -7,7 +7,8 @@ points of #161; the list is in [status-slim.md](status-slim.md), section "Owner 
 Checkpoint: plan (records only; the PR closes ledger rows and ends a prevention trial, so the owner approves
 the plan)
 Approval: owner, 2026-12-01, revision 1: "let do as all recommended" (after the plan was shown with the
-decisions D1 to D6 and a recommendation for each). The answers are in "Owner decisions" below.
+decisions D1 to D6 and a recommendation for each; revision 1 is the text of the lead agent's plan
+revision 6b, which the owner chose). The answers are in "Owner decisions" below.
 
 ## Design
 
@@ -34,6 +35,7 @@ decisions D1 to D6 and a recommendation for each). The answers are in "Owner dec
    - The trial row "Build facts that a builder wrote in a plan went false with later commits" gets the
      state `failed` and its end.
    - `pnpm records:counts --write` writes the counts.
+   - The PR description lists the words that a shortened ledger row loses.
 5. `docs/workflows/pull-request.md` and `p3-records-counts.md`: the approval of the PR template as the one
    home of the PR form (D1).
 

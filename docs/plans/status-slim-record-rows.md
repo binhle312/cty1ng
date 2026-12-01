@@ -66,9 +66,9 @@ id).
 ## Review
 
 Two new outside reviewers (Opus 5.5 high; GPT-6.2 Astra high, read-only) review the commits as new
-work, rounds 1 and 2 (`docs/workflows/merge-bar.md`). Then a complete review of the final head.
-Revision 7 (answer A): after that review, one commit that only adds rows to `docs/follow-ups.md`, and
-one narrow check of that commit and of the PR description, not a new complete review.
+work, rounds 1 and 2 (`docs/workflows/merge-bar.md`). Then a complete review. Revision 7 (answer A):
+that complete review reads the head before one last commit that only adds rows to `docs/follow-ups.md`;
+that commit and the PR description get one narrow check, not a new complete review.
 
 ## Risks
 
