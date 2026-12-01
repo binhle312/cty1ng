@@ -31,3 +31,15 @@ Test of the text, on `status-slim.md` at `7fc3a3e`: line 10 fails it (labels onl
 
 ## Worker and reviewers
 The lead agent makes the change (3 lines of rule and 1 index row). Two outside reviewers at the one checkpoint: Opus 5.5 high and GPT-6.2 Astra high, read-only. They compare each changed line with this Design, word for word.
+
+## Owner decisions (2026-12-01, after review round 4)
+
+| Question | Answer |
+| --- | --- |
+| Where the review fixes of #162 go (the PR has no milestone, and no text covered it) | In the table of the PR description. This answer is the exception for #162. Not claimed: that the search of `pull-request.md` finds these fixes |
+| A pipe in a plan table (the cell count check of DQ-763 reads only the ledger tables) | No new design now. A follow-ups row records the one other broken row |
+| When the review of #162 ends | As for #163 (`records-after-161.md`, section "Review"): one fix commit; the same two reviewers check each fix, and read the whole final diff and the description for P1 and P2 only. The P3 points of that check go into one records commit with no new review. The review ends when no P1 or P2 is open. This is an exception to review guide §6 |
+| The review fixes of #162 whose "Same cause" answer is yes | No new design now for these causes; they are an input of the later records design |
+| Criterion 3 says "CI green", and `audit` is red (a `cross-spawn` advisory) | Accepted: `audit` is not a required check (`testing.md` §4), this PR does not change `pnpm-lock.yaml`, and the follow-ups row of the advisory is in #163 |
+
+The owner's words: "D1 A, D2 A, D3 C, D4 A, D5 A" (the five questions above, in this order).
