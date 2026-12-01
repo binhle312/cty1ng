@@ -45,9 +45,17 @@ function answerTable(answer: string, commit = "`abce618`"): string {
 
 function issue(
   id: number,
-  { state = "fixed", fix = "" }: { state?: string; fix?: string } = {},
+  {
+    finding = "Finding",
+    state = "fixed",
+    fix = "",
+  }: {
+    finding?: string;
+    state?: string;
+    fix?: string;
+  } = {},
 ): string {
-  return `| DQ-${id} | Audit | Source | Defect | Finding | — | ${state} | Evidence | ${fix} | Related |`;
+  return `| DQ-${id} | Audit | Source | Defect | ${finding} | — | ${state} | Evidence | ${fix} | Related |`;
 }
 
 function register(pr: number, milestone: string): string {
@@ -317,6 +325,18 @@ it("finds the fixes heading with a suffix", () => {
   expect(bodyCheck(body), "fixes heading suffix").toEqual([FORM_PROBLEM]);
 });
 
+it("checks a fixes table without outer pipes", () => {
+  const body = answerTable("free text").replace(/^\| (.*) \|$/gm, "$1");
+  expect(bodyCheck(body), "fixes table without outer pipes").toEqual([FORM_PROBLEM]);
+});
+
+it("reads a gate cell in an indented table", () => {
+  const body = "  | Item | Value |\n  | --- | --- |\n  | Item | Gates at `95031d2` |";
+  expect(bodyCheck(body), "gate cell inside an indented table").toEqual([
+    "line 3: gate commit 95031d2 is not a prefix of the PR head.",
+  ]);
+});
+
 it("reads CRLF body lines like LF", () => {
   const body = answerTable("free text") + "\nGates at `abce618`";
   expect(bodyCheck(body.replaceAll("\n", "\r\n")), "CRLF body diagnostics").toEqual([FORM_PROBLEM]);
@@ -348,6 +368,22 @@ it("requires an unnamed open home for a changed path", () => {
   expect(bodyCheck("", { changed: [HOME_PATH], ledger: files }), "unnamed open home").toEqual([
     missingHome("DQ-854"),
   ]);
+});
+
+it("requires an open home when the finding says fixed", () => {
+  const files = ledger(issue(854, { finding: "fixed", state: "open", fix: HOME }));
+  expect(
+    bodyCheck("", { changed: [HOME_PATH], ledger: files }),
+    "open State with fixed finding",
+  ).toEqual([missingHome("DQ-854")]);
+});
+
+it("omits a closed home when the finding says open", () => {
+  const files = ledger(issue(854, { finding: "open", state: "fixed", fix: HOME }));
+  expect(
+    bodyCheck("", { changed: [HOME_PATH], ledger: files }),
+    "fixed State with open finding",
+  ).toEqual([]);
 });
 
 it("follows a home reference to the named row", () => {
