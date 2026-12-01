@@ -21,6 +21,7 @@ revision 6b, which the owner chose). The answers are in "Owner decisions" below.
      strategy loses a build fact.
    - `status-slim-record-rows.md` loses its build facts. Its Review section says what answer A decided
      (D3b).
+   - The 5 (a) answer of `status-slim.md` notes that the records PR comes first.
    - The index rows of both plans name the new approvals.
 3. `docs/follow-ups.md`:
    - These rows go: the three rows of the plan work above; the four rows that copy ledger rows (DQ-443,
@@ -34,10 +35,22 @@ revision 6b, which the owner chose). The answers are in "Owner decisions" below.
    - DQ-852 stays `open`, with its old text corrected.
    - The trial row "Build facts that a builder wrote in a plan went false with later commits" gets the
      state `failed` and its end.
+   - Each changed DQ row is 600 bytes or less, and keeps its type and Same cause cells.
    - `pnpm records:counts --write` writes the counts.
    - The PR description lists the words that a shortened ledger row loses.
 5. `docs/workflows/pull-request.md` and `p3-records-counts.md`: the approval of the PR template as the one
    home of the PR form (D1).
+
+## PR description and checks
+
+- The template form. A table maps each item of the final "Needs human review" section of #161 to its record.
+- "Guide: not changed" (records only). "Not changed, on purpose": the open parts of the follow-ups rows that
+  design item 3 keeps.
+- Follow-ups: the words of `pull-request.md` step 9 when the ledger is above its limit.
+- Needs human review: one line for each item, each with a link to the owner decisions of this plan.
+- Before each push: steps 5 to 9 of `pull-request.md`, with a search of the records and the description for the
+  old texts and the ids that change state.
+- On the final head: each check of `AGENTS.md` §4 and `check:breaks:static`, and CI of the pushed head.
 
 ## Review
 
