@@ -9,6 +9,12 @@ function git(args: string[]): string | undefined {
   return result.status === 0 ? result.stdout : undefined;
 }
 
+function resolveCommit({ flag, revision }: { flag: "base" | "head"; revision: string }): string {
+  const commit = git(["rev-parse", "--verify", "--end-of-options", `${revision}^{commit}`]);
+  if (commit === undefined) throw new Error(`git rev-parse failed for --${flag} ${revision}`);
+  return commit.trim();
+}
+
 function gitFile(commit: string, path: string): LedgerFile {
   const object = `${commit}:${path}`;
   const text = git(["show", "--end-of-options", object]);
@@ -76,8 +82,8 @@ function check(): string[] {
     },
   });
   const bodyPath = required(values.body, "body");
-  const base = required(values.base, "base");
-  const head = required(values.head, "head");
+  const baseRevision = required(values.base, "base");
+  const headRevision = required(values.head, "head");
   const prNumber = required(values.pr, "pr");
   const pr = Number(prNumber);
   if (!/^\d+$/.test(prNumber) || !Number.isSafeInteger(pr) || pr < 1)
@@ -88,6 +94,8 @@ function check(): string[] {
   } catch {
     throw new Error(`cannot read body file ${bodyPath}`);
   }
+  const base = resolveCommit({ flag: "base", revision: baseRevision });
+  const head = resolveCommit({ flag: "head", revision: headRevision });
   const ledger = LEDGER_FILES.map((path) => gitFile(head, path));
   const baseLedger = LEDGER_FILES.map((path) => gitFile(base, path));
   const lessons = lessonsAt(head);

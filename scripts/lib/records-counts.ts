@@ -374,11 +374,11 @@ const OLD_ANSWER = /Same cause: (yes|no) \(search: (?:[^|\\]|\\.)+?: (?:[^|\\]|\
 // `Same cause: no (search: `<pattern>`: <hits>)`, or `yes (… <hits>; §9: <step>)`. The hits have
 // no `;` or `)`.
 const ANSWER_MARKER = "Same cause:";
-export const ANSWER_PATTERN = /^ (yes|no) \(search: `([^`]*)`/;
+const ANSWER_PATTERN = /^ (yes|no) \(search: `([^`]*)`/;
 const HITS_START = ": ";
 const HITS = /^([^;)]*)([;)]|$)/;
 const STEP_START = " §9: ";
-export const STEPS = [
+const STEPS = [
   /^owner, (?<date>\d{4}-\d{2}-\d{2}), [^,;()\s][^,;()\r\n]* Q\d+[a-z]? [A-Z]\)/,
   /^proposal DQ-(?<proposal>\d+)\)/,
   /^fixed answer \(AGENTS\.md §9, owner 2026-11-11\)\)/,

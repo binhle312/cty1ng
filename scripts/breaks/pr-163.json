@@ -221,6 +221,72 @@
       ]
     },
     {
+      "id": "pr-body-workflow-permissions",
+      "claim": "The workflow grants only read access to contents",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/check-pr-body.test.ts",
+        "name": "grants only read access to contents in the PR workflow"
+      },
+      "assertion": "expect(blocks, \"workflow permissions contain only contents: read\").toEqual([",
+      "breaks": [
+        {
+          "id": "pr-body-workflow-permissions-a",
+          "file": ".github/workflows/pr-body.yml",
+          "edits": [
+            {
+              "find": "permissions:\n  contents: read",
+              "replace": "permissions:\n  contents: read\n  pull-requests: write"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pr-body-workflow-credentials",
+      "claim": "The checkout step disables credential persistence",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/check-pr-body.test.ts",
+        "name": "disables credential persistence in the PR checkout step"
+      },
+      "assertion": "expect(credentials, \"checkout sets persist-credentials to false\").toEqual([",
+      "breaks": [
+        {
+          "id": "pr-body-workflow-credentials-a",
+          "file": ".github/workflows/pr-body.yml",
+          "edits": [
+            {
+              "find": "persist-credentials: false",
+              "replace": "persist-credentials: true"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pr-body-ledger-show",
+      "claim": "A failed Git show for a listed ledger file reports the commit and path",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/check-pr-body.test.ts",
+        "name": "reports a Git show failure for a listed ledger file"
+      },
+      "assertion": "expect(result, \"git show fails for a file listed by git ls-tree\").toEqual({",
+      "breaks": [
+        {
+          "id": "pr-body-ledger-show-a",
+          "file": "scripts/check-pr-body.ts",
+          "edits": [
+            {
+              "find": "if (found === \"\") return { path, text: \"\" };",
+              "replace": "if (found !== undefined) return { path, text: \"\" };"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "pr-body-workflow-expression",
       "claim": "The workflow keeps PR body expressions outside the shell script",
       "test": {
@@ -628,8 +694,13 @@
     },
     {
       "file": "scripts/check-pr-body.test.ts",
-      "name": "reports a Git show failure for an unknown commit",
-      "reason": "test first: red run in the PR"
+      "name": "accepts a full gate SHA with --head %s",
+      "reason": "test first: both cases failed at dfaaa34 before Git revision resolution"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "reports an unknown --%s revision",
+      "reason": "test first: both cases failed at dfaaa34 before Git revision resolution"
     },
     {
       "file": "scripts/check-pr-body.test.ts",
