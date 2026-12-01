@@ -621,9 +621,35 @@ describe("the search of a new row (DQ-853 on)", () => {
 
   it("reports a malformed second answer", () => {
     const problems = check(
-      "Same cause: no (search: `wombat(s)?`: none). Same cause: maybe (search: `a slip`: DQ-001)",
+      "Same cause: no (search: `wombat(Same cause:)?`: none). Same cause: maybe (search: `a slip`: DQ-001)",
     );
     expect(problems, "second answer form").toEqual([FORM]);
+  });
+
+  it("accepts a marker in a grouped search pattern", () => {
+    const problems = check("Same cause: no (search: `wombat(Same cause:)?`: none)");
+    expect(problems, "marker inside the pattern group").toEqual([]);
+  });
+
+  it("finds the cited id with a search pattern that starts with a marker", () => {
+    const fix = "Same cause: no (search: `Same cause: yes`: DQ-843)";
+    const hit = { path: LESSON.path, text: "Same cause: yes, see DQ-843.\n" };
+    const problems = checkCounts(rows(fix), [hit]);
+    expect(problems, "marker in the search pattern finds DQ-843").toEqual([]);
+  });
+
+  it("reports an invalid pattern that ends at the next backtick", () => {
+    const problems = check(
+      "Same cause: no (search: `unfinished. Same cause: no (search: `: x`: none)",
+    );
+    expect(problems, "first backtick ends the invalid pattern").toEqual([
+      `${MAIN}: DQ-853: the search pattern \`unfinished. Same cause: no (search: \` is not allowed: it does not compile (pull-request.md).`,
+    ]);
+  });
+
+  it("reports one form error when the pattern lacks a colon after its backtick", () => {
+    const problems = check("Same cause: no (search: `wombat(Same cause:)?` none)");
+    expect(problems, "missing colon after a pattern with a marker").toEqual([FORM]);
   });
 
   it("reports a second answer with no hits", () => {
