@@ -2,7 +2,7 @@ import { constants } from "node:buffer";
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, relative } from "node:path";
+import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { LEDGER_FILES, type LedgerFile } from "./lib/records-counts.ts";
 import { changedLedgerRows, removedRuns, WORD_DIFF_OPTIONS } from "./lib/removed-words.ts";
@@ -29,6 +29,37 @@ function resolveCommit(flag: "base" | "head", revision: string | undefined): str
   return git(["rev-parse", "--verify", "--end-of-options", `${revision}^{commit}`], {
     failure: `git rev-parse failed for --${flag} ${revision}`,
   }).trim();
+}
+
+function explicitFile({ path, base, head }: { path: string; base: string; head: string }): string {
+  const missing = `path names no file at either commit: ${path}`;
+  if (path === "") throw new Error(missing);
+  const folder = `path is a folder: ${path}`;
+  const absolute = resolve(path);
+  if (absolute === process.cwd()) throw new Error(folder);
+  // A directory suffix makes ls-tree list children. Query the directory entry itself.
+  const directorySuffix = /(?:^|\/)\.{1,2}$|\/$/.test(path);
+  const lookup = directorySuffix ? absolute : path;
+  const entries = [base, head].flatMap((commit) => {
+    return git(
+      [
+        "--literal-pathspecs",
+        "ls-tree",
+        "--full-tree",
+        "-z",
+        "--format=%(objecttype)%x09%(path)",
+        commit,
+        "--",
+        lookup,
+      ],
+      { failure: `git ls-tree failed for ${commit}:${path}` },
+    ).split("\0");
+  });
+  if (entries.some((entry) => entry.startsWith("tree\t"))) throw new Error(folder);
+  const blob = "blob\t";
+  const entry = entries.find((item) => item.startsWith(blob));
+  if (entry === undefined || directorySuffix) throw new Error(missing);
+  return entry.slice(blob.length);
 }
 
 function ledgerAt(commit: string): LedgerFile[] {
@@ -75,14 +106,13 @@ function run(): string[] {
   });
   const base = resolveCommit("base", values.base);
   const head = resolveCommit("head", values.head);
-  const lines = ledgerDiffs(changedLedgerRows({ base: ledgerAt(base), head: ledgerAt(head) }));
-  const cwd = process.cwd();
   const paths =
     positionals.length === 0
       ? git(["diff", "--name-only", "--no-renames", "-z", base, head, "--", PLAN_PATHSPEC], {
           failure: "git diff failed to list changed plans",
         }).split("\0")
-      : positionals.map((path) => relative(cwd, path));
+      : positionals.map((path) => explicitFile({ path, base, head }));
+  const lines = ledgerDiffs(changedLedgerRows({ base: ledgerAt(base), head: ledgerAt(head) }));
   const fileLines = [...new Set(paths)].flatMap((path) => {
     if (path === "" || LEDGER_FILES.some((ledger) => ledger === path)) return [];
     const diff = git(

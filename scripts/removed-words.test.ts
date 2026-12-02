@@ -164,9 +164,12 @@ it("finds a base-only file with spaces in its name", () => {
     const base = snapshot(cwd, { [path]: "Old plan.\n" });
     rmSync(join(cwd, path));
     const head = snapshot(cwd, {});
-    expect(compare({ cwd, base, head, files: [path] }), "base-only file is compared").toBe(
-      `${path}\n  Old plan.\n`,
-    );
+    const result = cli(["--base", base, "--head", head, path], { cwd });
+    expect(result, "base-only file is compared").toEqual({
+      status: 0,
+      stdout: `${path}\n  Old plan.\n`,
+      stderr: "",
+    });
   });
 });
 

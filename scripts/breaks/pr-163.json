@@ -405,6 +405,50 @@
           ]
         }
       ]
+    },
+    {
+      "id": "removed-words-base-only-file",
+      "claim": "An explicit file present only at the base is compared",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/removed-words.test.ts",
+        "name": "finds a base-only file with spaces in its name"
+      },
+      "assertion": "expect(result, \"base-only file is compared\").toEqual({",
+      "breaks": [
+        {
+          "id": "removed-words-base-only-file-a",
+          "file": "scripts/removed-words.ts",
+          "edits": [
+            {
+              "find": "const entries = [base, head].flatMap((commit) => {",
+              "replace": "const entries = [head].flatMap((commit) => {"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "removed-words-head-only-file",
+      "claim": "An explicit file present only at the head is accepted",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/removed-words.test.ts",
+        "name": "finds a head-only file"
+      },
+      "assertion": "expect(result, \"head-only file is accepted without removed runs\").toEqual({",
+      "breaks": [
+        {
+          "id": "removed-words-head-only-file-a",
+          "file": "scripts/removed-words.ts",
+          "edits": [
+            {
+              "find": "const entries = [base, head].flatMap((commit) => {",
+              "replace": "const entries = [base].flatMap((commit) => {"
+            }
+          ]
+        }
+      ]
     }
   ],
   "exempt": [
@@ -872,6 +916,21 @@
       "file": "scripts/removed-words.test.ts",
       "name": "indents removed runs under ledger and file labels",
       "reason": "test first: red at 025ffa6"
+    },
+    {
+      "file": "scripts/removed-words.test.ts",
+      "name": "rejects folder path %s",
+      "reason": "test first: red at f1a0255"
+    },
+    {
+      "file": "scripts/removed-words.test.ts",
+      "name": "rejects a path that is a file at the base and a folder at the head",
+      "reason": "test first: red at f1a0255"
+    },
+    {
+      "file": "scripts/removed-words.test.ts",
+      "name": "rejects missing file path %s",
+      "reason": "test first: red at f1a0255"
     }
   ]
 }
