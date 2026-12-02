@@ -4,7 +4,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
+import { fakeGitEnv } from "./lib/fake-git.ts";
 import { checkPrBody } from "./lib/pr-body.ts";
+import { LESSONS_DIR } from "./lib/records-counts.ts";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
 const COMMAND = join(ROOT, "scripts/check-pr-body.ts");
@@ -656,17 +658,6 @@ it.each(["base", "head"])("reports an unknown --%s revision", (flag) => {
   });
 });
 
-function gitOverride({ cwd, script }: { cwd: string; script: string }): NodeJS.ProcessEnv {
-  writeFileSync(join(cwd, "git"), `#!/bin/bash\n${script}\nexec "$REAL_GIT" "$@"\n`, {
-    mode: 0o755,
-  });
-  return {
-    ...process.env,
-    PATH: `${cwd}:${process.env.PATH ?? ""}`,
-    REAL_GIT: execFileSync("which", ["git"], { encoding: "utf8" }).trim(),
-  };
-}
-
 it("reports a Git show failure for a listed ledger file", () => {
   withRepo((cwd) => {
     mkdirSync(join(cwd, "docs"));
@@ -678,9 +669,11 @@ it("reports a Git show failure for a listed ledger file", () => {
       "ledger at head",
     ).toBe(LEDGER);
     writeFileSync(join(cwd, "body.md"), "");
-    const env = gitOverride({
+    const env = fakeGitEnv({
       cwd,
-      script: `if [[ "$1" == show && "\${@: -1}" == "${object}" ]]; then exit 1; fi`,
+      operation: "show",
+      operand: object,
+      action: { exitCode: 1 },
     });
     const result = cli(flags("body.md", { base: head }), { cwd, env });
     expect(result, "git show fails for a file listed by git ls-tree").toEqual({
@@ -696,9 +689,11 @@ it("reports a Git show failure for a listed base lesson", () => {
     const { base, head, lesson } = deletedLesson(cwd);
     const object = `${base}:${lesson}`;
     writeFileSync(join(cwd, "body.md"), "");
-    const env = gitOverride({
+    const env = fakeGitEnv({
       cwd,
-      script: `if [[ "$1" == show && "\${@: -1}" == "${object}" ]]; then exit 1; fi`,
+      operation: "show",
+      operand: object,
+      action: { exitCode: 1 },
     });
     const result = cli(flags("body.md", { base, head }), { cwd, env });
     expect(result, "git show fails for a lesson listed at the base").toEqual({
@@ -735,9 +730,11 @@ it("reports a Git failure to list head lessons", () => {
     git({ cwd, args: ["commit", "--allow-empty", "-qm", "initial commit"] });
     const head = git({ cwd, args: ["rev-parse", "HEAD"] });
     writeFileSync(join(cwd, "body.md"), "");
-    const env = gitOverride({
+    const env = fakeGitEnv({
       cwd,
-      script: 'if [[ "$1" == ls-tree && "${@: -1}" == docs/lessons-learned ]]; then exit 1; fi',
+      operation: "ls-tree",
+      operand: LESSONS_DIR,
+      action: { exitCode: 1 },
     });
     const result = cli(flags("body.md", { base: head }), { cwd, env });
     expect(result, "git ls-tree for head lessons").toEqual({

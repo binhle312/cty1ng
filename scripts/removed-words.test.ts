@@ -1,9 +1,10 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { delimiter, join } from "node:path";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
+import { fakeGitEnv } from "./lib/fake-git.ts";
 import { LEDGER_FILES } from "./lib/records-counts.ts";
 
 const COMMAND = fileURLToPath(new URL("./removed-words.ts", import.meta.url));
@@ -40,14 +41,6 @@ function cli(args: string[], options: { cwd?: string; env?: NodeJS.ProcessEnv } 
   const result = spawnSync(process.execPath, [COMMAND, ...args], { ...options, encoding: "utf8" });
   if (result.error) throw result.error;
   return { status: result.status, stdout: result.stdout, stderr: result.stderr };
-}
-
-function fakeGitEnv({ cwd, command }: { cwd: string; command: string }): NodeJS.ProcessEnv {
-  const realGit = execFileSync("which", ["git"], { encoding: "utf8" }).trim();
-  writeFileSync(join(cwd, "git"), `#!/bin/sh\n${command}\nexec "$REAL_GIT" "$@"\n`, {
-    mode: 0o755,
-  });
-  return { ...process.env, PATH: `${cwd}${delimiter}${process.env.PATH ?? ""}`, REAL_GIT: realGit };
 }
 
 function compare({
@@ -100,7 +93,9 @@ it("reports a Git no-index exit above one", () => {
     const head = snapshot(cwd, { [LEDGER]: "| DQ-001 | Keep |\n" });
     const env = fakeGitEnv({
       cwd,
-      command: 'if [ "$1" = diff ] && [ "$2" = --no-index ]; then exit 2; fi',
+      operation: "diff",
+      operand: "--no-index",
+      action: { exitCode: 2 },
     });
     const result = cli(["--base", base, "--head", head], { cwd, env });
     expect(result, "no-index exit 2 reports the affected row").toEqual({
@@ -128,7 +123,12 @@ it("reports why Git could not start", () => {
 it("reports the signal that stopped Git", () => {
   withRepo((cwd) => {
     const base = snapshot(cwd, {});
-    const env = fakeGitEnv({ cwd, command: 'if [ "$1" = rev-parse ]; then kill -KILL "$$"; fi' });
+    const env = fakeGitEnv({
+      cwd,
+      operation: "rev-parse",
+      operand: `${base}^{commit}`,
+      action: { signal: "KILL" },
+    });
     const result = cli(["--base", base, "--head", base], { cwd, env });
     expect(result, "Git signal failure names the signal").toEqual({
       status: 1,
@@ -196,7 +196,9 @@ it("reports the ledger file on a failed git ls-tree", () => {
     const base = snapshot(cwd, { [LEDGER]: `${ROW}\n`, [PLAN]: "Plan.\n" });
     const env = fakeGitEnv({
       cwd,
-      command: `if [ "$1" = ls-tree ] && [ "$3" = --name-only ] && [ "$5" = "${base}" ] && [ "$7" = "${LEDGER}" ]; then echo "cannot list ledger file" >&2; exit 2; fi`,
+      operation: "ls-tree",
+      operand: LEDGER,
+      action: { exitCode: 2, stderr: "cannot list ledger file" },
     });
     const result = cli(["--base", base, "--head", base, PLAN], { cwd, env });
     expect(result, "ledger tree failure names the ledger file").toEqual({
@@ -213,7 +215,9 @@ it("reports the object on a failed git show", () => {
     const object = `${base}:${LEDGER}`;
     const env = fakeGitEnv({
       cwd,
-      command: `if [ "$1" = show ] && [ "$2" = "${object}" ]; then echo "cannot read ledger file" >&2; exit 2; fi`,
+      operation: "show",
+      operand: object,
+      action: { exitCode: 2, stderr: "cannot read ledger file" },
     });
     const result = cli(["--base", base, "--head", base, PLAN], { cwd, env });
     expect(result, "Git show failure names the object").toEqual({
@@ -230,8 +234,9 @@ it("reports a failed changed-plan listing", () => {
     const head = snapshot(cwd, { [PLAN]: "Plan.\n" });
     const env = fakeGitEnv({
       cwd,
-      command:
-        'if [ "$1" = diff ] && [ "$2" = --name-only ]; then echo "cannot list changed plans" >&2; exit 2; fi',
+      operation: "diff",
+      operand: "--name-only",
+      action: { exitCode: 2, stderr: "cannot list changed plans" },
     });
     const result = cli(["--base", base, "--head", head], { cwd, env });
     expect(result, "default selection reports the failed plan listing").toEqual({
@@ -249,7 +254,9 @@ it("reports the file on a failed git word diff", () => {
     const head = snapshot(cwd, { [PLAN]: "Plan.\n" });
     const env = fakeGitEnv({
       cwd,
-      command: `for path; do :; done\nif [ "$1" = --literal-pathspecs ] && [ "$2" = diff ] && [ "$path" = "${PLAN}" ]; then echo "cannot compare plan file" >&2; exit 2; fi`,
+      operation: "diff",
+      operand: PLAN,
+      action: { exitCode: 2, stderr: "cannot compare plan file" },
     });
     const result = cli(["--base", base, "--head", head, PLAN], { cwd, env });
     expect(result, "word diff failure names the file").toEqual({
