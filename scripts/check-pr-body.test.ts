@@ -370,6 +370,18 @@ it("requires an unnamed open home for a changed path", () => {
   ]);
 });
 
+it("requires a home whose second path is changed", () => {
+  const files = ledger(
+    issue(854, {
+      state: "open",
+      fix: "Home: the next PR that changes `a.md` or the next PR that changes `b.md`.",
+    }),
+  );
+  expect(bodyCheck("", { changed: ["b.md"], ledger: files }), "second home path").toEqual([
+    missingHome("DQ-854", { path: "b.md" }),
+  ]);
+});
+
 it("requires an open home when the finding says fixed", () => {
   const files = ledger(issue(854, { finding: "fixed", state: "open", fix: HOME }));
   expect(
@@ -395,6 +407,20 @@ it("follows a home reference to the named row", () => {
     bodyCheck("Homes: DQ-854", { changed: [HOME_PATH], ledger: files }),
     "inherited home",
   ).toEqual([missingHome("DQ-855", { line: 1 })]);
+});
+
+it("requires a home that follows a row whose second path is changed", () => {
+  const files = ledger(
+    issue(854, {
+      state: "open",
+      fix: "Home: the next PR that changes `a.md` or the next PR that changes `b.md`.",
+    }),
+    issue(855, { state: "open", fix: "Home: as DQ-854." }),
+  );
+  expect(
+    bodyCheck("Homes: DQ-854", { changed: ["b.md"], ledger: files }),
+    "inherited second home path",
+  ).toEqual([missingHome("DQ-855", { line: 1, path: "b.md" })]);
 });
 
 it("omits a home closed at both revisions", () => {
