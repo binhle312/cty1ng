@@ -1,3 +1,7 @@
+import { execFileSync } from "node:child_process";
+import { writeFileSync } from "node:fs";
+import { delimiter, join, resolve } from "node:path";
+
 type FakeGitAction =
   | { exitCode: number; stderr?: string; signal?: never }
   | { signal: "KILL"; exitCode?: never; stderr?: never };
@@ -9,6 +13,34 @@ type FakeGitOptions = {
   action: FakeGitAction;
 };
 
-export function fakeGitEnv(_options: FakeGitOptions): NodeJS.ProcessEnv {
-  return { ...process.env };
+const fakeGit = `#!/bin/sh
+fail_git() {
+  if [ "$FAKE_GIT_SIGNAL" = KILL ]; then
+    kill -KILL "$$"
+  fi
+  if [ "\${FAKE_GIT_STDERR+x}" = x ]; then
+    printf '%s\\n' "$FAKE_GIT_STDERR" >&2
+  fi
+  exit "$FAKE_GIT_EXIT_CODE"
+}
+
+fail_git
+`;
+
+export function fakeGitEnv({ cwd, operation, operand, action }: FakeGitOptions): NodeJS.ProcessEnv {
+  const directory = resolve(cwd);
+  const realGit = resolve(
+    execFileSync("sh", ["-c", "command -v git"], { encoding: "utf8" }).trimEnd(),
+  );
+  writeFileSync(join(directory, "git"), fakeGit, { mode: 0o755 });
+  return {
+    ...process.env,
+    PATH: [directory, process.env.PATH].join(delimiter),
+    REAL_GIT: realGit,
+    FAKE_GIT_OPERATION: operation,
+    FAKE_GIT_OPERAND: operand,
+    FAKE_GIT_EXIT_CODE: action.exitCode?.toString(),
+    FAKE_GIT_STDERR: action.stderr,
+    FAKE_GIT_SIGNAL: action.signal,
+  };
 }

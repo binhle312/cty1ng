@@ -60,3 +60,38 @@ it("stops the matching Git process with SIGKILL", () => {
     expect({ status, signal }).toEqual({ status: null, signal: "SIGKILL" });
   });
 });
+
+it("passes a different operand to real Git", () => {
+  withRepo((cwd) => {
+    const head = execFileSync("git", ["rev-parse", "HEAD"], { cwd, encoding: "utf8" });
+    const env = fakeGitEnv({
+      cwd,
+      operation: "rev-parse",
+      operand: "HEAD",
+      action: { exitCode: 2 },
+    });
+    const { status, stdout } = spawnSync("git", ["rev-parse", "HEAD^{commit}"], {
+      cwd,
+      env,
+      encoding: "utf8",
+    });
+    expect({ status, stdout }).toEqual({ status: 0, stdout: head });
+  });
+});
+
+it("passes a different operation with the same operand to real Git", () => {
+  withRepo((cwd) => {
+    const env = fakeGitEnv({
+      cwd,
+      operation: "rev-parse",
+      operand: "HEAD",
+      action: { exitCode: 2 },
+    });
+    const { status, stdout } = spawnSync("git", ["log", "-1", "--format=%s", "HEAD"], {
+      cwd,
+      env,
+      encoding: "utf8",
+    });
+    expect({ status, stdout }).toEqual({ status: 0, stdout: `${SUBJECT}\n` });
+  });
+});
