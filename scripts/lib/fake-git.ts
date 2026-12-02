@@ -24,8 +24,22 @@ fail_git() {
   exit "$FAKE_GIT_EXIT_CODE"
 }
 
-if [ "$1" = "$FAKE_GIT_OPERATION" ] && [ "$2" = "$FAKE_GIT_OPERAND" ]; then
-  fail_git
+# These commands use only options without a separate value before the operation.
+git_operation=
+for arg do
+  case "$arg" in
+    -*) continue ;;
+  esac
+  git_operation=$arg
+  break
+done
+
+if [ "$git_operation" = "$FAKE_GIT_OPERATION" ]; then
+  for arg do
+    if [ "$arg" = "$FAKE_GIT_OPERAND" ]; then
+      fail_git
+    fi
+  done
 fi
 exec "$REAL_GIT" "$@"
 `;

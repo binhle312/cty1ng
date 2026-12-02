@@ -1250,6 +1250,36 @@
       "file": "scripts/removed-words.test.ts",
       "name": "rejects missing file path %s",
       "reason": "test first: red at f1a0255"
+    },
+    {
+      "file": "scripts/lib/fake-git.test.ts",
+      "name": "returns the configured Git failure",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/lib/fake-git.test.ts",
+      "name": "stops the matching Git process with SIGKILL",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/lib/fake-git.test.ts",
+      "name": "passes a different operand to real Git",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/lib/fake-git.test.ts",
+      "name": "passes a different operation with the same operand to real Git",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/lib/fake-git.test.ts",
+      "name": "matches when an option precedes the Git operation",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/lib/fake-git.test.ts",
+      "name": "matches when an extra option precedes the operand",
+      "reason": "test first: red run in the PR"
     }
   ]
 }
