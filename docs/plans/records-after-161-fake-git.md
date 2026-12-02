@@ -2,7 +2,7 @@
 
 Brief: the owner's answer "All A" (2026-12-02) to the second #163 page. In words: the fake Git programs of the tests that find a Git call by the position of an argument get a redesign under `AGENTS.md` §9. One helper finds each call by its Git operation and one argument that the call contains, and each fake of `scripts/removed-words.test.ts` and `scripts/check-pr-body.test.ts` uses it. The redesign has this plan, its test strategy and two review rounds. (#163 page Q12 A)
 Checkpoint: plan (a redesign after a review, `AGENTS.md` §9; plans rule 6: its own file)
-Approval: waiting for the owner
+Approval: owner, 2026-12-02, revision 1: "aprove" (after the plan at `befc0fa`, the two consultant reviews and the advisor's verdict were shown)
 
 ## Problem
 
