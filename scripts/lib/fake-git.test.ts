@@ -95,3 +95,29 @@ it("passes a different operation with the same operand to real Git", () => {
     expect({ status, stdout }).toEqual({ status: 0, stdout: `${SUBJECT}\n` });
   });
 });
+
+it("matches when an option precedes the Git operation", () => {
+  withRepo((cwd) => {
+    const env = fakeGitEnv({
+      cwd,
+      operation: "rev-parse",
+      operand: "HEAD",
+      action: { exitCode: 2 },
+    });
+    const { status } = spawnSync("git", ["--no-pager", "rev-parse", "HEAD"], { cwd, env });
+    expect(status).toBe(2);
+  });
+});
+
+it("matches when an extra option precedes the operand", () => {
+  withRepo((cwd) => {
+    const env = fakeGitEnv({
+      cwd,
+      operation: "rev-parse",
+      operand: "HEAD",
+      action: { exitCode: 2 },
+    });
+    const { status } = spawnSync("git", ["rev-parse", "--verify", "HEAD"], { cwd, env });
+    expect(status).toBe(2);
+  });
+});

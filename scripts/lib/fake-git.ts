@@ -24,7 +24,10 @@ fail_git() {
   exit "$FAKE_GIT_EXIT_CODE"
 }
 
-fail_git
+if [ "$1" = "$FAKE_GIT_OPERATION" ] && [ "$2" = "$FAKE_GIT_OPERAND" ]; then
+  fail_git
+fi
+exec "$REAL_GIT" "$@"
 `;
 
 export function fakeGitEnv({ cwd, operation, operand, action }: FakeGitOptions): NodeJS.ProcessEnv {
