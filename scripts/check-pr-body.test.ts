@@ -430,7 +430,7 @@ function git(cwd: string, ...args: string[]): string {
   return execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
 }
 
-function commit(cwd: string, message: string): string {
+function commit({ cwd, message }: { cwd: string; message: string }): string {
   git(cwd, "add", ".");
   git(cwd, "commit", "-qm", message);
   return git(cwd, "rev-parse", "HEAD");
@@ -452,9 +452,9 @@ it("reads a missing base archive as empty", () => {
   withRepo((cwd) => {
     mkdirSync(join(cwd, "docs"));
     writeFileSync(join(cwd, LEDGER), "");
-    const base = commit(cwd, "base without an archive");
+    const base = commit({ cwd, message: "base without an archive" });
     writeFileSync(join(cwd, ARCHIVE), issue(854));
-    const head = commit(cwd, "add archive at head");
+    const head = commit({ cwd, message: "add archive at head" });
     writeFileSync(join(cwd, "body.md"), "");
     expect(cli(flags("body.md", { base, head }), { cwd }), "missing archive at base").toEqual({
       status: 0,
@@ -472,9 +472,9 @@ it("lists the old path of a renamed file", () => {
       issue(854, { state: "open", fix: "Home: the next PR that changes `old.txt`." }),
     );
     writeFileSync(join(cwd, "old.txt"), "move this text\n");
-    const base = commit(cwd, "add home at old path");
+    const base = commit({ cwd, message: "add home at old path" });
     git(cwd, "mv", "old.txt", "new.txt");
-    const head = commit(cwd, "rename file");
+    const head = commit({ cwd, message: "rename file" });
     writeFileSync(join(cwd, "body.md"), "");
     expect(cli(flags("body.md", { base, head }), { cwd }), "rename counts old path").toEqual({
       status: 1,
@@ -489,9 +489,9 @@ it("searches head lessons for a cited ID", () => {
     mkdirSync(join(cwd, "docs/lessons-learned"), { recursive: true });
     const lesson = "docs/lessons-learned/earlier.md";
     writeFileSync(join(cwd, lesson), "earlier fix: DQ-854");
-    const base = commit(cwd, "add the lesson");
+    const base = commit({ cwd, message: "add the lesson" });
     git(cwd, "rm", "-q", lesson);
-    const head = commit(cwd, "remove the lesson");
+    const head = commit({ cwd, message: "remove the lesson" });
     writeFileSync(
       join(cwd, "body.md"),
       answerTable("Same cause: no (search: `earlier fix`: DQ-854)"),
@@ -606,7 +606,7 @@ it("reports a Git show failure for a listed ledger file", () => {
   withRepo((cwd) => {
     mkdirSync(join(cwd, "docs"));
     writeFileSync(join(cwd, LEDGER), issue(854));
-    const head = commit(cwd, "add ledger");
+    const head = commit({ cwd, message: "add ledger" });
     const object = `${head}:${LEDGER}`;
     expect(git(cwd, "ls-tree", "--name-only", head, "--", LEDGER), "ledger at head").toBe(LEDGER);
     writeFileSync(join(cwd, "body.md"), "");

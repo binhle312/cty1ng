@@ -15,7 +15,7 @@ function resolveCommit({ flag, revision }: { flag: "base" | "head"; revision: st
   return commit.trim();
 }
 
-function gitFile(commit: string, path: string): LedgerFile {
+function gitFile({ commit, path }: { commit: string; path: string }): LedgerFile {
   const object = `${commit}:${path}`;
   const text = git(["show", "--end-of-options", object]);
   if (text !== undefined) return { path, text };
@@ -49,10 +49,10 @@ function lessonsAt(head: string): LedgerFile[] {
   return files
     .split("\0")
     .filter(isLessonPath)
-    .map((path) => gitFile(head, path));
+    .map((path) => gitFile({ commit: head, path }));
 }
 
-function changedBetween(base: string, head: string): string[] {
+function changedBetween({ base, head }: { base: string; head: string }): string[] {
   const range = `${base}...${head}`;
   const changed = git([
     "diff",
@@ -96,10 +96,10 @@ function check(): string[] {
   }
   const base = resolveCommit({ flag: "base", revision: baseRevision });
   const head = resolveCommit({ flag: "head", revision: headRevision });
-  const ledger = LEDGER_FILES.map((path) => gitFile(head, path));
-  const baseLedger = LEDGER_FILES.map((path) => gitFile(base, path));
+  const ledger = LEDGER_FILES.map((path) => gitFile({ commit: head, path }));
+  const baseLedger = LEDGER_FILES.map((path) => gitFile({ commit: base, path }));
   const lessons = lessonsAt(head);
-  const changed = changedBetween(base, head);
+  const changed = changedBetween({ base, head });
   return checkPrBody({ body, head, pr, changed, ledger, baseLedger, lessons });
 }
 

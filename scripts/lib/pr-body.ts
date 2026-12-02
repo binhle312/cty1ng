@@ -56,7 +56,7 @@ function bodyLines(body: string): BodyLine[] {
   });
 }
 
-function headerIs(cells: string[], expected: string[]): boolean {
+function headerIs({ cells, expected }: { cells: string[]; expected: string[] }): boolean {
   return cells.length === expected.length && cells.every((cell, i) => cell === expected[i]);
 }
 
@@ -96,8 +96,8 @@ function fixesProblems({ lines, tables }: Body, input: Input): string[] {
   for (const { header, rows } of tables) {
     if (header.number <= start.number || (end !== undefined && header.number >= end)) continue;
     const headers = header.cells;
-    const milestoneForm = headerIs(headers, MILESTONE_HEADER);
-    const noMilestoneForm = headerIs(headers, NO_MILESTONE_HEADER);
+    const milestoneForm = headerIs({ cells: headers, expected: MILESTONE_HEADER });
+    const noMilestoneForm = headerIs({ cells: headers, expected: NO_MILESTONE_HEADER });
     if (!milestoneForm && !noMilestoneForm) {
       problems.push(`line ${header.number}: unknown Defect and review fixes table header.`);
       continue;
