@@ -1,7 +1,7 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { delimiter, join, resolve } from "node:path";
 import { expect, it } from "vitest";
 import { fakeGitEnv } from "./fake-git.ts";
 
@@ -120,4 +120,17 @@ it("matches when an extra option precedes the operand", () => {
     const { status } = spawnSync("git", ["rev-parse", "--verify", "HEAD"], { cwd, env });
     expect(status).toBe(2);
   });
+});
+
+it("rejects a cwd that contains the PATH delimiter", () => {
+  const cwd = mkdtempSync(resolve(tmpdir(), `fake-git${delimiter}test-`));
+  try {
+    expect(() =>
+      fakeGitEnv({ cwd, operation: "rev-parse", operand: "HEAD", action: { exitCode: 2 } }),
+    ).toThrow(
+      `fakeGitEnv: cwd ${JSON.stringify(cwd)} contains the PATH delimiter ${JSON.stringify(delimiter)}`,
+    );
+  } finally {
+    rmSync(cwd, { recursive: true, force: true });
+  }
 });
