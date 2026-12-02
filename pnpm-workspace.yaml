@@ -20,3 +20,7 @@ engineStrict: true
 # major version. Remove this when the ref parser allows it (M0c, #49).
 overrides:
   "@hey-api/json-schema-ref-parser>js-yaml": 4.3.2
+  # @hey-api/shared 0.5.0 pins cross-spawn 7.0.6 (GHSA-ghv9-86vm-4v8m, critical: command injection on
+  # Windows when it spawns batch files). 7.1.2 fixes it; 7.1.1 closed a gap in the 7.1.0 fix. When
+  # @hey-api/shared changes, keep each cross-spawn at 7.1.2 or later: update or remove this rule (#162).
+  "@hey-api/shared@0.5.0>cross-spawn": 7.1.2

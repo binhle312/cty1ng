@@ -30,6 +30,9 @@ A plan is a record, not spec. If a plan and an owning document differ, the ownin
 7. Put a change in behaviour in the owning document, in the same PR.
 8. Add the file to the table below in the same commit. `pnpm check:index` fails if the table and
    the folder differ.
+9. Write each owner decision in words: what the owner decided and what it applies to, or link to
+   the place in the repository that says it. A label such as `Q1 A`, "option A" or "review round 2"
+   can follow the words. It never replaces them.
 
 Plans written before rule 6 (#133), also the plans of PRs that were open then, can have a section
 of build facts, such as "What the build changed" or "Build notes". That section is history, and
@@ -85,6 +88,8 @@ Plans up to M2 started as PR comments or PR descriptions. The header of each fil
 | `status-slim-record-rows.md` | Design item 11 of `status-slim.md`: the rows of "Waiting on the owner" give only links to their sources | Owner, 2026-11-30, revision 5 ("D"), revision 6 ("links only"; its tests: "tests ok"), revision 7 ("A yes": the Review section) |
 | `records-after-161.md` | The records after the merge of #161: the owner's answers of 2026-11-30 and 2026-12-01, ledger rows, follow-ups rows | Owner, 2026-12-01, revision 1 ("let do as all recommended") |
 | `records-after-161-redesign.md` | The redesign of #163: same-cause answers in the PR table, the `pnpm check:pr-body` check and its workflow, the fixes of `records-counts.ts`, the removed-words script, rule texts | Owner, 2026-12-01, revision 1 ("The plan sounds good to me"); owner, 2026-12-02, revisions 2 and 3 |
+| `decision-words.md` | A rule for plans: write each owner decision in words, and a label only after the words | Owner, 2026-11-29, revision 2: approved as the advisor recommended (the rule text, the ledger form stays, new and changed text only); owner, 2026-12-01: five answers on the end of the review of #162; owner, 2026-12-01, revision 3: the answer on a red `audit` replaced by `decision-words-cross-spawn.md` |
+| `decision-words-cross-spawn.md` | Fix the critical cross-spawn advisory in PR #162 with a pnpm override | Owner, 2026-12-01, revision 1: approved (the fix in this PR; a Codex worker with npm registry access to install, update, audit and read package metadata; two new reviewer sessions; the advisor as the judge; `audit` again at the merge) |
 
 If the task names a plan, open it. Otherwise, find the slice in [status.md](../status.md), then open its plan.
 For current behaviour, read the owning documents.
