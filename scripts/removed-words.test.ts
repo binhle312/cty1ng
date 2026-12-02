@@ -1,7 +1,7 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { delimiter, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
 import { LEDGER_FILES } from "./lib/records-counts.ts";
@@ -40,6 +40,14 @@ function cli(args: string[], options: { cwd?: string; env?: NodeJS.ProcessEnv } 
   const result = spawnSync(process.execPath, [COMMAND, ...args], { ...options, encoding: "utf8" });
   if (result.error) throw result.error;
   return { status: result.status, stdout: result.stdout, stderr: result.stderr };
+}
+
+function fakeGitEnv({ cwd, command }: { cwd: string; command: string }): NodeJS.ProcessEnv {
+  const realGit = execFileSync("which", ["git"], { encoding: "utf8" }).trim();
+  writeFileSync(join(cwd, "git"), `#!/bin/sh\n${command}\nexec "$REAL_GIT" "$@"\n`, {
+    mode: 0o755,
+  });
+  return { ...process.env, PATH: `${cwd}${delimiter}${process.env.PATH ?? ""}`, REAL_GIT: realGit };
 }
 
 function compare({
@@ -102,6 +110,155 @@ it("reports a Git no-index exit above one", () => {
       status: 1,
       stdout: "",
       stderr: "records:removed-words: git diff --no-index failed for DQ-001 (exit 2)\n",
+    });
+  });
+});
+
+it("reports why Git could not start", () => {
+  withRepo((cwd) => {
+    const result = cli(["--base", "HEAD", "--head", "HEAD"], {
+      cwd,
+      env: { ...process.env, PATH: cwd },
+    });
+    expect(result, "Git start failure includes the spawn error").toEqual({
+      status: 1,
+      stdout: "",
+      stderr: "records:removed-words: git rev-parse failed for --base HEAD: spawnSync git ENOENT\n",
+    });
+  });
+});
+
+it("reports the signal that stopped Git", () => {
+  withRepo((cwd) => {
+    const base = snapshot(cwd, {});
+    const env = fakeGitEnv({ cwd, command: 'if [ "$1" = rev-parse ]; then kill -KILL "$$"; fi' });
+    const result = cli(["--base", base, "--head", base], { cwd, env });
+    expect(result, "Git signal failure names the signal").toEqual({
+      status: 1,
+      stdout: "",
+      stderr: `records:removed-words: git rev-parse failed for --base ${base} (signal SIGKILL)\n`,
+    });
+  });
+});
+
+it("reports an empty base flag", () => {
+  withRepo((cwd) => {
+    const head = snapshot(cwd, {});
+    const result = cli(["--base", "", "--head", head], { cwd });
+    expect(result, "empty base reports the missing flag").toEqual({
+      status: 1,
+      stdout: "",
+      stderr: "records:removed-words: missing --base\n",
+    });
+  });
+});
+
+it("reports an empty path as missing", () => {
+  withRepo((cwd) => {
+    const base = snapshot(cwd, {});
+    const result = cli(["--base", base, "--head", base, ""], { cwd });
+    expect(result, "empty path reports a missing file").toEqual({
+      status: 1,
+      stdout: "",
+      stderr: "records:removed-words: path names no file at either commit: \n",
+    });
+  });
+});
+
+it("reports a file path with a trailing slash as missing", () => {
+  withRepo((cwd) => {
+    const base = snapshot(cwd, { [PLAN]: "Old plan.\n" });
+    const path = `${PLAN}/`;
+    const result = cli(["--base", base, "--head", base, path], { cwd });
+    expect(result, "file path with a trailing slash reports a missing file").toEqual({
+      status: 1,
+      stdout: "",
+      stderr: `records:removed-words: path names no file at either commit: ${path}\n`,
+    });
+  });
+});
+
+it("reports Git's outside-repository diagnostic", () => {
+  withRepo((cwd) => {
+    const base = snapshot(cwd, {});
+    const result = cli(["--base", base, "--head", base, "../outside"], {
+      cwd,
+      env: { ...process.env, LC_ALL: "C" },
+    });
+    expect(result.stderr, "outside path reports the Git ls-tree diagnostic").toMatch(
+      new RegExp(
+        String.raw`^records:removed-words: git ls-tree failed for ${base}:\.\./outside \(exit 128\): .*is outside repository`,
+      ),
+    );
+    expect(result).toMatchObject({ status: 1, stdout: "" });
+  });
+});
+
+it("reports the ledger file on a failed git ls-tree", () => {
+  withRepo((cwd) => {
+    const base = snapshot(cwd, { [LEDGER]: `${ROW}\n`, [PLAN]: "Plan.\n" });
+    const env = fakeGitEnv({
+      cwd,
+      command: `if [ "$1" = ls-tree ] && [ "$3" = --name-only ] && [ "$5" = "${base}" ] && [ "$7" = "${LEDGER}" ]; then echo "cannot list ledger file" >&2; exit 2; fi`,
+    });
+    const result = cli(["--base", base, "--head", base, PLAN], { cwd, env });
+    expect(result, "ledger tree failure names the ledger file").toEqual({
+      status: 1,
+      stdout: "",
+      stderr: `records:removed-words: git ls-tree failed for ${base}:${LEDGER} (exit 2): cannot list ledger file\n`,
+    });
+  });
+});
+
+it("reports the object on a failed git show", () => {
+  withRepo((cwd) => {
+    const base = snapshot(cwd, { [LEDGER]: `${ROW}\n`, [PLAN]: "Plan.\n" });
+    const object = `${base}:${LEDGER}`;
+    const env = fakeGitEnv({
+      cwd,
+      command: `if [ "$1" = show ] && [ "$2" = "${object}" ]; then echo "cannot read ledger file" >&2; exit 2; fi`,
+    });
+    const result = cli(["--base", base, "--head", base, PLAN], { cwd, env });
+    expect(result, "Git show failure names the object").toEqual({
+      status: 1,
+      stdout: "",
+      stderr: `records:removed-words: git show failed for ${object} (exit 2): cannot read ledger file\n`,
+    });
+  });
+});
+
+it("reports a failed changed-plan listing", () => {
+  withRepo((cwd) => {
+    const base = snapshot(cwd, { [PLAN]: "Old plan.\n" });
+    const head = snapshot(cwd, { [PLAN]: "Plan.\n" });
+    const env = fakeGitEnv({
+      cwd,
+      command:
+        'if [ "$1" = diff ] && [ "$2" = --name-only ]; then echo "cannot list changed plans" >&2; exit 2; fi',
+    });
+    const result = cli(["--base", base, "--head", head], { cwd, env });
+    expect(result, "default selection reports the failed plan listing").toEqual({
+      status: 1,
+      stdout: "",
+      stderr:
+        "records:removed-words: git diff failed to list changed plans (exit 2): cannot list changed plans\n",
+    });
+  });
+});
+
+it("reports the file on a failed git word diff", () => {
+  withRepo((cwd) => {
+    const base = snapshot(cwd, { [PLAN]: "Old plan.\n" });
+    const head = snapshot(cwd, { [PLAN]: "Plan.\n" });
+    const env = fakeGitEnv({
+      cwd,
+      command: `if [ "$1" = --literal-pathspecs ] && [ "$2" = diff ] && [ "\${11}" = "${PLAN}" ]; then echo "cannot compare plan file" >&2; exit 2; fi`,
+    });
+    const result = cli(["--base", base, "--head", head, PLAN], { cwd, env });
+    expect(result, "word diff failure names the file").toEqual({
+      status: 1,
+      stdout: "",
+      stderr: `records:removed-words: git diff failed for ${PLAN} (exit 2): cannot compare plan file\n`,
     });
   });
 });

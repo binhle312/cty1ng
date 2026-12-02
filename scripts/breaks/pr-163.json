@@ -503,6 +503,236 @@
           ]
         }
       ]
+    },
+    {
+      "id": "removed-words-git-start",
+      "claim": "The message for Git that does not start includes the spawn error",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/removed-words.test.ts",
+        "name": "reports why Git could not start"
+      },
+      "assertion": "expect(result, \"Git start failure includes the spawn error\").toEqual({",
+      "breaks": [
+        {
+          "id": "removed-words-git-start-a",
+          "file": "scripts/removed-words.ts",
+          "edits": [
+            {
+              "find": "throw new Error(`${failure}: ${result.error.message}`);",
+              "replace": "throw new Error(failure);"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "removed-words-git-signal",
+      "claim": "The message for Git stopped by a signal names the signal",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/removed-words.test.ts",
+        "name": "reports the signal that stopped Git"
+      },
+      "assertion": "expect(result, \"Git signal failure names the signal\").toEqual({",
+      "breaks": [
+        {
+          "id": "removed-words-git-signal-a",
+          "file": "scripts/removed-words.ts",
+          "edits": [
+            {
+              "find": "`signal ${result.signal}`",
+              "replace": "`exit ${result.status}`"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "removed-words-empty-base",
+      "claim": "An empty base flag reports a missing base flag",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/removed-words.test.ts",
+        "name": "reports an empty base flag"
+      },
+      "assertion": "expect(result, \"empty base reports the missing flag\").toEqual({",
+      "breaks": [
+        {
+          "id": "removed-words-empty-base-a",
+          "file": "scripts/removed-words.ts",
+          "edits": [
+            {
+              "find": "revision === undefined || revision === \"\"",
+              "replace": "revision === undefined"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "removed-words-empty-path",
+      "claim": "An empty path reports that it names no file at either commit",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/removed-words.test.ts",
+        "name": "reports an empty path as missing"
+      },
+      "assertion": "expect(result, \"empty path reports a missing file\").toEqual({",
+      "breaks": [
+        {
+          "id": "removed-words-empty-path-a",
+          "file": "scripts/removed-words.ts",
+          "edits": [
+            {
+              "find": "  if (path === \"\") throw new Error(missing);\n",
+              "replace": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "removed-words-file-trailing-slash",
+      "claim": "A file path with a trailing slash reports that it names no file at either commit",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/removed-words.test.ts",
+        "name": "reports a file path with a trailing slash as missing"
+      },
+      "assertion": "expect(result, \"file path with a trailing slash reports a missing file\").toEqual({",
+      "breaks": [
+        {
+          "id": "removed-words-file-trailing-slash-a",
+          "file": "scripts/removed-words.ts",
+          "edits": [
+            {
+              "find": "entry === undefined || directorySuffix",
+              "replace": "entry === undefined"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "removed-words-outside-repo",
+      "claim": "The Git ls-tree failure for a path outside the repository preserves Git's diagnostic in the path's message",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/removed-words.test.ts",
+        "name": "reports Git's outside-repository diagnostic"
+      },
+      "assertion": "expect(result.stderr, \"outside path reports the Git ls-tree diagnostic\").toMatch(",
+      "breaks": [
+        {
+          "id": "removed-words-outside-repo-a",
+          "file": "scripts/removed-words.ts",
+          "edits": [
+            {
+              "find": "{ failure: `git ls-tree failed for ${commit}:${path}` },",
+              "replace": "{ failure: `git ls-tree failed for ${commit}` },"
+            }
+          ]
+        },
+        {
+          "id": "removed-words-outside-repo-b",
+          "file": "scripts/removed-words.ts",
+          "edits": [
+            {
+              "find": "throw new Error(`${failure} (${outcome})${detail === \"\" ? \"\" : `: ${detail}`}`);",
+              "replace": "throw new Error(`${failure} (${outcome})`);"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "removed-words-ledger-ls-tree",
+      "claim": "The message for a failed ledger ls-tree names the ledger file",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/removed-words.test.ts",
+        "name": "reports the ledger file on a failed git ls-tree"
+      },
+      "assertion": "expect(result, \"ledger tree failure names the ledger file\").toEqual({",
+      "breaks": [
+        {
+          "id": "removed-words-ledger-ls-tree-a",
+          "file": "scripts/removed-words.ts",
+          "edits": [
+            {
+              "find": "      failure: `git ls-tree failed for ${commit}:${path}`,",
+              "replace": "      failure: `git ls-tree failed for ${commit}`,"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "removed-words-git-show",
+      "claim": "The message for a failed git show names the object",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/removed-words.test.ts",
+        "name": "reports the object on a failed git show"
+      },
+      "assertion": "expect(result, \"Git show failure names the object\").toEqual({",
+      "breaks": [
+        {
+          "id": "removed-words-git-show-a",
+          "file": "scripts/removed-words.ts",
+          "edits": [
+            {
+              "find": "failure: `git show failed for ${object}`",
+              "replace": "failure: `git show failed for ${commit}`"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "removed-words-list-plans-diff",
+      "claim": "The message for a failed diff that lists changed plans names the operation",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/removed-words.test.ts",
+        "name": "reports a failed changed-plan listing"
+      },
+      "assertion": "expect(result, \"default selection reports the failed plan listing\").toEqual({",
+      "breaks": [
+        {
+          "id": "removed-words-list-plans-diff-a",
+          "file": "scripts/removed-words.ts",
+          "edits": [
+            {
+              "find": "failure: \"git diff failed to list changed plans\"",
+              "replace": "failure: \"git diff failed\""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "removed-words-file-diff",
+      "claim": "The message for a failed word diff names the selected file",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/removed-words.test.ts",
+        "name": "reports the file on a failed git word diff"
+      },
+      "assertion": "expect(result, \"word diff failure names the file\").toEqual({",
+      "breaks": [
+        {
+          "id": "removed-words-file-diff-a",
+          "file": "scripts/removed-words.ts",
+          "edits": [
+            {
+              "find": "failure: `git diff failed for ${path}`",
+              "replace": "failure: \"git diff failed\""
+            }
+          ]
+        }
+      ]
     }
   ],
   "exempt": [
