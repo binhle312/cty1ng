@@ -1280,6 +1280,11 @@
       "file": "scripts/lib/fake-git.test.ts",
       "name": "matches when an extra option precedes the operand",
       "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/lib/fake-git.test.ts",
+      "name": "rejects a cwd that contains the PATH delimiter",
+      "reason": "red at bd7dfea"
     }
   ]
 }

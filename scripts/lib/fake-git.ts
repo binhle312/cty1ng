@@ -46,6 +46,11 @@ exec "$REAL_GIT" "$@"
 
 export function fakeGitEnv({ cwd, operation, operand, action }: FakeGitOptions): NodeJS.ProcessEnv {
   const directory = resolve(cwd);
+  if (directory.includes(delimiter)) {
+    throw new Error(
+      `fakeGitEnv: cwd ${JSON.stringify(directory)} contains the PATH delimiter ${JSON.stringify(delimiter)}`,
+    );
+  }
   const realGit = resolve(
     execFileSync("sh", ["-c", "command -v git"], { encoding: "utf8" }).trimEnd(),
   );
