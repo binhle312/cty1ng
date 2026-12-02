@@ -49,6 +49,9 @@ states no state, count or result that a file or a tool owns:
 - The "Same cause as an earlier fix?" answer and its search live in the "Fix and verification" cell of the ledger row for a PR in a milestone or an audit, and in the third column of the `Defect and review fixes` table for a PR with no milestone (`AGENTS.md` §9). For a PR in a milestone or an audit, that section names the rows. The form (owner, 2026-11-19, morning Q4 A):
   `Same cause: no (search: `<pattern>`: <hits>)` or
   `Same cause: yes (search: `<pattern>`: <hits>; §9: <step>)`.
+  - Each `Same cause:` in the cell starts an answer, except a `Same cause:` in the search pattern of
+    an answer. A search pattern holds no backtick. So the text before the first answer, the hits, the
+    §9 step and other text in the cell do not hold the words `Same cause:`.
   - The pattern is one `grep -E` pattern; write `\|` for `|` in the table. It stands for
     `grep -n -i -E '<pattern>' docs/delivery-quality.md docs/delivery-quality-archive.md docs/lessons-learned/*.md`:
     the ledger, its §7 prevention actions and the lessons. It has no backtick, no backslash
