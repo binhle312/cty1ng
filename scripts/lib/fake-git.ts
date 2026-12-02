@@ -2,6 +2,9 @@ import { execFileSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import { delimiter, join, resolve } from "node:path";
 
+const MIN_FAILURE_EXIT_CODE = 1;
+const MAX_FAILURE_EXIT_CODE = 255;
+
 type FakeGitAction =
   | { exitCode: number; stderr?: string; signal?: never }
   | { signal: "KILL"; exitCode?: never; stderr?: never };
@@ -51,6 +54,17 @@ export function fakeGitEnv({ cwd, operation, operand, action }: FakeGitOptions):
       `fakeGitEnv: cwd ${JSON.stringify(directory)} contains the PATH delimiter ${JSON.stringify(delimiter)}`,
     );
   }
+  const { exitCode } = action;
+  if (
+    exitCode !== undefined &&
+    (!Number.isInteger(exitCode) ||
+      exitCode < MIN_FAILURE_EXIT_CODE ||
+      exitCode > MAX_FAILURE_EXIT_CODE)
+  ) {
+    throw new RangeError(
+      `fakeGitEnv: exitCode must be an integer from ${MIN_FAILURE_EXIT_CODE} to ${MAX_FAILURE_EXIT_CODE}, got ${exitCode}`,
+    );
+  }
   const realGit = resolve(
     execFileSync("sh", ["-c", "command -v git"], { encoding: "utf8" }).trimEnd(),
   );
@@ -61,7 +75,7 @@ export function fakeGitEnv({ cwd, operation, operand, action }: FakeGitOptions):
     REAL_GIT: realGit,
     FAKE_GIT_OPERATION: operation,
     FAKE_GIT_OPERAND: operand,
-    FAKE_GIT_EXIT_CODE: action.exitCode?.toString(),
+    FAKE_GIT_EXIT_CODE: exitCode?.toString(),
     FAKE_GIT_STDERR: action.stderr,
     FAKE_GIT_SIGNAL: action.signal,
   };
