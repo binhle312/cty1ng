@@ -454,6 +454,11 @@
   "exempt": [
     {
       "file": "scripts/records-counts.test.ts",
+      "name": "reports a missing answer when the symptom cell says withdrawn",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/records-counts.test.ts",
       "name": "reports an opening parenthesis in the hits",
       "reason": "red at cdb5a3b (parser from 66c96e6)"
     },

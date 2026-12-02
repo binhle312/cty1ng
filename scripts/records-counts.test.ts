@@ -555,6 +555,14 @@ describe("the search of a new row (DQ-853 on)", () => {
     expect(check("Same cause: no (search: grep -n slip: DQ-001)"), "old form").toEqual([FORM]);
   });
 
+  it("reports a missing answer when the symptom cell says withdrawn", () => {
+    const problems = check("", (row) =>
+      row.replace("| A slip |", "| withdrawn |").replace("| fixed |", "| open |"),
+    );
+    const ofTheRow = problems.filter((problem) => problem.startsWith(`${MAIN}: DQ-853`));
+    expect(ofTheRow, "missing answer for an open row").toEqual([FORM]);
+  });
+
   it("reports the text of #137's DQ-849, a yes with no search pattern and no step", () => {
     const dq849 =
       'Not fixed (records only, the last check). Owner decides the redesign (§9). Same cause? Yes (§9): DQ-809 (search: "Same cause", "§9")';
