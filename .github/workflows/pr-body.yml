@@ -1,0 +1,44 @@
+name: PR body
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-body-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  pr-body:
+    name: check:pr-body
+    if: github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - name: Check PR body
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+          BASE_TIP: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          BASE=$(git merge-base "$BASE_TIP" "$HEAD")
+          npm install -g "$(node -p "require('./package.json').packageManager")"
+          pnpm install --frozen-lockfile
+          BODY_FILE=$(mktemp "$RUNNER_TEMP/pr-body.XXXXXX")
+          trap 'rm -f "$BODY_FILE"' EXIT
+          printf '%s' "$BODY" > "$BODY_FILE"
+          pnpm check:pr-body --body "$BODY_FILE" --base "$BASE" --head "$HEAD" --pr "$PR_NUMBER"
