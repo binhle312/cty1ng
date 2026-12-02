@@ -611,6 +611,16 @@
               "replace": "entry === undefined"
             }
           ]
+        },
+        {
+          "id": "removed-words-file-trailing-slash-b",
+          "file": "scripts/removed-words.ts",
+          "edits": [
+            {
+              "find": "if (entries.some((entry) => entry.startsWith(\"tree\\t\"))) throw new Error(folder);",
+              "replace": "if (directorySuffix || entries.some((entry) => entry.startsWith(\"tree\\t\"))) throw new Error(folder);"
+            }
+          ]
         }
       ]
     },

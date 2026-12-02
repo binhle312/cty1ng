@@ -98,13 +98,10 @@ it("reports a Git no-index exit above one", () => {
   withRepo((cwd) => {
     const base = snapshot(cwd, { [LEDGER]: `${ROW}\n` });
     const head = snapshot(cwd, { [LEDGER]: "| DQ-001 | Keep |\n" });
-    const realGit = execFileSync("which", ["git"], { encoding: "utf8" }).trim();
-    writeFileSync(
-      join(cwd, "git"),
-      '#!/bin/sh\nif [ "$1" = diff ] && [ "$2" = --no-index ]; then exit 2; fi\nexec "$REAL_GIT" "$@"\n',
-      { mode: 0o755 },
-    );
-    const env = { ...process.env, PATH: `${cwd}:${process.env.PATH ?? ""}`, REAL_GIT: realGit };
+    const env = fakeGitEnv({
+      cwd,
+      command: 'if [ "$1" = diff ] && [ "$2" = --no-index ]; then exit 2; fi',
+    });
     const result = cli(["--base", base, "--head", head], { cwd, env });
     expect(result, "no-index exit 2 reports the affected row").toEqual({
       status: 1,
@@ -252,7 +249,7 @@ it("reports the file on a failed git word diff", () => {
     const head = snapshot(cwd, { [PLAN]: "Plan.\n" });
     const env = fakeGitEnv({
       cwd,
-      command: `if [ "$1" = --literal-pathspecs ] && [ "$2" = diff ] && [ "\${11}" = "${PLAN}" ]; then echo "cannot compare plan file" >&2; exit 2; fi`,
+      command: `for path; do :; done\nif [ "$1" = --literal-pathspecs ] && [ "$2" = diff ] && [ "$path" = "${PLAN}" ]; then echo "cannot compare plan file" >&2; exit 2; fi`,
     });
     const result = cli(["--base", base, "--head", head, PLAN], { cwd, env });
     expect(result, "word diff failure names the file").toEqual({
