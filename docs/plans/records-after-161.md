@@ -72,9 +72,9 @@ This is an exception to "a complete review of the final head" in review guide §
 
 | Decision | Answer |
 | --- | --- |
-| D1. How does DQ-772 close? | `fixed`: `pull-request.md` names the approval, revision 5 of `p3-records-counts.md` gets an Approval line, and the follow-ups row on #135 loses its PR template part |
-| D2. How does the review end? | As in "Review" above, also the rule that a P3 that its round fixes needs no row |
-| D3. Three additions to the scope | Yes to each: (a) DQ-859 closes with the correction of the trial text; (b) the Review section of `status-slim-record-rows.md` changes; (c) the follow-ups rows on the CLI check, on the two owner-approved texts and on the date of a status line change |
-| D4. The ledger rows above 600 bytes (`pull-request.md`, step 7) | An exception for the rows that this PR does not touch, as #161 had. This PR shortens DQ-859 |
-| D5. DQ-862 | `fixed`: the §2 sentence loses its hand list of PR notes |
-| D6. A plan file for this PR | Yes: this file |
+| How does DQ-772 close? | `fixed`: `pull-request.md` names the approval, revision 5 of `p3-records-counts.md` gets an Approval line, and the follow-ups row on #135 loses its PR template part (D1) |
+| How does the review end? | As in "Review" above, also the rule that a P3 that its round fixes needs no row (D2) |
+| Three additions to the scope | Yes to each: (a) DQ-859 closes with the correction of the trial text; (b) the Review section of `status-slim-record-rows.md` changes; (c) the follow-ups rows on the CLI check, on the two owner-approved texts and on the date of a status line change (D3) |
+| The ledger rows above 600 bytes (`pull-request.md`, step 7) | An exception for the rows that this PR does not touch, as #161 had. This PR shortens DQ-859 (D4) |
+| DQ-862 | `fixed`: the §2 sentence loses its hand list of PR notes (D5) |
+| A plan file for this PR | Yes: this file (D6) |
