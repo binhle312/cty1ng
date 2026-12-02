@@ -134,3 +134,14 @@ it("rejects a cwd that contains the PATH delimiter", () => {
     rmSync(cwd, { recursive: true, force: true });
   }
 });
+
+it("rejects an exit code outside the integer range 1 to 255", () => {
+  withRepo((cwd) => {
+    for (const exitCode of [256, -1, 0, 1.5, Number.NaN, Number.POSITIVE_INFINITY]) {
+      expect.soft(
+        () => fakeGitEnv({ cwd, operation: "rev-parse", operand: "HEAD", action: { exitCode } }),
+        `exitCode ${exitCode}`,
+      ).toThrow(`fakeGitEnv: exitCode must be an integer from 1 to 255, got ${exitCode}`);
+    }
+  });
+});
