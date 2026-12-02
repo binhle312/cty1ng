@@ -634,6 +634,20 @@ describe("the search of a new row (DQ-853 on)", () => {
     expect(problems, "second answer form").toEqual([FORM]);
   });
 
+  it("reports a marker in text after an answer", () => {
+    const problems = check(
+      "Same cause: no (search: `wombat`: none). The old `Same cause:` form went.",
+    );
+    expect(problems, "marker in text after the answer").toEqual([FORM]);
+  });
+
+  it("rejects a marker in the page of an owner step", () => {
+    const problems = check(
+      "Same cause: yes (search: `kangaroo`: DQ-004; §9: owner, 2026-12-02, Same cause: guide Q1 A)",
+    );
+    expect(problems, "marker in the owner step page").toEqual([NO_STEP, FORM]);
+  });
+
   it("accepts a marker in a grouped search pattern", () => {
     const problems = check("Same cause: no (search: `wombat(Same cause:)?`: none)");
     expect(problems, "marker inside the pattern group").toEqual([]);

@@ -23,6 +23,50 @@
       ]
     },
     {
+      "id": "Q7-marker-after-answer",
+      "claim": "A marker in text after an answer produces a form error",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/records-counts.test.ts",
+        "name": "reports a marker in text after an answer"
+      },
+      "assertion": "expect(problems, \"marker in text after the answer\").toEqual([FORM])",
+      "breaks": [
+        {
+          "id": "Q7-marker-after-answer-a",
+          "file": "scripts/lib/records-counts.ts",
+          "edits": [
+            {
+              "find": "marker = cell.indexOf(ANSWER_MARKER, afterPattern);",
+              "replace": "marker = -1;"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q7-marker-in-owner-step",
+      "claim": "A marker in the page of an owner step makes the answer fail",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/records-counts.test.ts",
+        "name": "rejects a marker in the page of an owner step"
+      },
+      "assertion": "expect(problems, \"marker in the owner step page\").toEqual([NO_STEP, FORM])",
+      "breaks": [
+        {
+          "id": "Q7-marker-in-owner-step-a",
+          "file": "scripts/lib/records-counts.ts",
+          "edits": [
+            {
+              "find": "marker = cell.indexOf(ANSWER_MARKER, afterPattern);",
+              "replace": "marker = -1;"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "DQ-854-no",
       "claim": "A stray closing parenthesis ends the hits in a no answer",
       "test": {
