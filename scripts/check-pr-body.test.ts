@@ -39,7 +39,13 @@ function table(header: string, ...rows: string[]): string {
   return [HEADING, `| ${header} |`, `| ${rule} |`, ...rows.map((row) => `| ${row} |`)].join("\n");
 }
 
-function answerTable(answer: string, commit = "`abce618`"): string {
+function answerTable({
+  answer,
+  commit = "`abce618`",
+}: {
+  answer: string;
+  commit?: string;
+}): string {
   return table(HEADER, `${commit} | Finding text | ${answer}`);
 }
 
@@ -87,7 +93,7 @@ function ledger(...lines: string[]) {
 }
 
 it("accepts a valid no-milestone table", () => {
-  expect(bodyCheck(answerTable(ANY_ANSWER)), "valid no-milestone table").toEqual([]);
+  expect(bodyCheck(answerTable({ answer: ANY_ANSWER })), "valid no-milestone table").toEqual([]);
 });
 
 it.each([
@@ -106,68 +112,83 @@ it.each([
 });
 
 it("accepts description in the Commit cell", () => {
-  expect(bodyCheck(answerTable(ANY_ANSWER, "description")), "description commit cell").toEqual([]);
+  expect(
+    bodyCheck(answerTable({ answer: ANY_ANSWER, commit: "description" })),
+    "description commit cell",
+  ).toEqual([]);
 });
 
 it("accepts two commit IDs in the Commit cell", () => {
-  expect(bodyCheck(answerTable(ANY_ANSWER, "`abce618`, `95031d2`")), "two commit IDs").toEqual([]);
+  expect(
+    bodyCheck(answerTable({ answer: ANY_ANSWER, commit: "`abce618`, `95031d2`" })),
+    "two commit IDs",
+  ).toEqual([]);
 });
 
 it("rejects other text in the Commit cell", () => {
-  expect(bodyCheck(answerTable(ANY_ANSWER, "`abce618` (gates)")), "other commit text").toEqual([
-    COMMIT_PROBLEM,
-  ]);
+  expect(
+    bodyCheck(answerTable({ answer: ANY_ANSWER, commit: "`abce618` (gates)" })),
+    "other commit text",
+  ).toEqual([COMMIT_PROBLEM]);
 });
 
 it("rejects a free-text answer", () => {
-  expect(bodyCheck(answerTable("No, in the lead agent's view")), "free-text third cell").toEqual([
-    FORM_PROBLEM,
-  ]);
+  expect(
+    bodyCheck(answerTable({ answer: "No, in the lead agent's view" })),
+    "free-text third cell",
+  ).toEqual([FORM_PROBLEM]);
 });
 
 it("rejects a cited ID absent from the search hits", () => {
-  const body = answerTable("Same cause: no (search: `prior fix`: DQ-854)");
+  const body = answerTable({ answer: "Same cause: no (search: `prior fix`: DQ-854)" });
   expect(bodyCheck(body, { ledger: ledger(issue(854)) }), "ID outside the search hits").toEqual([
     "line 4: the search `prior fix` finds DQ-854 in no line; cite only ids of its hits (owner, 2026-11-19, morning Q4 A).",
   ]);
 });
 
 it("rejects a left parenthesis in the hits", () => {
-  const body = answerTable("Same cause: no (search: `prior fix`: DQ-854 (other text))");
+  const body = answerTable({ answer: "Same cause: no (search: `prior fix`: DQ-854 (other text))" });
   expect(bodyCheck(body), "left parenthesis in hits").toEqual([
     'line 4: the hits hold "("; write the ids with no parentheses',
   ]);
 });
 
 it("checks the cited ID in a second answer", () => {
-  const body = answerTable(`${ANY_ANSWER} Same cause: no (search: \`prior fix\`: DQ-854)`);
+  const body = answerTable({
+    answer: `${ANY_ANSWER} Same cause: no (search: \`prior fix\`: DQ-854)`,
+  });
   expect(bodyCheck(body), "second answer has an absent hit").toEqual([
     "line 4: the search `prior fix` finds DQ-854 in no line; cite only ids of its hits (owner, 2026-11-19, morning Q4 A).",
   ]);
 });
 
 it("ignores IDs after a stray closing parenthesis in a no answer", () => {
-  const body = answerTable("Same cause: no (search: `prior fix`: none) DQ-854");
+  const body = answerTable({ answer: "Same cause: no (search: `prior fix`: none) DQ-854" });
   expect(bodyCheck(body), "DQ-854 after the end of a no answer").toEqual([]);
 });
 
 it("accepts the owner step form in a yes answer", () => {
-  const body = answerTable(
-    "Same cause: yes (search: `prior fix`: none; §9: owner, 2026-11-19, #135 page Q4 A)",
-  );
+  const body = answerTable({
+    answer: "Same cause: yes (search: `prior fix`: none; §9: owner, 2026-11-19, #135 page Q4 A)",
+  });
   expect(bodyCheck(body), "yes with a valid owner step").toEqual([]);
 });
 
 it("accepts an arbitrary Commit cell for Not fixed here", () => {
   expect(
-    bodyCheck(answerTable("Not fixed here (follow-ups row 11)", "open (follow-ups row 11)")),
+    bodyCheck(
+      answerTable({
+        answer: "Not fixed here (follow-ups row 11)",
+        commit: "open (follow-ups row 11)",
+      }),
+    ),
     "unrestricted Commit cell",
   ).toEqual([]);
 });
 
 it("rejects a no-milestone table for a milestone PR", () => {
   expect(
-    bodyCheck(answerTable(ANY_ANSWER), { ledger: ledger(register(163, "Audit")) }),
+    bodyCheck(answerTable({ answer: ANY_ANSWER }), { ledger: ledger(register(163, "Audit")) }),
     "milestone PR with a no-milestone table",
   ).toEqual(["line 2: expected the Row and Finding table for this PR."]);
 });
@@ -185,7 +206,7 @@ it.each([
   [98, "No milestone / one home for each settings default"],
 ])("uses the no-milestone form for register PR #%s", (pr, milestone) => {
   expect(
-    bodyCheck(answerTable(ANY_ANSWER), { pr, ledger: ledger(register(pr, milestone)) }),
+    bodyCheck(answerTable({ answer: ANY_ANSWER }), { pr, ledger: ledger(register(pr, milestone)) }),
     "No milestone register prefix",
   ).toEqual([]);
 });
@@ -218,7 +239,7 @@ it("accepts a description with no gate line", () => {
 });
 
 it("does not count a home ID in an answer as a named home", () => {
-  const body = answerTable("Same cause: no (search: `DQ-854`: DQ-854)");
+  const body = answerTable({ answer: "Same cause: no (search: `DQ-854`: DQ-854)" });
   const files = ledger(issue(854, { state: "open", fix: HOME }));
   expect(bodyCheck(body, { changed: [HOME_PATH], ledger: files }), "search-only home ID").toEqual([
     missingHome("DQ-854"),
@@ -318,7 +339,7 @@ it("accepts an incorrect table outside the fixes section", () => {
 });
 
 it("finds the fixes heading with a suffix", () => {
-  const body = answerTable("free text").replace(
+  const body = answerTable({ answer: "free text" }).replace(
     HEADING,
     `${HEADING} (when a review found something)`,
   );
@@ -326,7 +347,7 @@ it("finds the fixes heading with a suffix", () => {
 });
 
 it("checks a fixes table without outer pipes", () => {
-  const body = answerTable("free text").replace(/^\| (.*) \|$/gm, "$1");
+  const body = answerTable({ answer: "free text" }).replace(/^\| (.*) \|$/gm, "$1");
   expect(bodyCheck(body), "fixes table without outer pipes").toEqual([FORM_PROBLEM]);
 });
 
@@ -338,12 +359,12 @@ it("reads a gate cell in an indented table", () => {
 });
 
 it("reads CRLF body lines like LF", () => {
-  const body = answerTable("free text") + "\nGates at `abce618`";
+  const body = answerTable({ answer: "free text" }) + "\nGates at `abce618`";
   expect(bodyCheck(body.replaceAll("\n", "\r\n")), "CRLF body diagnostics").toEqual([FORM_PROBLEM]);
 });
 
 it("reads an escaped pipe as an alternation in a pattern", () => {
-  const body = answerTable("Same cause: no (search: `other\\|prior fix`: DQ-854)");
+  const body = answerTable({ answer: "Same cause: no (search: `other\\|prior fix`: DQ-854)" });
   const lessons = [{ path: "docs/lessons-learned/earlier.md", text: "prior fix: DQ-854" }];
   expect(bodyCheck(body, { lessons }), "escaped pipe pattern").toEqual([]);
 });
@@ -354,7 +375,7 @@ it("accepts an empty description if there is no home row", () => {
 
 it("ignores a fixes table inside a code fence", () => {
   expect(
-    bodyCheck("~~~markdown\n" + answerTable("free text") + "\n~~~"),
+    bodyCheck("~~~markdown\n" + answerTable({ answer: "free text" }) + "\n~~~"),
     "fenced fixes table",
   ).toEqual([]);
 });
@@ -520,7 +541,7 @@ it("searches head lessons for a cited ID", () => {
     const head = commit({ cwd, message: "add the head lesson" });
     writeFileSync(
       join(cwd, "body.md"),
-      answerTable("Same cause: no (search: `earlier fix`: DQ-854)"),
+      answerTable({ answer: "Same cause: no (search: `earlier fix`: DQ-854)" }),
     );
     expect(cli(flags("body.md", { base, head }), { cwd }), "lesson present only at head").toEqual({
       status: 0,
@@ -545,7 +566,7 @@ it("finds a cited ID in a base lesson deleted at the head", () => {
     const { base, head } = deletedLesson(cwd);
     writeFileSync(
       join(cwd, "body.md"),
-      answerTable("Same cause: no (search: `deleted lesson`: DQ-854)"),
+      answerTable({ answer: "Same cause: no (search: `deleted lesson`: DQ-854)" }),
     );
     expect(
       cli(flags("body.md", { base, head }), { cwd }),
