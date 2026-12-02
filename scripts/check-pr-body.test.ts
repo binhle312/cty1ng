@@ -536,6 +536,29 @@ it("searches head lessons for a cited ID", () => {
   });
 });
 
+function deletedLesson(cwd: string): { base: string; head: string; lesson: string } {
+  mkdirSync(join(cwd, "docs/lessons-learned"), { recursive: true });
+  const lesson = "docs/lessons-learned/deleted.md";
+  writeFileSync(join(cwd, lesson), "deleted lesson: DQ-854\n");
+  const base = commit({ cwd, message: "add the base lesson" });
+  git({ cwd, args: ["rm", "-q", lesson] });
+  const head = commit({ cwd, message: "delete the base lesson" });
+  return { base, head, lesson };
+}
+
+it("finds a cited ID in a base lesson deleted at the head", () => {
+  withRepo((cwd) => {
+    const { base, head } = deletedLesson(cwd);
+    writeFileSync(
+      join(cwd, "body.md"),
+      answerTable("Same cause: no (search: `deleted lesson`: DQ-854)"),
+    );
+    expect(cli(flags("body.md", { base, head }), { cwd }), "hit in the deleted base lesson").toEqual(
+      { status: 0, stdout: "", stderr: "" },
+    );
+  });
+});
+
 it("reports a missing flag", () => {
   const result = cli(["--body", "body.md", "--head", SHA, "--pr", "163"]);
   expect(result, "missing --base flag").toEqual({
@@ -645,6 +668,24 @@ it("reports a Git show failure for a listed ledger file", () => {
     });
     const result = cli(flags("body.md", { base: head }), { cwd, env });
     expect(result, "git show fails for a file listed by git ls-tree").toEqual({
+      status: 1,
+      stdout: "",
+      stderr: `check:pr-body: git show failed for ${object}\n`,
+    });
+  });
+});
+
+it("reports a Git show failure for a listed base lesson", () => {
+  withRepo((cwd) => {
+    const { base, head, lesson } = deletedLesson(cwd);
+    const object = `${base}:${lesson}`;
+    writeFileSync(join(cwd, "body.md"), "");
+    const env = gitOverride({
+      cwd,
+      script: `if [[ "$1" == show && "\${@: -1}" == "${object}" ]]; then exit 1; fi`,
+    });
+    const result = cli(flags("body.md", { base, head }), { cwd, env });
+    expect(result, "git show fails for a lesson listed at the base").toEqual({
       status: 1,
       stdout: "",
       stderr: `check:pr-body: git show failed for ${object}\n`,
