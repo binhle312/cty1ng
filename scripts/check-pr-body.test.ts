@@ -513,25 +513,19 @@ it("lists the old path of a renamed file", () => {
 it("searches head lessons for a cited ID", () => {
   withRepo((cwd) => {
     mkdirSync(join(cwd, "docs/lessons-learned"), { recursive: true });
+    writeFileSync(join(cwd, LEDGER), "");
+    const base = commit({ cwd, message: "base without the lesson" });
     const lesson = "docs/lessons-learned/earlier.md";
     writeFileSync(join(cwd, lesson), "earlier fix: DQ-854");
-    const base = commit({ cwd, message: "add the lesson" });
-    git({ cwd, args: ["rm", "-q", lesson] });
-    const head = commit({ cwd, message: "remove the lesson" });
+    const head = commit({ cwd, message: "add the head lesson" });
     writeFileSync(
       join(cwd, "body.md"),
       answerTable("Same cause: no (search: `earlier fix`: DQ-854)"),
     );
-    expect(cli(flags("body.md", { base }), { cwd }), "lesson present at head").toEqual({
+    expect(cli(flags("body.md", { base, head }), { cwd }), "lesson present only at head").toEqual({
       status: 0,
       stdout: "",
       stderr: "",
-    });
-    expect(cli(flags("body.md", { base, head }), { cwd }), "lesson deleted at head").toEqual({
-      status: 1,
-      stdout: "",
-      stderr:
-        "line 4: the search `earlier fix` finds DQ-854 in no line; cite only ids of its hits (owner, 2026-11-19, morning Q4 A).\n",
     });
   });
 });
@@ -553,9 +547,10 @@ it("finds a cited ID in a base lesson deleted at the head", () => {
       join(cwd, "body.md"),
       answerTable("Same cause: no (search: `deleted lesson`: DQ-854)"),
     );
-    expect(cli(flags("body.md", { base, head }), { cwd }), "hit in the deleted base lesson").toEqual(
-      { status: 0, stdout: "", stderr: "" },
-    );
+    expect(
+      cli(flags("body.md", { base, head }), { cwd }),
+      "hit in the deleted base lesson",
+    ).toEqual({ status: 0, stdout: "", stderr: "" });
   });
 });
 

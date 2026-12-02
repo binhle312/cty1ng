@@ -33,7 +33,7 @@ function gitFile({ commit, path }: { commit: string; path: string }): LedgerFile
   throw new Error(`git show failed for ${object}`);
 }
 
-function lessonsAt(head: string): LedgerFile[] {
+function lessonsAt(commit: string): LedgerFile[] {
   const files = git([
     "ls-tree",
     "-r",
@@ -41,15 +41,15 @@ function lessonsAt(head: string): LedgerFile[] {
     "--name-only",
     "--full-tree",
     "--end-of-options",
-    head,
+    commit,
     "--",
     LESSONS_DIR,
   ]);
-  if (files === undefined) throw new Error(`git ls-tree failed for lessons at ${head}`);
+  if (files === undefined) throw new Error(`git ls-tree failed for lessons at ${commit}`);
   return files
     .split("\0")
     .filter(isLessonPath)
-    .map((path) => gitFile({ commit: head, path }));
+    .map((path) => gitFile({ commit, path }));
 }
 
 function changedBetween({ base, head }: { base: string; head: string }): string[] {
@@ -98,7 +98,8 @@ function check(): string[] {
   const head = resolveCommit({ flag: "head", revision: headRevision });
   const ledger = LEDGER_FILES.map((path) => gitFile({ commit: head, path }));
   const baseLedger = LEDGER_FILES.map((path) => gitFile({ commit: base, path }));
-  const lessons = lessonsAt(head);
+  const lessonCommits = head === base ? [head] : [head, base];
+  const lessons = lessonCommits.flatMap(lessonsAt);
   const changed = changedBetween({ base, head });
   return checkPrBody({ body, head, pr, changed, ledger, baseLedger, lessons });
 }

@@ -1093,6 +1093,16 @@
     },
     {
       "file": "scripts/check-pr-body.test.ts",
+      "name": "finds a cited ID in a base lesson deleted at the head",
+      "reason": "test first: red at 213b1e3"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "reports a Git show failure for a listed base lesson",
+      "reason": "test first: red at 213b1e3"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
       "name": "searches head lessons for a cited ID",
       "reason": "test first: red run in the PR"
     },
