@@ -1,0 +1,62 @@
+import { execFileSync, spawnSync } from "node:child_process";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { expect, it } from "vitest";
+import { fakeGitEnv } from "./fake-git.ts";
+
+const SUBJECT = "fake Git fixture";
+
+function withRepo(run: (cwd: string) => void): void {
+  const cwd = mkdtempSync(join(tmpdir(), "fake-git-test-"));
+  try {
+    execFileSync("git", ["init", "-q"], { cwd });
+    execFileSync(
+      "git",
+      [
+        "-c",
+        "user.name=Fake Git test",
+        "-c",
+        "user.email=fake-git@example.invalid",
+        "commit",
+        "--allow-empty",
+        "-qm",
+        SUBJECT,
+      ],
+      { cwd },
+    );
+    run(cwd);
+  } finally {
+    rmSync(cwd, { recursive: true, force: true });
+  }
+}
+
+it("returns the configured Git failure", () => {
+  withRepo((cwd) => {
+    const env = fakeGitEnv({
+      cwd,
+      operation: "rev-parse",
+      operand: "HEAD",
+      action: { exitCode: 2, stderr: "can't resolve 100%" },
+    });
+    const { status, stderr } = spawnSync("git", ["rev-parse", "HEAD"], {
+      cwd,
+      env,
+      encoding: "utf8",
+    });
+    expect({ status, stderr }).toEqual({ status: 2, stderr: "can't resolve 100%\n" });
+  });
+});
+
+it("stops the matching Git process with SIGKILL", () => {
+  withRepo((cwd) => {
+    const env = fakeGitEnv({
+      cwd,
+      operation: "rev-parse",
+      operand: "HEAD",
+      action: { signal: "KILL" },
+    });
+    const { status, signal } = spawnSync("git", ["rev-parse", "HEAD"], { cwd, env });
+    expect({ status, signal }).toEqual({ status: null, signal: "SIGKILL" });
+  });
+});

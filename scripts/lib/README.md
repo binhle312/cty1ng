@@ -12,6 +12,7 @@ The code behind the repository scripts. The tests sit next to the files. A file 
 | `pr-body.ts` | The rules of `pnpm check:pr-body` (pure; the caller reads the files) |
 | `records-counts.ts` | The counts of `pnpm records:counts`: the ledger rows give the Audit row and the register cells |
 | `removed-words.ts` | The word diff of `pnpm records:removed-words` (the caller runs Git) |
+| `fake-git.ts` | Fails a test's Git call when its operation and operand match |
 | `check-bundle.ts` | The bundle budget, measured on a production build |
 | `breaks.ts` | The break list of a PR: claims, breaks, links, coverage (pure) |
 | `breaks-static.ts` | The break-list rules that need no test run (the runner and the CI job) |
