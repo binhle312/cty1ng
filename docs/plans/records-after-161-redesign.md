@@ -4,6 +4,7 @@ Brief: the owner's answers of 2026-12-01 to the open points of the review of #16
 Checkpoint: plan (a new check, a new CI workflow, fixes of `scripts/lib/records-counts.ts` and rule texts; AGENTS.md §7)
 The open points of the first plan review of this redesign are decided (owner, 2026-12-01, "let do as recommendations"). A second plan review on the same day added tests and rule details from its findings; the owner approves them with this text. At the OK, the owner also accepted the choice of the lead agent for DQ-854: it becomes `partial` (Goal 7).
 Approval: owner, 2026-12-01, revision 1 (the lead agent's draft r11): "The plan sounds good to me"
+Approval: owner, 2026-12-02, revision 2 (line 40, and the rule texts of the #163 page Q1 to Q6): "For your questions: all A" and, for Q7, "A"
 
 ## Owner decisions (2026-12-01)
 

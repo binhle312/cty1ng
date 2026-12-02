@@ -63,6 +63,16 @@
               "replace": "marker = -1;"
             }
           ]
+        },
+        {
+          "id": "Q7-marker-in-owner-step-b",
+          "file": "scripts/lib/records-counts.ts",
+          "edits": [
+            {
+              "find": "const text = cell.slice(afterPattern, marker === -1 ? cell.length : marker);",
+              "replace": "const text = cell.slice(afterPattern);"
+            }
+          ]
         }
       ]
     },
