@@ -30,6 +30,9 @@ A plan is a record, not spec. If a plan and an owning document differ, the ownin
 7. Put a change in behaviour in the owning document, in the same PR.
 8. Add the file to the table below in the same commit. `pnpm check:index` fails if the table and
    the folder differ.
+9. Write each owner decision in words: what the owner decided and what it applies to, or link to
+   the place in the repository that says it. A label such as `Q1 A`, "option A" or "review round 2"
+   can follow the words. It never replaces them.
 
 Plans written before rule 6 (#133), also the plans of PRs that were open then, can have a section
 of build facts, such as "What the build changed" or "Build notes". That section is history, and
@@ -83,6 +86,8 @@ Plans up to M2 started as PR comments or PR descriptions. The header of each fil
 | `leader-skill-case-check.md` | The case check of the rule edits of #150 (`AGENTS.md` §9, after the redesign's review round 1) | Owner, 2026-11-24 (plan checkpoint) |
 | `status-slim.md` | A short `docs/status.md`: the follow-ups move to `docs/follow-ups.md`, the Done log and its check go, a word limit | Owner, 2026-11-28, revision 1 ("Approve"), with decisions on the home of the follow-ups, the Done log, a 2,000-word limit and the link in D66 (Q1 A to Q4 A); owner, 2026-11-29, revision 2, with 8 build answers (the moved rows, DQ-578, the review records, the default, the red run, the top text, the old ledger rows); owner, 2026-11-29, revision 3, with 5 answers on the rule texts (exact words, other PR states, the next push, the ledger top line, exact words in later briefs); revision 4 (2026-11-30, owner answers "1A. 2A.": a ready-check rule for open owner items; Now and Next stay for now), approved 2026-11-30 ("Ok") |
 | `status-slim-record-rows.md` | Design item 11 of `status-slim.md`: the rows of "Waiting on the owner" give only links to their sources | Owner, 2026-11-30, revision 5 ("D"), revision 6 ("links only"; its tests: "tests ok") |
+| `decision-words.md` | A rule for plans: write each owner decision in words, and a label only after the words | Owner, 2026-11-29, revision 2: approved as the advisor recommended (the rule text, the ledger form stays, new and changed text only); owner, 2026-12-01: five answers on the end of the review of #162; owner, 2026-12-01, revision 3: the answer on a red `audit` replaced by `decision-words-cross-spawn.md` |
+| `decision-words-cross-spawn.md` | Fix the critical cross-spawn advisory in PR #162 with a pnpm override | Owner, 2026-12-01, revision 1: approved (the fix in this PR; a Codex worker with npm registry access to install, update, audit and read package metadata; two new reviewer sessions; the advisor as the judge; `audit` again at the merge) |
 
 If the task names a plan, open it. Otherwise, find the slice in [status.md](../status.md), then open its plan.
 For current behaviour, read the owning documents.
