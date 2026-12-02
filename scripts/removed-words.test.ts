@@ -117,6 +117,72 @@ it("prints nothing for a selected unchanged file", () => {
   });
 });
 
+it.each(["docs", ".", "docs/"])("rejects folder path %s", (path) => {
+  withRepo((cwd) => {
+    const base = snapshot(cwd, { [LEDGER]: `${ROW}\n`, [PLAN]: "Old plan.\n" });
+    const head = snapshot(cwd, { [LEDGER]: "| DQ-001 | Keep facts |\n", [PLAN]: "Plan.\n" });
+    const result = cli(["--base", base, "--head", head, path], { cwd });
+    expect(result, "folder rejection has no output").toEqual({
+      status: 1,
+      stdout: "",
+      stderr: `records:removed-words: path is a folder: ${path}\n`,
+    });
+  });
+});
+
+it("rejects a path that is a file at the base and a folder at the head", () => {
+  withRepo((cwd) => {
+    const base = snapshot(cwd, { [PLAN]: "Old plan.\n" });
+    rmSync(join(cwd, PLAN));
+    mkdirSync(join(cwd, PLAN));
+    const head = snapshot(cwd, { [`${PLAN}/part.md`]: "New plan.\n" });
+    const result = cli(["--base", base, "--head", head, PLAN], { cwd });
+    expect(result, "folder at one commit prevents comparison").toEqual({
+      status: 1,
+      stdout: "",
+      stderr: `records:removed-words: path is a folder: ${PLAN}\n`,
+    });
+  });
+});
+
+it.each(["docs/plans/typo.md", "docs/plans/*.md"])("rejects missing file path %s", (path) => {
+  withRepo((cwd) => {
+    const base = snapshot(cwd, { [LEDGER]: `${ROW}\n`, [PLAN]: "Old plan.\n" });
+    const head = snapshot(cwd, { [LEDGER]: "| DQ-001 | Keep facts |\n", [PLAN]: "Plan.\n" });
+    const result = cli(["--base", base, "--head", head, path], { cwd });
+    expect(result, "missing path rejection has no output").toEqual({
+      status: 1,
+      stdout: "",
+      stderr: `records:removed-words: path names no file at either commit: ${path}\n`,
+    });
+  });
+});
+
+it("finds a base-only file with spaces in its name", () => {
+  withRepo((cwd) => {
+    const path = "docs/plans/old plan.md";
+    const base = snapshot(cwd, { [path]: "Old plan.\n" });
+    rmSync(join(cwd, path));
+    const head = snapshot(cwd, {});
+    expect(compare({ cwd, base, head, files: [path] }), "base-only file is compared").toBe(
+      `${path}\n  Old plan.\n`,
+    );
+  });
+});
+
+it("finds a head-only file", () => {
+  withRepo((cwd) => {
+    const base = snapshot(cwd, {});
+    const head = snapshot(cwd, { [PLAN]: "New plan.\n" });
+    const result = cli(["--base", base, "--head", head, PLAN], { cwd });
+    expect(result, "head-only file is accepted without removed runs").toEqual({
+      status: 0,
+      stdout: "",
+      stderr: "",
+    });
+  });
+});
+
 it("prints nothing for a deleted file that contains only whitespace", () => {
   withRepo((cwd) => {
     const base = snapshot(cwd, { [PLAN]: "   \n" });
