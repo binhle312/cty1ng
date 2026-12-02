@@ -417,23 +417,23 @@ it("requires a home open at the base that closes at the head", () => {
 function withRepo(run: (cwd: string) => void): void {
   const cwd = mkdtempSync(join(tmpdir(), "check-pr-body-"));
   try {
-    git(cwd, "init", "-q");
-    git(cwd, "config", "user.name", "PR body test");
-    git(cwd, "config", "user.email", "pr-body@example.invalid");
+    git({ cwd, args: ["init", "-q"] });
+    git({ cwd, args: ["config", "user.name", "PR body test"] });
+    git({ cwd, args: ["config", "user.email", "pr-body@example.invalid"] });
     run(cwd);
   } finally {
     rmSync(cwd, { recursive: true, force: true });
   }
 }
 
-function git(cwd: string, ...args: string[]): string {
+function git({ cwd, args }: { cwd: string; args: string[] }): string {
   return execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
 }
 
 function commit({ cwd, message }: { cwd: string; message: string }): string {
-  git(cwd, "add", ".");
-  git(cwd, "commit", "-qm", message);
-  return git(cwd, "rev-parse", "HEAD");
+  git({ cwd, args: ["add", "."] });
+  git({ cwd, args: ["commit", "-qm", message] });
+  return git({ cwd, args: ["rev-parse", "HEAD"] });
 }
 
 function cli(
@@ -473,7 +473,7 @@ it("lists the old path of a renamed file", () => {
     );
     writeFileSync(join(cwd, "old.txt"), "move this text\n");
     const base = commit({ cwd, message: "add home at old path" });
-    git(cwd, "mv", "old.txt", "new.txt");
+    git({ cwd, args: ["mv", "old.txt", "new.txt"] });
     const head = commit({ cwd, message: "rename file" });
     writeFileSync(join(cwd, "body.md"), "");
     expect(cli(flags("body.md", { base, head }), { cwd }), "rename counts old path").toEqual({
@@ -490,7 +490,7 @@ it("searches head lessons for a cited ID", () => {
     const lesson = "docs/lessons-learned/earlier.md";
     writeFileSync(join(cwd, lesson), "earlier fix: DQ-854");
     const base = commit({ cwd, message: "add the lesson" });
-    git(cwd, "rm", "-q", lesson);
+    git({ cwd, args: ["rm", "-q", lesson] });
     const head = commit({ cwd, message: "remove the lesson" });
     writeFileSync(
       join(cwd, "body.md"),
@@ -559,8 +559,8 @@ it("reports an unreadable body file", () => {
 
 it.each(["short SHA", "HEAD"])("accepts a full gate SHA with --head %s", (revision) => {
   withRepo((cwd) => {
-    git(cwd, "commit", "--allow-empty", "-qm", "initial commit");
-    const sha = git(cwd, "rev-parse", "HEAD");
+    git({ cwd, args: ["commit", "--allow-empty", "-qm", "initial commit"] });
+    const sha = git({ cwd, args: ["rev-parse", "HEAD"] });
     const short = sha.slice(0, 8);
     const head = revision === "HEAD" ? revision : short;
     writeFileSync(join(cwd, "body.md"), `Gates at \`${sha}\`\n`);
@@ -575,8 +575,8 @@ it.each(["short SHA", "HEAD"])("accepts a full gate SHA with --head %s", (revisi
 
 it.each(["base", "head"])("reports an unknown --%s revision", (flag) => {
   withRepo((cwd) => {
-    git(cwd, "commit", "--allow-empty", "-qm", "initial commit");
-    const sha = git(cwd, "rev-parse", "HEAD");
+    git({ cwd, args: ["commit", "--allow-empty", "-qm", "initial commit"] });
+    const sha = git({ cwd, args: ["rev-parse", "HEAD"] });
     writeFileSync(join(cwd, "body.md"), "");
     const args = flags("body.md", {
       base: flag === "base" ? "unknown-revision" : sha,
@@ -608,7 +608,10 @@ it("reports a Git show failure for a listed ledger file", () => {
     writeFileSync(join(cwd, LEDGER), issue(854));
     const head = commit({ cwd, message: "add ledger" });
     const object = `${head}:${LEDGER}`;
-    expect(git(cwd, "ls-tree", "--name-only", head, "--", LEDGER), "ledger at head").toBe(LEDGER);
+    expect(
+      git({ cwd, args: ["ls-tree", "--name-only", head, "--", LEDGER] }),
+      "ledger at head",
+    ).toBe(LEDGER);
     writeFileSync(join(cwd, "body.md"), "");
     const env = gitOverride({
       cwd,
@@ -624,11 +627,11 @@ it("reports a Git show failure for a listed ledger file", () => {
 });
 
 function unrelatedCommits(cwd: string): { base: string; head: string } {
-  git(cwd, "commit", "--allow-empty", "-qm", "base history");
-  const base = git(cwd, "rev-parse", "HEAD");
-  git(cwd, "checkout", "-q", "--orphan", "other");
-  git(cwd, "commit", "--allow-empty", "-qm", "head history");
-  return { base, head: git(cwd, "rev-parse", "HEAD") };
+  git({ cwd, args: ["commit", "--allow-empty", "-qm", "base history"] });
+  const base = git({ cwd, args: ["rev-parse", "HEAD"] });
+  git({ cwd, args: ["checkout", "-q", "--orphan", "other"] });
+  git({ cwd, args: ["commit", "--allow-empty", "-qm", "head history"] });
+  return { base, head: git({ cwd, args: ["rev-parse", "HEAD"] }) };
 }
 
 it("reports a Git diff failure for unrelated commits", () => {
@@ -646,8 +649,8 @@ it("reports a Git diff failure for unrelated commits", () => {
 
 it("reports a Git failure to list head lessons", () => {
   withRepo((cwd) => {
-    git(cwd, "commit", "--allow-empty", "-qm", "initial commit");
-    const head = git(cwd, "rev-parse", "HEAD");
+    git({ cwd, args: ["commit", "--allow-empty", "-qm", "initial commit"] });
+    const head = git({ cwd, args: ["rev-parse", "HEAD"] });
     writeFileSync(join(cwd, "body.md"), "");
     const env = gitOverride({
       cwd,
@@ -664,8 +667,8 @@ it("reports a Git failure to list head lessons", () => {
 
 it("runs the documented pnpm command without a delimiter", () => {
   withRepo((cwd) => {
-    git(cwd, "commit", "--allow-empty", "-qm", "initial commit");
-    const head = git(cwd, "rev-parse", "HEAD");
+    git({ cwd, args: ["commit", "--allow-empty", "-qm", "initial commit"] });
+    const head = git({ cwd, args: ["rev-parse", "HEAD"] });
     const body = join(cwd, "body.md");
     writeFileSync(body, "");
     const result = spawnSync("pnpm", ["check:pr-body", ...flags(body, { base: head })], {

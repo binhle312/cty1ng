@@ -12,16 +12,16 @@ const PLAN = "docs/plans/example.md";
 const OTHER_PLAN = "docs/plans/other.md";
 const ROW = "| DQ-001 | Keep these facts |";
 
-function git(cwd: string, ...args: string[]): string {
+function git({ cwd, args }: { cwd: string; args: string[] }): string {
   return execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
 }
 
 function withRepo(run: (cwd: string) => void): void {
   const cwd = mkdtempSync(join(tmpdir(), "removed-words-test-"));
   try {
-    git(cwd, "init", "-q");
-    git(cwd, "config", "user.name", "Removed words test");
-    git(cwd, "config", "user.email", "removed-words@example.invalid");
+    git({ cwd, args: ["init", "-q"] });
+    git({ cwd, args: ["config", "user.name", "Removed words test"] });
+    git({ cwd, args: ["config", "user.email", "removed-words@example.invalid"] });
     mkdirSync(join(cwd, "docs", "plans"), { recursive: true });
     run(cwd);
   } finally {
@@ -31,9 +31,9 @@ function withRepo(run: (cwd: string) => void): void {
 
 function snapshot(cwd: string, files: Record<string, string>): string {
   for (const [path, text] of Object.entries(files)) writeFileSync(join(cwd, path), text);
-  git(cwd, "add", "-A");
-  git(cwd, "commit", "--allow-empty", "-qm", "snapshot");
-  return git(cwd, "rev-parse", "HEAD");
+  git({ cwd, args: ["add", "-A"] });
+  git({ cwd, args: ["commit", "--allow-empty", "-qm", "snapshot"] });
+  return git({ cwd, args: ["rev-parse", "HEAD"] });
 }
 
 function cli(args: string[], options: { cwd?: string; env?: NodeJS.ProcessEnv } = {}) {
