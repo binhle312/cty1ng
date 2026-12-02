@@ -23,6 +23,7 @@ export const OWNED_MARKER = "written by `pnpm records:counts`";
 
 const PULL_LINK = "https://github.com/binhle312/cty1ng/pull";
 const ISSUE_ROW = /^\| DQ-(\d+) \|/;
+const ISSUE_STATE_COLUMN = 6;
 const ISSUE_FIX_COLUMN = 8;
 const STATES = ["open", "partial", "fixed", "dropped", "withdrawn", "unknown"] as const;
 type State = (typeof STATES)[number];
@@ -109,6 +110,10 @@ function tablesWithHeader(input: { files: readonly LedgerFile[]; header: string 
   return tables;
 }
 
+function readIssueState(cells: readonly string[]): State | undefined {
+  return STATES.find((state) => state === cells[ISSUE_STATE_COLUMN]);
+}
+
 function parseIssue(input: { path: string; line: string }): Issue | undefined {
   const match = ISSUE_ROW.exec(input.line);
   if (match === null) return undefined;
@@ -121,7 +126,7 @@ function parseIssue(input: { path: string; line: string }): Issue | undefined {
     milestone: (cells[1] ?? "").split(/[\s/]/)[0] ?? "",
     discoveryPr: numberOf(/\/ #(\d+) \//.exec(cells[2] ?? "")?.[1]),
     foundNamesPr: /#\d/.test(cells[2] ?? ""),
-    state: STATES.find((state) => state === cells[6]),
+    state: readIssueState(cells),
     fix: cells[ISSUE_FIX_COLUMN] ?? "",
     escaped: /escaped: yes/.test(last) ? "yes" : recorded ? "no" : "unrecorded",
   };
@@ -532,7 +537,7 @@ function answerProblems(files: readonly LedgerFile[], lessons: readonly LedgerFi
       const id = numberOf(ISSUE_ROW.exec(line)?.[1]);
       if (id === undefined) return [];
       const cells = cellsOf(line);
-      if (cells.slice(3).includes("withdrawn")) return [];
+      if (readIssueState(cells) === "withdrawn") return [];
       const cell = cells[ISSUE_FIX_COLUMN] ?? "";
       if (id >= OLD_FORM.first && id <= OLD_FORM.last && !OLD_ANSWER.test(cell))
         return [
