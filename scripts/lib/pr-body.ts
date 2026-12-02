@@ -183,8 +183,8 @@ function homesProblems(lines: BodyLine[], input: Input): string[] {
     const issues = readIssues(files);
     const fixes = new Map(issues.map(({ id, fix }) => [id, fix]));
     for (const issue of issues.filter(isOpen)) {
-      const path = homePath(issue.id, fixes);
-      if (path !== undefined && changed.has(path)) due.set(issue.id, path);
+      const path = matchingHomePath({ id: issue.id, fixes, changed });
+      if (path !== undefined) due.set(issue.id, path);
     }
   }
   for (const [id, path] of [...due].sort(([a], [b]) => a - b)) {
@@ -195,16 +195,27 @@ function homesProblems(lines: BodyLine[], input: Input): string[] {
   return problems;
 }
 
-function homePath(id: number, fixes: ReadonlyMap<number, string>): string | undefined {
+function matchingHomePath({
+  id,
+  fixes,
+  changed,
+}: {
+  id: number;
+  fixes: ReadonlyMap<number, string>;
+  changed: ReadonlySet<string>;
+}): string | undefined {
   const seen = new Set<number>();
-  while (!seen.has(id)) {
-    seen.add(id);
-    const fix = fixes.get(id) ?? "";
-    const path = /\bnext PR that changes `([^`]+)`/.exec(fix)?.[1];
-    if (path !== undefined) return path;
-    const reference = /\bHome: as DQ-(\d+)\b/.exec(fix)?.[1];
-    if (reference === undefined) return undefined;
-    id = Number(reference);
+  const pending = [id];
+  for (const candidate of pending) {
+    if (seen.has(candidate)) continue;
+    seen.add(candidate);
+    const fix = fixes.get(candidate) ?? "";
+    for (const [, path] of fix.matchAll(/\bnext PR that changes `([^`]+)`/g)) {
+      if (path !== undefined && changed.has(path)) return path;
+    }
+    for (const [, reference] of fix.matchAll(/\bHome: as DQ-(\d+)\b/g)) {
+      if (reference !== undefined) pending.push(Number(reference));
+    }
   }
   return undefined;
 }

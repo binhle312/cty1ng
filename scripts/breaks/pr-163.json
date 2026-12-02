@@ -1053,6 +1053,16 @@
     },
     {
       "file": "scripts/check-pr-body.test.ts",
+      "name": "requires a home whose second path is changed",
+      "reason": "test first: red at 996e817"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "requires a home that follows a row whose second path is changed",
+      "reason": "test first: red at 996e817"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
       "name": "requires an unnamed open home for a changed path",
       "reason": "test first: red run in the PR"
     },
