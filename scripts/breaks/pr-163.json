@@ -1284,12 +1284,12 @@
     {
       "file": "scripts/lib/fake-git.test.ts",
       "name": "rejects a cwd that contains the PATH delimiter",
-      "reason": "red at bd7dfea"
+      "reason": "test first: red run in the PR"
     },
     {
       "file": "scripts/lib/fake-git.test.ts",
       "name": "rejects an exit code outside the integer range 1 to 255",
-      "reason": "red at 36eb7c5"
+      "reason": "test first: red run in the PR"
     },
     {
       "file": "scripts/lib/fake-git.test.ts",
