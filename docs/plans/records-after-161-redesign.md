@@ -9,6 +9,7 @@ Approval: owner, 2026-12-02, revision 3 (the section "Owner decisions (2026-12-0
 Approval: owner, 2026-12-02, revision 4 (the tests of the failure paths of the removed-words command and the message for a path outside the repository: the section "Owner decisions (2026-12-02)" and T3-1): "Q9b-1: A", "Q9b-2: C" (Q9b of the #163 page)
 Approval: owner, 2026-12-02, revision 5 (the section "Owner decisions (2026-12-02)" and T3-1; the labels of the section "Owner decisions (2026-12-01)" move after the words, plans rule 9): "All A" (Q10, Q12 and Q13 of the second #163 page)
 Approval: owner, 2026-12-03, revision 6 (the section "Owner decisions (2026-12-03)"): "All A" (Q14, Q15 and Q16 of the third #163 page)
+Approval: owner, 2026-12-03, revision 7 (two more lines of the section "Owner decisions (2026-12-03)"): "Q18: A", "Q19: A" (the fourth #163 page)
 
 ## Owner decisions (2026-12-01)
 
@@ -43,6 +44,8 @@ The owner's answers to the #163 page: "For your questions: all A" (Q1 to Q6), th
 
 - The fix `1143a91` of the home search of `pnpm check:pr-body`, with its tests in `996e817`, is the redesign of the cause "a reader takes the first item where a cell can hold several items". DQ-854 had the same cause, and `b70bf90` fixed its answer parser. Not claimed: that no other reader has this defect. (Q14 A) The check does not refuse a second "Defect and review fixes" section; the lead agent put that case in the follow-ups row of the Markdown reader.
 - Plans rule 6 is the redesign of the cause "a build changes the approved design with no approval first". DQ-783 of #136 had the same cause. Its other cases in #163: the lessons read at the head only (fixed by `89d47f8`) and the two refusals of the fake Git helper that the lead agent's fix brief asked for (approved after the build as revision 2 of [records-after-161-fake-git.md](records-after-161-fake-git.md)). (Q15 A, Q16 A)
+- The fake Git helper did not make sure that the system runs its fake from the folder that the test gave. `55427bc` fixed the first case (a `cwd` with ":"); round 2 found two more (a link followed by `..`, and an old file `git` that is not executable). The fix of the worker, `5d086d6` to `3f0114a` (the real path of `cwd` and the mode of the fake file, with their two tests), is the redesign, approved after the build as revision 3 of the fake Git plan. (Q18 A)
+- The refusal of an exit code outside 1 to 255 (`ef57b86`, its test red at `36eb7c5`) is the redesign of the cause "a fake takes a value that the system changes with no error, so the test can pass on another path", the cause of the lesson `fake-answers-match-the-api.md` (PR #59). (Q19 A)
 
 ## Goal
 1. A PR with no milestone keeps its same-cause answers in the third column of its "Defect and review fixes" table, and `pnpm check:pr-body` checks them as `pnpm records:counts` checks a ledger row. Not claimed: the check does not judge whether the search words are wide enough, or whether the text is true; the reviewer does.
