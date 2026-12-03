@@ -1295,6 +1295,11 @@
       "file": "scripts/lib/fake-git.test.ts",
       "name": "rejects a symlink cwd whose real path contains the PATH delimiter",
       "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/lib/fake-git.test.ts",
+      "name": "uses the fake when cwd already has a non-executable git file",
+      "reason": "test first: red run in the PR"
     }
   ]
 }

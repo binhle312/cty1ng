@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { realpathSync, writeFileSync } from "node:fs";
+import { closeSync, fchmodSync, openSync, realpathSync, writeFileSync } from "node:fs";
 import { delimiter, join, resolve } from "node:path";
 
 const MIN_FAILURE_EXIT_CODE = 1;
@@ -69,7 +69,13 @@ export function fakeGitEnv({ cwd, operation, operand, action }: FakeGitOptions):
   const realGit = resolve(
     execFileSync("sh", ["-c", "command -v git"], { encoding: "utf8" }).trimEnd(),
   );
-  writeFileSync(join(directory, "git"), fakeGit, { mode: 0o755 });
+  const file = openSync(join(directory, "git"), "w");
+  try {
+    writeFileSync(file, fakeGit);
+    fchmodSync(file, 0o755);
+  } finally {
+    closeSync(file);
+  }
   return {
     ...process.env,
     PATH: [directory, process.env.PATH].join(delimiter),
