@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { writeFileSync } from "node:fs";
+import { realpathSync, writeFileSync } from "node:fs";
 import { delimiter, join, resolve } from "node:path";
 
 const MIN_FAILURE_EXIT_CODE = 1;
@@ -48,7 +48,8 @@ exec "$REAL_GIT" "$@"
 `;
 
 export function fakeGitEnv({ cwd, operation, operand, action }: FakeGitOptions): NodeJS.ProcessEnv {
-  const directory = resolve(cwd);
+  // The native resolver follows symlinks before it applies `..`.
+  const directory = realpathSync.native(cwd);
   if (directory.includes(delimiter)) {
     throw new Error(
       `fakeGitEnv: cwd ${JSON.stringify(directory)} contains the PATH delimiter ${JSON.stringify(delimiter)}`,
