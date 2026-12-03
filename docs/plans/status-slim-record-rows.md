@@ -9,6 +9,7 @@ Checkpoint: plan (an `AGENTS.md` §9 redesign: its own plan and test strategy, a
 Approval: owner, 2026-11-30, revision 5: "D" (after the exact text of option D was shown: the rule, the 7 rows, the change of design item 10 and the tests).
 Approval: owner, 2026-11-30, revision 6: "links only" (after the outside review of the build of revision 5 found that three quoted rows dropped a part of their source, and the exact text of links only was shown: the rule line, the 7 rows and the change of design item 10). The test strategy of revision 6 (T1 to T6 below) was not shown before that answer.
 Approval: owner, 2026-11-30, revision 6 test strategy: "tests ok" (after T1 to T6 were shown in short words).
+Approval: owner, 2026-11-30, revision 7: "A yes" (the Review section; recorded 2026-12-01, after the merge; [status-slim.md](status-slim.md), section "Owner decisions (2026-11-30 and 2026-12-01, recorded after the merge)").
 
 ## The cause
 
@@ -20,7 +21,7 @@ decision).
 
 ## Design (revision 6)
 
-Revision 5 quoted each open item (built in `7b36220`). The outside review found that three quotes
+Revision 5 quoted each open item. The outside review found that three quotes
 dropped a part of their source (the #131, #137 and #161 rows), the same cause. Revision 6: a row
 gives only links, so the writer chooses no text.
 
@@ -40,8 +41,7 @@ gives only links, so the writer chooses no text.
 
 3. Design item 10 of [status-slim.md](status-slim.md), bullet 2: the row has only links to the
    sources (this file).
-4. The lead agent makes the change: in `pull-request.md`, 1 added and 2 removed lines against
-   `7b36220`; 1 added line against `1628da1` (5 against `233cec4`, with design item 10).
+4. The lead agent makes the change in `pull-request.md`.
 
 ## Test strategy
 
@@ -66,7 +66,9 @@ id).
 ## Review
 
 Two new outside reviewers (Opus 5.5 high; GPT-6.2 Astra high, read-only) review the commits as new
-work, rounds 1 and 2 (`docs/workflows/merge-bar.md`). Then a complete review of the final head.
+work, rounds 1 and 2 (`docs/workflows/merge-bar.md`). Then a complete review. Revision 7 (answer A):
+that complete review reads the head before one last commit that only adds rows to `docs/follow-ups.md`;
+that commit and the PR description get one narrow check, not a new complete review.
 
 ## Risks
 

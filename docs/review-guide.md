@@ -101,12 +101,12 @@ A reviewer's recommendation is not approval of that change.
 For each earlier finding, report **fixed**, **partial**, **open**, or **withdrawn**, with the supporting evidence.
 Check the fix and the paths it affects. A new commit or a passing test alone does not close the finding.
 Apply the [root cause principle](../.agents/skills/principle-fix-root-cause/SKILL.md)
-to the search in the "Same cause" answer of each ledger row of the PR. Independently check one further plausible path.
+to the search in the "Same cause" answer of each ledger row of the PR, or of each row of its `Defect and review fixes` table for a PR with no milestone. Independently check one further plausible path.
 Report a missed path as a new finding with the same cause.
 Check the "Same cause as an earlier fix?" answer of each row. A repeated cause with no owner's decision is a finding.
 So is a redesign with no plan that the owner approved. So is a redesign in a new PR, not in the PR that found the issue ([AGENTS.md §9](../AGENTS.md#9-definition-of-done-every-pr)).
 Check that the fix record names the general rule and the search of old fixes ([bug fix, step 2](workflows/bug-fix.md)).
-Check that each ledger row and round row of the PR is true: its state, commit, test and source. A
+Check that each ledger row and round row of the PR is true: its state, commit, test and source; for a PR with no milestone, each row of its `Defect and review fixes` table: its commit and its answer, and that each finding of the reviews has a row there. A
 count that `pnpm records:counts` writes is not a finding: CI checks it (owner, 2026-11-18, q4 Q3 A).
 The search covers earlier PRs: "the first fix of this PR" is not an answer to "Same cause as an earlier fix?".
 For a claim that was bigger than its proof, check that the fix made the claim smaller. A fix that keeps the
@@ -128,5 +128,6 @@ Give each finding one severity and one reason, from [the merge bar](workflows/me
 
 **Complete when:** each finding has a severity and a disposition, and a complete review of the final head has no open P1 or P2.
 For a P3 PR, the merge bar says which rounds make that review ([when the review of a P3 PR ends](workflows/merge-bar.md#when-the-review-of-a-p3-pr-ends)).
+A plan that the owner approved can replace "a complete review of the final head" for its PR ([planning.md, Plan](workflows/planning.md#plan)).
 
 Origin: [the PR #57 review lesson](lessons-learned/review-contract-boundaries.md).

@@ -7,11 +7,24 @@
 // so a move of rows to another file changes nothing here.
 
 export type LedgerFile = { path: string; text: string };
+export const LEDGER_FILES = [
+  "docs/delivery-quality.md",
+  "docs/delivery-quality-archive.md",
+] as const;
+export const LESSONS_DIR = "docs/lessons-learned";
+
+export function isLessonPath(path: string): boolean {
+  return (
+    path.startsWith(LESSONS_DIR + "/") && /^[^/]+\.md$/.test(path.slice(LESSONS_DIR.length + 1))
+  );
+}
 
 export const OWNED_MARKER = "written by `pnpm records:counts`";
 
 const PULL_LINK = "https://github.com/binhle312/cty1ng/pull";
 const ISSUE_ROW = /^\| DQ-(\d+) \|/;
+const ISSUE_STATE_COLUMN = 6;
+const ISSUE_FIX_COLUMN = 8;
 const STATES = ["open", "partial", "fixed", "dropped", "withdrawn", "unknown"] as const;
 type State = (typeof STATES)[number];
 
@@ -30,6 +43,7 @@ type Issue = {
   // The discovery cell names a PR (`#N`), in the form `/ #N /` or not.
   foundNamesPr: boolean;
   state: State | undefined;
+  fix: string;
   escaped: "yes" | "no" | "unrecorded";
 };
 
@@ -45,7 +59,7 @@ type Ledger = {
 };
 
 // The cells of a Markdown table line, split at each `|` that is not escaped.
-function cellsOf(line: string): string[] {
+export function cellsOf(line: string): string[] {
   return line
     .trim()
     .replace(/^\|/, "")
@@ -96,6 +110,10 @@ function tablesWithHeader(input: { files: readonly LedgerFile[]; header: string 
   return tables;
 }
 
+function readIssueState(cells: readonly string[]): State | undefined {
+  return STATES.find((state) => state === cells[ISSUE_STATE_COLUMN]);
+}
+
 function parseIssue(input: { path: string; line: string }): Issue | undefined {
   const match = ISSUE_ROW.exec(input.line);
   if (match === null) return undefined;
@@ -108,7 +126,8 @@ function parseIssue(input: { path: string; line: string }): Issue | undefined {
     milestone: (cells[1] ?? "").split(/[\s/]/)[0] ?? "",
     discoveryPr: numberOf(/\/ #(\d+) \//.exec(cells[2] ?? "")?.[1]),
     foundNamesPr: /#\d/.test(cells[2] ?? ""),
-    state: cells.slice(3).find((cell): cell is State => STATES.some((state) => state === cell)),
+    state: readIssueState(cells),
+    fix: cells[ISSUE_FIX_COLUMN] ?? "",
     escaped: /escaped: yes/.test(last) ? "yes" : recorded ? "no" : "unrecorded",
   };
 }
@@ -131,6 +150,21 @@ function registerPr(row: Row): number | undefined {
   return numberOf(/^\[#(\d+)\]/.exec(row.cells[0] ?? "")?.[1]);
 }
 
+export function hasMilestone(files: readonly LedgerFile[], pr: number): boolean {
+  const rows = tablesWithHeader({
+    files: files.filter((file) => file.path === LEDGER_FILES[0]),
+    header: TABLES.register.header,
+  }).flatMap((table) => table.rows);
+  const row = rows.find((candidate) => registerPr(candidate) === pr);
+  return row !== undefined && !(row.cells[1] ?? "").startsWith("No milestone");
+}
+
+export function readIssues(files: readonly LedgerFile[]): Issue[] {
+  return files.flatMap((file) =>
+    file.text.split("\n").flatMap((line) => parseIssue({ path: file.path, line }) ?? []),
+  );
+}
+
 function readLedger(files: readonly LedgerFile[]): { ledger?: Ledger; problems: string[] } {
   const problems: string[] = [];
   const found = Object.values(TABLES).map((table) => {
@@ -149,9 +183,7 @@ function readLedger(files: readonly LedgerFile[]): { ledger?: Ledger; problems: 
   const [milestones, register] = found;
   if (problems.length > 0 || milestones === undefined || register === undefined)
     return { problems };
-  const issues = files.flatMap((file) =>
-    file.text.split("\n").flatMap((line) => parseIssue({ path: file.path, line }) ?? []),
-  );
+  const issues = readIssues(files);
   const rounds = new Map<number, number>();
   for (const table of tablesWithHeader({ files, header: ROUND_HEADER }))
     for (const row of table.rows) {
@@ -174,7 +206,7 @@ function openCell(issues: readonly Issue[]): string {
   return `${total} (${parts.map((part) => `${part.count} \`${part.state}\``).join(", ")})`;
 }
 
-function isOpen(issue: Issue): boolean {
+export function isOpen(issue: Issue): boolean {
   return issue.state === "open" || issue.state === "partial";
 }
 
@@ -346,10 +378,14 @@ const FIRST_SEARCHED_ID = 853;
 const OLD_ANSWER = /Same cause: (yes|no) \(search: (?:[^|\\]|\\.)+?: (?:[^|\\]|\\.)+\)/;
 // `Same cause: no (search: `<pattern>`: <hits>)`, or `yes (… <hits>; §9: <step>)`. The hits have
 // no `;` or `)`.
-const ANSWER = /Same cause: (yes|no) \(search: `([^`]*)`: ([^;)]*)(\)|; §9: )/;
+const ANSWER_MARKER = "Same cause:";
+const ANSWER_PATTERN = /^ (yes|no) \(search: `([^`]*)`/;
+const HITS_START = ": ";
+const HITS = /^([^;)]*)([;)]|$)/;
+const STEP_START = " §9: ";
 const STEPS = [
-  /^owner, \d{4}-\d{2}-\d{2}, [\w-]+ Q\d+ [A-Z]\)/,
-  /^proposal DQ-(\d+)\)/,
+  /^owner, (?<date>\d{4}-\d{2}-\d{2}), [^,;()\s][^,;()\r\n]* Q\d+[a-z]? [A-Z]\)/,
+  /^proposal DQ-(?<proposal>\d+)\)/,
   /^fixed answer \(AGENTS\.md §9, owner 2026-11-11\)\)/,
 ];
 const STEP_HINT =
@@ -359,8 +395,9 @@ const STEP_HINT =
 export function patternProblem(pattern: string): string | undefined {
   if (pattern.trim() === "") return "it is empty";
   if (/\\[A-Za-z0-9]/.test(pattern)) return "it has a backslash before a letter or a digit";
-  if (pattern.includes("[[")) return 'it has "[["';
-  if (pattern.includes("(?")) return 'it has "(?"';
+  for (const token of ["[[", "(?", "+?", "*?", "??", "{,", "[:", "[^]"]) {
+    if (pattern.includes(token)) return `it has "${token}"`;
+  }
   try {
     new RegExp(pattern, "i");
   } catch {
@@ -386,17 +423,25 @@ export function searchLines(pattern: string, files: readonly LedgerFile[]): Hit[
 }
 
 type SearchedRow = {
-  where: string;
-  answer: RegExpExecArray;
-  row: { path: string; line: number; cell: string; id: number };
+  row:
+    | { kind: "ledger"; path: string; line: number; cell: string; id: number }
+    | { kind: "pr-body"; line: number; cell: string };
   // The files that the pattern reads, and the ids of the ledger rows.
   searched: readonly LedgerFile[];
   ids: ReadonlySet<number>;
 };
 
-function searchProblems(input: SearchedRow): string[] {
-  const { where, answer, row, searched, ids } = input;
-  const [, word, written = "", cited = "", end = ""] = answer;
+type Answer = { written: string; cited: string; yes: boolean; step: RegExpExecArray | undefined };
+
+function isCalendarDate(date: string): boolean {
+  const instant = new Date(`${date}T00:00:00Z`);
+  return !Number.isNaN(instant.getTime()) && instant.toISOString().startsWith(`${date}T`);
+}
+
+function searchProblems(input: SearchedRow & { where: string }, answer: Answer): string[] {
+  const { row, searched, ids } = input;
+  const { written, cited, yes, step } = answer;
+  const { where } = input;
   const pattern = written.replaceAll("\\|", "|");
   const why = patternProblem(pattern);
   if (why !== undefined)
@@ -404,30 +449,79 @@ function searchProblems(input: SearchedRow): string[] {
       `${where}: the search pattern \`${written}\` is not allowed: ${why} (pull-request.md).`,
     ];
   const hits = searchLines(pattern, searched).filter(
-    (hit) => hit.path !== row.path || hit.line !== row.line,
+    (hit) => row.kind !== "ledger" || hit.path !== row.path || hit.line !== row.line,
   );
+  const scope = row.kind === "ledger" ? "in no line other than this row" : "in no line";
   const problems = (cited.match(/DQ-\d+/g) ?? [])
     .filter((id) => !hits.some((hit) => new RegExp(`${id}(?!\\d)`).test(hit.text)))
     .map(
       (id) =>
-        `${where}: the search \`${written}\` finds ${id} in no line other than this row; cite only ids of its hits (owner, 2026-11-19, morning Q4 A).`,
+        `${where}: the search \`${written}\` finds ${id} ${scope}; cite only ids of its hits (owner, 2026-11-19, morning Q4 A).`,
     );
-  if (end === ")") {
-    if (word === "yes")
-      problems.push(`${where} answers yes and names no §9 step: add ${STEP_HINT}.`);
-    return problems;
-  }
-  const rest = row.cell.slice(answer.index + answer[0].length);
-  const step = STEPS.map((form) => form.exec(rest)).find((match) => match !== null);
+  if (!yes) return problems;
   if (step === undefined)
     return [...problems, `${where} answers yes and names no §9 step: add ${STEP_HINT}.`];
-  const proposal = numberOf(step[1]);
-  if (proposal === row.id)
+  const date = step.groups?.date;
+  if (date !== undefined && !isCalendarDate(date)) {
+    const location =
+      row.kind === "ledger" ? `${row.path}: the §9 step of ${dq(row.id)}` : `${where}: the §9 step`;
+    return [...problems, `${location} has the date ${date}, which is not a calendar date.`];
+  }
+  const proposal = numberOf(step.groups?.proposal);
+  if (row.kind === "ledger" && proposal === row.id && !row.cell.startsWith("Proposal:"))
     problems.push(
       `${where}: the §9 proposal ${dq(proposal)} is this row; name the row of the proposal.`,
     );
   else if (proposal !== undefined && !ids.has(proposal))
     problems.push(`${where}: the §9 proposal ${dq(proposal)} is not a row of the ledger files.`);
+  return problems;
+}
+
+export function sameCauseProblems(input: SearchedRow): string[] {
+  const { row } = input;
+  const { cell } = row;
+  const where = row.kind === "ledger" ? `${row.path}: ${dq(row.id)}` : `line ${row.line}`;
+  const form = '"Same cause: yes|no (search: `<pattern>`: <hits>)"';
+  const formProblem =
+    row.kind === "ledger"
+      ? `${where} has no ${form} in its "Fix and verification" cell (AGENTS.md §9; each row from ${dq(FIRST_SEARCHED_ID)} on).`
+      : `${where}: expected ${form} in the third cell.`;
+  const parenthesesProblem = `${where}: the hits hold "("; write the ids with no parentheses`;
+  let marker = cell.indexOf(ANSWER_MARKER);
+  if (marker === -1) return [formProblem];
+
+  const problems: string[] = [];
+  while (marker !== -1) {
+    const afterMarker = marker + ANSWER_MARKER.length;
+    const header = ANSWER_PATTERN.exec(cell.slice(afterMarker));
+    const afterPattern = afterMarker + (header?.[0].length ?? 0);
+    marker = cell.indexOf(ANSWER_MARKER, afterPattern);
+    const text = cell.slice(afterPattern, marker === -1 ? cell.length : marker);
+    if (header === null || !text.startsWith(HITS_START)) {
+      problems.push(formProblem);
+      continue;
+    }
+    const hits = HITS.exec(text.slice(HITS_START.length));
+    const [, cited = "", end = ""] = hits ?? [];
+    if (cited.includes("(")) {
+      problems.push(parenthesesProblem);
+      continue;
+    }
+    const [, word, written = ""] = header;
+    const rest = HITS_START.length + (hits?.[0].length ?? 0);
+    const yes = word === "yes";
+    const hasStep = end === ";" && text.startsWith(STEP_START, rest);
+    if (end === "" || cited.trim() === "" || (end === ";" && (!yes || !hasStep))) {
+      problems.push(formProblem);
+      continue;
+    }
+    const step = hasStep
+      ? STEPS.map((form) => form.exec(text.slice(rest + STEP_START.length))).find(
+          (match) => match !== null,
+        )
+      : undefined;
+    problems.push(...searchProblems({ ...input, where }, { written, cited, yes, step }));
+  }
   return problems;
 }
 
@@ -443,22 +537,15 @@ function answerProblems(files: readonly LedgerFile[], lessons: readonly LedgerFi
       const id = numberOf(ISSUE_ROW.exec(line)?.[1]);
       if (id === undefined) return [];
       const cells = cellsOf(line);
-      if (cells.slice(3).includes("withdrawn")) return [];
-      const cell = cells[8] ?? "";
+      if (readIssueState(cells) === "withdrawn") return [];
+      const cell = cells[ISSUE_FIX_COLUMN] ?? "";
       if (id >= OLD_FORM.first && id <= OLD_FORM.last && !OLD_ANSWER.test(cell))
         return [
           `${file.path}: ${dq(id)} has no "Same cause: yes|no (search: …)" in its "Fix and verification" cell (AGENTS.md §9; rows ${dq(OLD_FORM.first)} to ${dq(OLD_FORM.last)}).`,
         ];
       if (id < FIRST_SEARCHED_ID) return [];
-      const answer = ANSWER.exec(cell);
-      if (answer === null)
-        return [
-          `${file.path}: ${dq(id)} has no "Same cause: yes|no (search: \`<pattern>\`: <hits>)" in its "Fix and verification" cell (AGENTS.md §9; each row from ${dq(FIRST_SEARCHED_ID)} on).`,
-        ];
-      return searchProblems({
-        where: `${file.path}: ${dq(id)}`,
-        answer,
-        row: { path: file.path, line: index + 1, cell, id },
+      return sameCauseProblems({
+        row: { kind: "ledger", path: file.path, line: index + 1, cell, id },
         searched,
         ids,
       });

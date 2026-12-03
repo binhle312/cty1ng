@@ -24,6 +24,7 @@ Revision 5, 2026-11-18 (DQ-753, a same cause as DQ-356): the PR template has one
 example rows and links to it. No test: the change removes a copy, so there is nothing to compare.
 Approval: the lead agent, 2026-11-18, by the rule "one home for each fact" (DQ-152, 2026-11-09);
 q4 Q3 A does not name the template, so the owner's review is pending
+Approval: owner, 2026-12-01, revision 5: "Let follow the agreed answers." (agreed answer Q4: the template is the one home of the PR form; [status-slim.md](status-slim.md), section "Owner decisions (2026-11-30 and 2026-12-01, recorded after the merge)")
 Revision 6, 2026-11-19 (owner, 2026-11-19, morning Q4 A): the answer check reruns the search of
 each new row and checks the "Yes" rows; it reads rows from DQ-853 on (the owner's "new rows
 only"). Plan OK by the lead agent, 2026-11-19, with two of the lead agent's decisions: the third §9

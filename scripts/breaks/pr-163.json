@@ -1,0 +1,1305 @@
+{
+  "claims": [
+    {
+      "id": "DQ-854-second-answer",
+      "claim": "A malformed second answer fails after a valid answer with a marker in its pattern",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/records-counts.test.ts",
+        "name": "reports a malformed second answer"
+      },
+      "assertion": "expect(problems, \"second answer form\").toEqual([FORM])",
+      "breaks": [
+        {
+          "id": "DQ-854-second-answer-a",
+          "file": "scripts/lib/records-counts.ts",
+          "edits": [
+            {
+              "find": "marker = cell.indexOf(ANSWER_MARKER, afterPattern);",
+              "replace": "marker = -1;"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q7-marker-after-answer",
+      "claim": "A marker in text after an answer produces a form error",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/records-counts.test.ts",
+        "name": "reports a marker in text after an answer"
+      },
+      "assertion": "expect(problems, \"marker in text after the answer\").toEqual([FORM])",
+      "breaks": [
+        {
+          "id": "Q7-marker-after-answer-a",
+          "file": "scripts/lib/records-counts.ts",
+          "edits": [
+            {
+              "find": "marker = cell.indexOf(ANSWER_MARKER, afterPattern);",
+              "replace": "marker = -1;"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Q7-marker-in-owner-step",
+      "claim": "A marker in the page of an owner step makes the answer fail",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/records-counts.test.ts",
+        "name": "rejects a marker in the page of an owner step"
+      },
+      "assertion": "expect(problems, \"marker in the owner step page\").toEqual([NO_STEP, FORM])",
+      "breaks": [
+        {
+          "id": "Q7-marker-in-owner-step-a",
+          "file": "scripts/lib/records-counts.ts",
+          "edits": [
+            {
+              "find": "marker = cell.indexOf(ANSWER_MARKER, afterPattern);",
+              "replace": "marker = -1;"
+            }
+          ]
+        },
+        {
+          "id": "Q7-marker-in-owner-step-b",
+          "file": "scripts/lib/records-counts.ts",
+          "edits": [
+            {
+              "find": "const text = cell.slice(afterPattern, marker === -1 ? cell.length : marker);",
+              "replace": "const text = cell.slice(afterPattern);"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DQ-854-no",
+      "claim": "A stray closing parenthesis ends the hits in a no answer",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/records-counts.test.ts",
+        "name": "ignores an id after a stray closing parenthesis in a no answer"
+      },
+      "assertion": "expect(problems, \"no answer ends before DQ-007\").toEqual([])",
+      "breaks": [
+        {
+          "id": "DQ-854-no-a",
+          "file": "scripts/lib/records-counts.ts",
+          "edits": [
+            {
+              "find": "const HITS = /^([^;)]*)([;)]|$)/;",
+              "replace": "const HITS = /^([^;]*)([;)])/;"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DQ-854-yes",
+      "claim": "A yes that ends before its step fails",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/records-counts.test.ts",
+        "name": "reports a yes answer that ends before its step at a stray closing parenthesis"
+      },
+      "assertion": "expect(problems, \"yes answer ends before its proposal\").toEqual([NO_STEP])",
+      "breaks": [
+        {
+          "id": "DQ-854-yes-a",
+          "file": "scripts/lib/records-counts.ts",
+          "edits": [
+            {
+              "find": "const HITS = /^([^;)]*)([;)]|$)/;",
+              "replace": "const HITS = /^([^;]*)([;)])/;"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DQ-856-step",
+      "claim": "A yes rejects an unknown §9 step",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/records-counts.test.ts",
+        "name": "rejects §9 text that is none of the steps"
+      },
+      "assertion": "expect(problems, \"unknown §9 step\").toEqual([NO_STEP])",
+      "breaks": [
+        {
+          "id": "DQ-856-step-a",
+          "file": "scripts/lib/records-counts.ts",
+          "edits": [
+            {
+              "find": "  /^fixed answer \\(AGENTS\\.md §9, owner 2026-11-11\\)\\)/,",
+              "replace": "  /^fixed answer \\(AGENTS\\.md §9, owner 2026-11-11\\)\\)/,\n  /^[^)]*\\)/,"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DQ-856-owner",
+      "claim": "An owner step rejects free text",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/records-counts.test.ts",
+        "name": "rejects an owner step with free text"
+      },
+      "assertion": "expect(problems, \"owner step with free text\").toEqual([NO_STEP])",
+      "breaks": [
+        {
+          "id": "DQ-856-owner-a",
+          "file": "scripts/lib/records-counts.ts",
+          "edits": [
+            {
+              "find": "  /^owner, (?<date>\\d{4}-\\d{2}-\\d{2}), [^,;()\\s][^,;()\\r\\n]* Q\\d+[a-z]? [A-Z]\\)/,",
+              "replace": "  /^owner, [^)]*\\)/,"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DQ-863-comma",
+      "claim": "A comma in an owner page fails",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/records-counts.test.ts",
+        "name": "rejects a comma in the owner page"
+      },
+      "assertion": "expect(problems, \"comma in owner page\").toEqual([NO_STEP])",
+      "breaks": [
+        {
+          "id": "DQ-863-comma-a",
+          "file": "scripts/lib/records-counts.ts",
+          "edits": [
+            {
+              "find": "  /^owner, (?<date>\\d{4}-\\d{2}-\\d{2}), [^,;()\\s][^,;()\\r\\n]* Q\\d+[a-z]? [A-Z]\\)/,",
+              "replace": "  /^owner, (?<date>\\d{4}-\\d{2}-\\d{2}), [^;()\\s][^;()\\r\\n]* Q\\d+[a-z]? [A-Z]\\)/,"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DQ-863-length",
+      "claim": "An owner option with two letters fails",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/records-counts.test.ts",
+        "name": "rejects a two-letter owner option"
+      },
+      "assertion": "expect(problems, \"two-letter owner option\").toEqual([NO_STEP])",
+      "breaks": [
+        {
+          "id": "DQ-863-length-a",
+          "file": "scripts/lib/records-counts.ts",
+          "edits": [
+            {
+              "find": "  /^owner, (?<date>\\d{4}-\\d{2}-\\d{2}), [^,;()\\s][^,;()\\r\\n]* Q\\d+[a-z]? [A-Z]\\)/,",
+              "replace": "  /^owner, (?<date>\\d{4}-\\d{2}-\\d{2}), [^,;()\\s][^,;()\\r\\n]* Q\\d+[a-z]? [A-Z]+\\)/,"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DQ-863-case",
+      "claim": "A lowercase owner option fails",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/records-counts.test.ts",
+        "name": "rejects a lowercase owner option"
+      },
+      "assertion": "expect(problems, \"lowercase owner option\").toEqual([NO_STEP])",
+      "breaks": [
+        {
+          "id": "DQ-863-case-a",
+          "file": "scripts/lib/records-counts.ts",
+          "edits": [
+            {
+              "find": "  /^owner, (?<date>\\d{4}-\\d{2}-\\d{2}), [^,;()\\s][^,;()\\r\\n]* Q\\d+[a-z]? [A-Z]\\)/,",
+              "replace": "  /^owner, (?<date>\\d{4}-\\d{2}-\\d{2}), [^,;()\\s][^,;()\\r\\n]* Q\\d+[a-z]? [A-Za-z]\\)/,"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DQ-863-questions",
+      "claim": "Two questions joined by a comma in an owner step fail. Not claimed: two questions with no comma between them.",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/records-counts.test.ts",
+        "name": "rejects two questions joined by a comma in an owner step"
+      },
+      "assertion": "expect(problems, \"two owner questions joined by a comma\").toEqual([NO_STEP])",
+      "breaks": [
+        {
+          "id": "DQ-863-questions-a",
+          "file": "scripts/lib/records-counts.ts",
+          "edits": [
+            {
+              "find": "  /^owner, (?<date>\\d{4}-\\d{2}-\\d{2}), [^,;()\\s][^,;()\\r\\n]* Q\\d+[a-z]? [A-Z]\\)/,",
+              "replace": "  /^owner, (?<date>\\d{4}-\\d{2}-\\d{2}), [^,;()\\s][^,;()\\r\\n]* Q\\d+[a-z]? [A-Z](?:, Q\\d+[a-z]? [A-Z])?\\)/,"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "DQ-870-prefix",
+      "claim": "A self-proposal fails when other text precedes Proposal:",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/records-counts.test.ts",
+        "name": "reports a proposal that names its own row when the fix starts with other text"
+      },
+      "assertion": "expect(problems, \"self-proposal after other fix text\").toEqual([",
+      "breaks": [
+        {
+          "id": "DQ-870-prefix-a",
+          "file": "scripts/lib/records-counts.ts",
+          "edits": [
+            {
+              "find": "row.cell.startsWith(\"Proposal:\")",
+              "replace": "row.cell.includes(\"Proposal:\")"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pr-body-workflow-permissions",
+      "claim": "The workflow grants only read access to contents",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/check-pr-body.test.ts",
+        "name": "grants only read access to contents in the PR workflow"
+      },
+      "assertion": "expect(blocks, \"workflow permissions contain only contents: read\").toEqual([",
+      "breaks": [
+        {
+          "id": "pr-body-workflow-permissions-a",
+          "file": ".github/workflows/pr-body.yml",
+          "edits": [
+            {
+              "find": "permissions:\n  contents: read",
+              "replace": "permissions:\n  contents: read\n  pull-requests: write"
+            }
+          ]
+        },
+        {
+          "id": "pr-body-workflow-permissions-b",
+          "file": ".github/workflows/pr-body.yml",
+          "edits": [
+            {
+              "find": "permissions:\n  contents: read",
+              "replace": "permissions:\n  contents: read\n\n  pull-requests: write"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pr-body-workflow-credentials",
+      "claim": "The checkout step disables credential persistence",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/check-pr-body.test.ts",
+        "name": "disables credential persistence in the PR checkout step"
+      },
+      "assertion": "expect(credentials, \"checkout sets persist-credentials to false\").toEqual([",
+      "breaks": [
+        {
+          "id": "pr-body-workflow-credentials-a",
+          "file": ".github/workflows/pr-body.yml",
+          "edits": [
+            {
+              "find": "persist-credentials: false",
+              "replace": "persist-credentials: true"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pr-body-ledger-show",
+      "claim": "A failed Git show for a listed ledger file reports the commit and path",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/check-pr-body.test.ts",
+        "name": "reports a Git show failure for a listed ledger file"
+      },
+      "assertion": "expect(result, \"git show fails for a file listed by git ls-tree\").toEqual({",
+      "breaks": [
+        {
+          "id": "pr-body-ledger-show-a",
+          "file": "scripts/check-pr-body.ts",
+          "edits": [
+            {
+              "find": "if (found === \"\") return { path, text: \"\" };",
+              "replace": "if (found !== undefined) return { path, text: \"\" };"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pr-body-workflow-expression",
+      "claim": "The workflow keeps PR body expressions outside the shell script",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/check-pr-body.test.ts",
+        "name": "keeps event expressions outside workflow shell scripts"
+      },
+      "assertion": "expect(runScript(workflowText()), \"no expression in the run step\").not.toContain",
+      "breaks": [
+        {
+          "id": "pr-body-workflow-expression-a",
+          "file": ".github/workflows/pr-body.yml",
+          "edits": [
+            {
+              "find": "printf '%s' \"$BODY\" > \"$BODY_FILE\"",
+              "replace": "printf '%s' \"${{ github.event.pull_request.body }}\" > \"$BODY_FILE\""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pr-body-workflow-merge-base",
+      "claim": "A failed merge base prevents the workflow from calling pnpm",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/check-pr-body.test.ts",
+        "name": "stops the workflow before pnpm when merge-base fails"
+      },
+      "assertion": "expect(ran, \"pnpm was called after a failed merge-base\").toBe(false)",
+      "breaks": [
+        {
+          "id": "pr-body-workflow-merge-base-a",
+          "file": ".github/workflows/pr-body.yml",
+          "edits": [
+            {
+              "find": "BASE=$(git merge-base \"$BASE_TIP\" \"$HEAD\")",
+              "replace": "BASE=$(git merge-base \"$BASE_TIP\" \"$HEAD\") || true"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "removed-words-unchanged-file",
+      "claim": "A selected unchanged file produces no output",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/removed-words.test.ts",
+        "name": "prints nothing for a selected unchanged file"
+      },
+      "assertion": "expect(compare({ cwd, base, head, files: [PLAN] }), \"unchanged file has no output\").toBe(\"\")",
+      "breaks": [
+        {
+          "id": "removed-words-unchanged-file-a",
+          "file": "scripts/removed-words.ts",
+          "edits": [
+            {
+              "find": "return report({ label: path, diff });",
+              "replace": "return [path, ...report({ label: path, diff }).slice(1)];"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "removed-words-archive-move",
+      "claim": "A row that moves unchanged to the archive produces no output",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/removed-words.test.ts",
+        "name": "prints nothing when a row moves unchanged to the archive"
+      },
+      "assertion": "expect(compare({ cwd, base, head }), \"unchanged archive move has no output\").toBe(\"\")",
+      "breaks": [
+        {
+          "id": "removed-words-archive-move-a",
+          "file": "scripts/lib/removed-words.ts",
+          "edits": [
+            {
+              "find": "const headRows = ledgerRows(head);",
+              "replace": "const headRows = ledgerRows(head.slice(0, 1));"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "removed-words-new-row",
+      "claim": "A new ledger row produces no output",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/removed-words.test.ts",
+        "name": "prints nothing for a new ledger row"
+      },
+      "assertion": "expect(compare({ cwd, base, head }), \"new ledger row has no output\").toBe(\"\")",
+      "breaks": [
+        {
+          "id": "removed-words-new-row-a",
+          "file": "scripts/lib/removed-words.ts",
+          "edits": [
+            {
+              "find": "const baseRows = ledgerRows(base);\n  const headRows = ledgerRows(head);",
+              "replace": "const baseRows = ledgerRows(head);\n  const headRows = ledgerRows(base);"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "removed-words-base-only-file",
+      "claim": "An explicit file present only at the base is compared",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/removed-words.test.ts",
+        "name": "finds a base-only file with spaces in its name"
+      },
+      "assertion": "expect(result, \"base-only file is compared\").toEqual({",
+      "breaks": [
+        {
+          "id": "removed-words-base-only-file-a",
+          "file": "scripts/removed-words.ts",
+          "edits": [
+            {
+              "find": "const entries = [base, head].flatMap((commit) => {",
+              "replace": "const entries = [head].flatMap((commit) => {"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "removed-words-head-only-file",
+      "claim": "An explicit file present only at the head is accepted",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/removed-words.test.ts",
+        "name": "finds a head-only file"
+      },
+      "assertion": "expect(result, \"head-only file is accepted without removed runs\").toEqual({",
+      "breaks": [
+        {
+          "id": "removed-words-head-only-file-a",
+          "file": "scripts/removed-words.ts",
+          "edits": [
+            {
+              "find": "const entries = [base, head].flatMap((commit) => {",
+              "replace": "const entries = [base].flatMap((commit) => {"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "removed-words-git-start",
+      "claim": "The message for Git that does not start includes the spawn error",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/removed-words.test.ts",
+        "name": "reports why Git could not start"
+      },
+      "assertion": "expect(result, \"Git start failure includes the spawn error\").toEqual({",
+      "breaks": [
+        {
+          "id": "removed-words-git-start-a",
+          "file": "scripts/removed-words.ts",
+          "edits": [
+            {
+              "find": "throw new Error(`${failure}: ${result.error.message}`);",
+              "replace": "throw new Error(failure);"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "removed-words-git-signal",
+      "claim": "The message for Git stopped by a signal names the signal",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/removed-words.test.ts",
+        "name": "reports the signal that stopped Git"
+      },
+      "assertion": "expect(result, \"Git signal failure names the signal\").toEqual({",
+      "breaks": [
+        {
+          "id": "removed-words-git-signal-a",
+          "file": "scripts/removed-words.ts",
+          "edits": [
+            {
+              "find": "`signal ${result.signal}`",
+              "replace": "`exit ${result.status}`"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "removed-words-empty-base",
+      "claim": "An empty base flag reports a missing base flag",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/removed-words.test.ts",
+        "name": "reports an empty base flag"
+      },
+      "assertion": "expect(result, \"empty base reports the missing flag\").toEqual({",
+      "breaks": [
+        {
+          "id": "removed-words-empty-base-a",
+          "file": "scripts/removed-words.ts",
+          "edits": [
+            {
+              "find": "revision === undefined || revision === \"\"",
+              "replace": "revision === undefined"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "removed-words-empty-path",
+      "claim": "An empty path reports that it names no file at either commit",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/removed-words.test.ts",
+        "name": "reports an empty path as missing"
+      },
+      "assertion": "expect(result, \"empty path reports a missing file\").toEqual({",
+      "breaks": [
+        {
+          "id": "removed-words-empty-path-a",
+          "file": "scripts/removed-words.ts",
+          "edits": [
+            {
+              "find": "  if (path === \"\") throw new Error(missing);\n",
+              "replace": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "removed-words-file-trailing-slash",
+      "claim": "A file path with a trailing slash reports that it names no file at either commit",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/removed-words.test.ts",
+        "name": "reports a file path with a trailing slash as missing"
+      },
+      "assertion": "expect(result, \"file path with a trailing slash reports a missing file\").toEqual({",
+      "breaks": [
+        {
+          "id": "removed-words-file-trailing-slash-a",
+          "file": "scripts/removed-words.ts",
+          "edits": [
+            {
+              "find": "entry === undefined || directorySuffix",
+              "replace": "entry === undefined"
+            }
+          ]
+        },
+        {
+          "id": "removed-words-file-trailing-slash-b",
+          "file": "scripts/removed-words.ts",
+          "edits": [
+            {
+              "find": "if (entries.some((entry) => entry.startsWith(\"tree\\t\"))) throw new Error(folder);",
+              "replace": "if (directorySuffix || entries.some((entry) => entry.startsWith(\"tree\\t\"))) throw new Error(folder);"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "removed-words-outside-repo",
+      "claim": "The Git ls-tree failure for a path outside the repository preserves Git's diagnostic in the path's message",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/removed-words.test.ts",
+        "name": "reports Git's outside-repository diagnostic"
+      },
+      "assertion": "expect(result.stderr, \"outside path reports the Git ls-tree diagnostic\").toMatch(",
+      "breaks": [
+        {
+          "id": "removed-words-outside-repo-a",
+          "file": "scripts/removed-words.ts",
+          "edits": [
+            {
+              "find": "{ failure: `git ls-tree failed for ${commit}:${path}` },",
+              "replace": "{ failure: `git ls-tree failed for ${commit}` },"
+            }
+          ]
+        },
+        {
+          "id": "removed-words-outside-repo-b",
+          "file": "scripts/removed-words.ts",
+          "edits": [
+            {
+              "find": "throw new Error(`${failure} (${outcome})${detail === \"\" ? \"\" : `: ${detail}`}`);",
+              "replace": "throw new Error(`${failure} (${outcome})`);"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "removed-words-ledger-ls-tree",
+      "claim": "The message for a failed ledger ls-tree names the ledger file",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/removed-words.test.ts",
+        "name": "reports the ledger file on a failed git ls-tree"
+      },
+      "assertion": "expect(result, \"ledger tree failure names the ledger file\").toEqual({",
+      "breaks": [
+        {
+          "id": "removed-words-ledger-ls-tree-a",
+          "file": "scripts/removed-words.ts",
+          "edits": [
+            {
+              "find": "      failure: `git ls-tree failed for ${commit}:${path}`,",
+              "replace": "      failure: `git ls-tree failed for ${commit}`,"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "removed-words-git-show",
+      "claim": "The message for a failed git show names the object",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/removed-words.test.ts",
+        "name": "reports the object on a failed git show"
+      },
+      "assertion": "expect(result, \"Git show failure names the object\").toEqual({",
+      "breaks": [
+        {
+          "id": "removed-words-git-show-a",
+          "file": "scripts/removed-words.ts",
+          "edits": [
+            {
+              "find": "failure: `git show failed for ${object}`",
+              "replace": "failure: `git show failed for ${commit}`"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "removed-words-list-plans-diff",
+      "claim": "The message for a failed diff that lists changed plans names the operation",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/removed-words.test.ts",
+        "name": "reports a failed changed-plan listing"
+      },
+      "assertion": "expect(result, \"default selection reports the failed plan listing\").toEqual({",
+      "breaks": [
+        {
+          "id": "removed-words-list-plans-diff-a",
+          "file": "scripts/removed-words.ts",
+          "edits": [
+            {
+              "find": "failure: \"git diff failed to list changed plans\"",
+              "replace": "failure: \"git diff failed\""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "removed-words-file-diff",
+      "claim": "The message for a failed word diff names the selected file",
+      "test": {
+        "kind": "vitest",
+        "file": "scripts/removed-words.test.ts",
+        "name": "reports the file on a failed git word diff"
+      },
+      "assertion": "expect(result, \"word diff failure names the file\").toEqual({",
+      "breaks": [
+        {
+          "id": "removed-words-file-diff-a",
+          "file": "scripts/removed-words.ts",
+          "edits": [
+            {
+              "find": "failure: `git diff failed for ${path}`",
+              "replace": "failure: \"git diff failed\""
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "exempt": [
+    {
+      "file": "scripts/records-counts.test.ts",
+      "name": "reports a missing answer when the symptom cell says withdrawn",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/records-counts.test.ts",
+      "name": "reports an opening parenthesis in the hits",
+      "reason": "red at cdb5a3b (parser from 66c96e6)"
+    },
+    {
+      "file": "scripts/records-counts.test.ts",
+      "name": "accepts a marker in a grouped search pattern",
+      "reason": "test first: red at 33cea7a (parser from e11a8d2)"
+    },
+    {
+      "file": "scripts/records-counts.test.ts",
+      "name": "finds the cited id with a search pattern that starts with a marker",
+      "reason": "test first: red at 33cea7a (parser from e11a8d2)"
+    },
+    {
+      "file": "scripts/records-counts.test.ts",
+      "name": "reports an invalid pattern that ends at the next backtick",
+      "reason": "test first: red at 33cea7a (parser from e11a8d2)"
+    },
+    {
+      "file": "scripts/records-counts.test.ts",
+      "name": "reports one form error when the pattern lacks a colon after its backtick",
+      "reason": "test first: red at 33cea7a (parser from e11a8d2)"
+    },
+    {
+      "file": "scripts/records-counts.test.ts",
+      "name": "reports a second answer with no hits",
+      "reason": "red at cdb5a3b (parser from 66c96e6)"
+    },
+    {
+      "file": "scripts/records-counts.test.ts",
+      "name": "reports an opening parenthesis before a marker inside the hits",
+      "reason": "test first: red at e3887ac (parser from 8f08076)"
+    },
+    {
+      "file": "scripts/records-counts.test.ts",
+      "name": "reports an opening parenthesis in hits that end at a semicolon",
+      "reason": "red at cdb5a3b (parser from 66c96e6)"
+    },
+    {
+      "file": "scripts/records-counts.test.ts",
+      "name": "checks the cited ids of a second answer",
+      "reason": "red at cdb5a3b (parser from 66c96e6)"
+    },
+    {
+      "file": "scripts/records-counts.test.ts",
+      "name": "checks a second answer after an unterminated first answer",
+      "reason": "red at cdb5a3b (parser from 66c96e6)"
+    },
+    {
+      "file": "scripts/records-counts.test.ts",
+      "name": "checks a second answer after unterminated hits with an opening parenthesis",
+      "reason": "red at cdb5a3b (parser from 66c96e6)"
+    },
+    {
+      "file": "scripts/records-counts.test.ts",
+      "name": "reports a no answer with a §9 step",
+      "reason": "red at cdb5a3b (parser from 66c96e6)"
+    },
+    {
+      "file": "scripts/records-counts.test.ts",
+      "name": "refuses the pattern %s",
+      "reason": "red at cdb5a3b (parser from 66c96e6)"
+    },
+    {
+      "file": "scripts/records-counts.test.ts",
+      "name": "accepts an owner decision from %s",
+      "reason": "red at cdb5a3b (parser from 66c96e6)"
+    },
+    {
+      "file": "scripts/records-counts.test.ts",
+      "name": "rejects an owner date that does not exist",
+      "reason": "test first: red at e3887ac (parser from 8f08076)"
+    },
+    {
+      "file": "scripts/records-counts.test.ts",
+      "name": "passes a proposal that names its own row when the fix starts with Proposal",
+      "reason": "red at cdb5a3b (parser from 66c96e6)"
+    },
+    {
+      "file": "scripts/records-counts.test.ts",
+      "name": "reports a yes without a step after an escaped backtick",
+      "reason": "test first: red at e3887ac (parser from 8f08076)"
+    },
+    {
+      "file": "scripts/records-counts.test.ts",
+      "name": "reports a cited ID in an answer between backticks",
+      "reason": "test first: red at e3887ac (parser from 8f08076)"
+    },
+    {
+      "file": "scripts/records-counts.test.ts",
+      "name": "checks the cited ID of an answer after a stray backtick",
+      "reason": "test first: red at e3887ac (parser from 8f08076)"
+    },
+    {
+      "file": "scripts/records-counts.test.ts",
+      "name": "reports an opening parenthesis in unterminated hits",
+      "reason": "test first: red at e3887ac (parser from 8f08076)"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "accepts a valid no-milestone table",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "accepts an empty template table for %s",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "accepts description in the Commit cell",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "accepts two commit IDs in the Commit cell",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "rejects other text in the Commit cell",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "rejects a free-text answer",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "rejects a cited ID absent from the search hits",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "rejects a left parenthesis in the hits",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "checks the cited ID in a second answer",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "ignores IDs after a stray closing parenthesis in a no answer",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "accepts the owner step form in a yes answer",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "accepts an arbitrary Commit cell for Not fixed here",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "rejects a no-milestone table for a milestone PR",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "rejects a milestone table for a no-milestone PR",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "uses the no-milestone form for register PR #%s",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "rejects a table with an unknown header",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "accepts a milestone table that cites a ledger row",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "rejects a milestone table that cites an unknown ledger row",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "accepts a description with no gate line",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "does not count a home ID in an answer as a named home",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "accepts a named home for a changed path",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "rejects two Homes lines",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "does not count a Homes line in a table cell",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "reads a Homes line directly below a table",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "accepts the Homes placeholder if no home is due",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "rejects the Homes placeholder if an open home is due",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "requires a home that is partial only at the head",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "reads a gate line in a table cell",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "ignores a gate line with no backticks",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "rejects a gate SHA outside the head prefix",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "accepts a seven-character gate prefix",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "rejects two gate lines",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "ignores the template gate placeholder",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "accepts an incorrect table outside the fixes section",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "finds the fixes heading with a suffix",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "reads CRLF body lines like LF",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "reads an escaped pipe as an alternation in a pattern",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "accepts an empty description if there is no home row",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "ignores a fixes table inside a code fence",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "ignores a gate line inside a code fence",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "requires a home whose second path is changed",
+      "reason": "test first: red at 996e817"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "requires a home that follows a row whose second path is changed",
+      "reason": "test first: red at 996e817"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "requires an unnamed open home for a changed path",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "follows a home reference to the named row",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "omits a home closed at both revisions",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "requires a home open at the base that closes at the head",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "reads a missing base archive as empty",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "lists the old path of a renamed file",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "finds a cited ID in a base lesson deleted at the head",
+      "reason": "test first: red at 213b1e3"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "reports a Git show failure for a listed base lesson",
+      "reason": "test first: red at 213b1e3"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "searches head lessons for a cited ID",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "reports a missing flag",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "reports an unknown flag",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "reports a flag with no value",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "reports an invalid PR number",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "reports an unreadable body file",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "accepts a full gate SHA with --head %s",
+      "reason": "test first: both cases failed at dfaaa34 before Git revision resolution"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "reports an unknown --%s revision",
+      "reason": "test first: both cases failed at dfaaa34 before Git revision resolution"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "reports a Git diff failure for unrelated commits",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "reports a Git failure to list head lessons",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "runs the documented pnpm command without a delimiter",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "configures the PR workflow as approved",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "checks a fixes table without outer pipes",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "reads a gate cell in an indented table",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "requires an open home when the finding says fixed",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/check-pr-body.test.ts",
+      "name": "omits a closed home when the finding says open",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/removed-words.test.ts",
+      "name": "reports a missing flag",
+      "reason": "test first: red at e9b28bc"
+    },
+    {
+      "file": "scripts/removed-words.test.ts",
+      "name": "reports an unknown flag",
+      "reason": "test first: red at e9b28bc"
+    },
+    {
+      "file": "scripts/removed-words.test.ts",
+      "name": "reports a commit that does not exist",
+      "reason": "test first: red at e9b28bc"
+    },
+    {
+      "file": "scripts/removed-words.test.ts",
+      "name": "reports a Git no-index exit above one",
+      "reason": "test first: red at e9b28bc"
+    },
+    {
+      "file": "scripts/removed-words.test.ts",
+      "name": "prints the words that a shortened ledger row lost",
+      "reason": "test first: red at e9b28bc"
+    },
+    {
+      "file": "scripts/removed-words.test.ts",
+      "name": "prints every word of a deleted ledger row",
+      "reason": "test first: red at e9b28bc"
+    },
+    {
+      "file": "scripts/removed-words.test.ts",
+      "name": "prints the words that a shortened plan sentence lost",
+      "reason": "test first: red at e9b28bc"
+    },
+    {
+      "file": "scripts/removed-words.test.ts",
+      "name": "prints a removed phrase next to a sentence that keeps some words",
+      "reason": "test first: red at e9b28bc"
+    },
+    {
+      "file": "scripts/removed-words.test.ts",
+      "name": "treats a %s path alias as the ledger",
+      "reason": "test first: all three cases ran red at 3317878"
+    },
+    {
+      "file": "scripts/removed-words.test.ts",
+      "name": "prints nothing for a deleted file that contains only whitespace",
+      "reason": "test first: red at 025ffa6"
+    },
+    {
+      "file": "scripts/removed-words.test.ts",
+      "name": "indents removed runs under ledger and file labels",
+      "reason": "test first: red at 025ffa6"
+    },
+    {
+      "file": "scripts/removed-words.test.ts",
+      "name": "rejects folder path %s",
+      "reason": "test first: red at f1a0255"
+    },
+    {
+      "file": "scripts/removed-words.test.ts",
+      "name": "rejects a path that is a file at the base and a folder at the head",
+      "reason": "test first: red at f1a0255"
+    },
+    {
+      "file": "scripts/removed-words.test.ts",
+      "name": "rejects missing file path %s",
+      "reason": "test first: red at f1a0255"
+    },
+    {
+      "file": "scripts/lib/fake-git.test.ts",
+      "name": "returns the configured Git failure",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/lib/fake-git.test.ts",
+      "name": "stops the matching Git process with SIGKILL",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/lib/fake-git.test.ts",
+      "name": "passes a different operand to real Git",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/lib/fake-git.test.ts",
+      "name": "passes a different operation with the same operand to real Git",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/lib/fake-git.test.ts",
+      "name": "matches when an option precedes the Git operation",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/lib/fake-git.test.ts",
+      "name": "matches when an extra option precedes the operand",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/lib/fake-git.test.ts",
+      "name": "rejects a cwd that contains the PATH delimiter",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/lib/fake-git.test.ts",
+      "name": "rejects an exit code outside the integer range 1 to 255",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/lib/fake-git.test.ts",
+      "name": "rejects a symlink cwd whose real path contains the PATH delimiter",
+      "reason": "test first: red run in the PR"
+    },
+    {
+      "file": "scripts/lib/fake-git.test.ts",
+      "name": "uses the fake when cwd already has a non-executable git file",
+      "reason": "test first: red run in the PR"
+    }
+  ]
+}
