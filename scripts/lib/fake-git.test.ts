@@ -1,7 +1,7 @@
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { delimiter, join, resolve } from "node:path";
+import { delimiter, join, resolve, sep } from "node:path";
 import { expect, it } from "vitest";
 import { fakeGitEnv } from "./fake-git.ts";
 
@@ -133,6 +133,22 @@ it("rejects a cwd that contains the PATH delimiter", () => {
   } finally {
     rmSync(cwd, { recursive: true, force: true });
   }
+});
+
+it("rejects a symlink cwd whose real path contains the PATH delimiter", () => {
+  withRepo((root) => {
+    const directory = join(realpathSync.native(root), `real${delimiter}repo`);
+    const child = join(directory, "child");
+    const link = join(root, `link${delimiter}dir`);
+    mkdirSync(child, { recursive: true });
+    symlinkSync(child, link, "dir");
+    const cwd = `${link}${sep}..`;
+    expect(() =>
+      fakeGitEnv({ cwd, operation: "rev-parse", operand: "HEAD", action: { exitCode: 2 } }),
+    ).toThrow(
+      `fakeGitEnv: cwd ${JSON.stringify(directory)} contains the PATH delimiter ${JSON.stringify(delimiter)}`,
+    );
+  });
 });
 
 it("rejects an exit code outside the integer range 1 to 255", () => {
