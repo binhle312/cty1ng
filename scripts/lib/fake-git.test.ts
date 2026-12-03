@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync } from "node:fs";
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, join, sep } from "node:path";
 import { expect, it } from "vitest";
@@ -45,6 +45,28 @@ it("returns the configured Git failure", () => {
       encoding: "utf8",
     });
     expect({ status, stderr }).toEqual({ status: 2, stderr: "can't resolve 100%\n" });
+  });
+});
+
+it("uses the fake when cwd already has a non-executable git file", () => {
+  withRepo((cwd) => {
+    writeFileSync(join(cwd, "git"), "", { mode: 0o644 });
+    const env = fakeGitEnv({
+      cwd,
+      operation: "rev-parse",
+      operand: "HEAD",
+      action: { exitCode: 2, stderr: "fake Git failure" },
+    });
+    const { status, stdout, stderr } = spawnSync("git", ["rev-parse", "HEAD"], {
+      cwd,
+      env,
+      encoding: "utf8",
+    });
+    expect({ status, stdout, stderr }).toEqual({
+      status: 2,
+      stdout: "",
+      stderr: "fake Git failure\n",
+    });
   });
 });
 
