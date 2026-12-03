@@ -25,7 +25,7 @@ Some tests put a small fake `git` program first on `PATH`. The fake fails one Gi
    - `operand`: one argument that the call must contain, compared as a whole argument at any position. Each fake gives one.
    - `action`: `{ exitCode, stderr }` (`stderr` is optional), or `{ signal: "KILL" }`.
    - The fake is a `sh` file `git` in `cwd`. The returned environment puts `cwd` first on `PATH`. Each call that does not match goes to the real Git.
-   - Revision 2: `fakeGitEnv` refuses two inputs with an error that names the value, before it writes the fake. A `cwd` that contains the `PATH` delimiter (`:` on Linux and macOS) splits the `PATH` entry, so the real Git runs in place of the fake. An `exitCode` that is not an integer from 1 to 255 cannot make the call fail: 0 lets it pass, and 256 also gives exit 0, so Git does not run and the call seems to pass.
+   - Revision 2: `fakeGitEnv` refuses two inputs with an error that names the value, before it writes the fake. A `cwd` that contains the `PATH` delimiter (`:` on Linux and macOS) splits the `PATH` entry, so the real Git runs in place of the fake. An `exitCode` that is not an integer from 1 to 255 does not reach the caller as given: the shell keeps the low 8 bits, so 256 gives 0 (the call seems to pass and Git does not run) and 257 gives 1, and -1 gives a shell error (exit 2). The action must fail the call, so the helper also refuses 0.
 2. Both test files remove their own fake helpers and import this one. Each of the 9 fakes uses it, with an `operand` from its call (a commit, an object, a file or an option). Not claimed: that one operand always tells one call from all others. In a test whose base and head are the same commit, the base call and the head call can match the same way.
 3. `scripts/lib/README.md` gets one row for `fake-git.ts` (the folder index rule, `AGENTS.md` §5 rule 9; that README lists no test files).
 
@@ -33,7 +33,7 @@ Not changed: the code of the two commands, and the existing claims and breaks in
 
 ## Test strategy
 
-1. First, `scripts/lib/fake-git.test.ts`. The tests run the fake in a temporary Git repository. The build has four steps, each with its own commit. Step 1 is a stub of `fake-git.ts` that writes no fake. Step 2 is a fake that fires on each call. Step 3 is a fake that reads the operation and the `operand` by position. Step 4 is the real helper. Each test is red at its assertion on one of the three stubs. The two tests of revision 2 are red on the helper before their guard.
+1. First, `scripts/lib/fake-git.test.ts`. The tests run the fake in a temporary Git repository. The build has four steps, each with its own commit. Step 1 is a stub of `fake-git.ts` that writes no fake. Step 2 is a fake that fires on each call. Step 3 is a fake that reads the operation and the `operand` by position. Step 4 is the real helper. Each of the first six tests is red at its assertion on one of the three stubs. The two tests of revision 2 are red on the helper before their guard.
    | Test | Red on |
    | --- | --- |
    | The matching call gets the exit code and the stderr line | the stub that writes no fake |

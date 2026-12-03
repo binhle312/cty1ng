@@ -41,7 +41,7 @@ The owner's answers to the #163 page: "For your questions: all A" (Q1 to Q6), th
 
 ## Owner decisions (2026-12-03)
 
-- The fix `1143a91` of the home search of `pnpm check:pr-body`, with its tests in `996e817`, is the redesign of the cause "a reader takes the first item where a cell can hold several items". DQ-854 had the same cause, and `b70bf90` fixed its answer parser. The check does not refuse a second "Defect and review fixes" section; that case goes to the follow-ups row of the Markdown reader. Not claimed: that no other reader has this defect. (Q14 A)
+- The fix `1143a91` of the home search of `pnpm check:pr-body`, with its tests in `996e817`, is the redesign of the cause "a reader takes the first item where a cell can hold several items". DQ-854 had the same cause, and `b70bf90` fixed its answer parser. Not claimed: that no other reader has this defect. (Q14 A) The check does not refuse a second "Defect and review fixes" section; the lead agent put that case in the follow-ups row of the Markdown reader.
 - Plans rule 6 is the redesign of the cause "a build changes the approved design with no approval first". DQ-783 of #136 had the same cause. Its other cases in #163: the lessons read at the head only (fixed by `89d47f8`) and the two refusals of the fake Git helper that the lead agent's fix brief asked for (approved after the build as revision 2 of [records-after-161-fake-git.md](records-after-161-fake-git.md)). (Q15 A, Q16 A)
 
 ## Goal
