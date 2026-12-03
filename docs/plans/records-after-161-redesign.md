@@ -8,6 +8,7 @@ Approval: owner, 2026-12-02, revision 2 (the "Answer form" bullet): "A" (Q7 of t
 Approval: owner, 2026-12-02, revision 3 (the section "Owner decisions (2026-12-02)", W4, T3-1, W7a): "For your questions: all A" (Q1 to Q6 of the #163 page) and "A" (Q8)
 Approval: owner, 2026-12-02, revision 4 (the tests of the failure paths of the removed-words command and the message for a path outside the repository: the section "Owner decisions (2026-12-02)" and T3-1): "Q9b-1: A", "Q9b-2: C" (Q9b of the #163 page)
 Approval: owner, 2026-12-02, revision 5 (the section "Owner decisions (2026-12-02)" and T3-1; the labels of the section "Owner decisions (2026-12-01)" move after the words, plans rule 9): "All A" (Q10, Q12 and Q13 of the second #163 page)
+Approval: owner, 2026-12-03, revision 6 (the section "Owner decisions (2026-12-03)"): "All A" (Q14, Q15 and Q16 of the third #163 page)
 
 ## Owner decisions (2026-12-01)
 
@@ -37,6 +38,11 @@ The owner's answers to the #163 page: "For your questions: all A" (Q1 to Q6), th
 - The breaks are also the proof of two T3-1 tests that check what the command already did before their commit: "finds a base-only file with spaces in its name" and "finds a head-only file". This is an exception to T3-1 and to the line of `docs/testing.md` that asks a red run of a test written first. A follow-ups row asks for a rule in `docs/testing.md` for such tests. (Q10 A)
 - The fake Git programs of the tests that find a Git call by the position of an argument get a redesign, in its own plan: [records-after-161-fake-git.md](records-after-161-fake-git.md). One helper finds each call by its Git operation and one argument that the call contains, and each fake of `scripts/removed-words.test.ts` and `scripts/check-pr-body.test.ts` uses it. (Q12 A)
 - Plans rule 9 is the redesign of the cause "an owner decision with its label first", the same cause as `b5bf812`. The 25 lines that #163 added with the label first get the label after the words: 8 in the section "Owner decisions (2026-12-01)" of this plan, 6 in the table "Decision | Answer" of `records-after-161.md`, and 11 in `status-slim.md`. Not claimed: that #163 added no other such line. (Q13 A)
+
+## Owner decisions (2026-12-03)
+
+- The fix `1143a91` of the home search of `pnpm check:pr-body`, with its tests in `996e817`, is the redesign of the cause "a reader takes the first item where a cell can hold several items". DQ-854 had the same cause, and `b70bf90` fixed its answer parser. The check does not refuse a second "Defect and review fixes" section; that case goes to the follow-ups row of the Markdown reader. Not claimed: that no other reader has this defect. (Q14 A)
+- Plans rule 6 is the redesign of the cause "a build changes the approved design with no approval first". DQ-783 of #136 had the same cause. Its other cases in #163: the lessons read at the head only (fixed by `89d47f8`) and the two refusals of the fake Git helper that the lead agent's fix brief asked for (approved after the build as revision 2 of [records-after-161-fake-git.md](records-after-161-fake-git.md)). (Q15 A, Q16 A)
 
 ## Goal
 1. A PR with no milestone keeps its same-cause answers in the third column of its "Defect and review fixes" table, and `pnpm check:pr-body` checks them as `pnpm records:counts` checks a ledger row. Not claimed: the check does not judge whether the search words are wide enough, or whether the text is true; the reviewer does.
